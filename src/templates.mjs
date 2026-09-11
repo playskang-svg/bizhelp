@@ -73,7 +73,9 @@ function head({ title, description, path, ogImage, jsonLd = [] }) {
 <meta name="robots" content="index, follow" />
 <meta name="naver-site-verification" content="${site.verification.naver}" />
 <meta name="google-site-verification" content="${site.verification.google}" />
+<meta name="google-adsense-account" content="${site.verification.adsense}" />
 <link rel="canonical" href="${url}" />
+<link rel="alternate" type="application/rss+xml" title="${site.name}" href="${site.url}/rss.xml" />
 <meta name="theme-color" content="${site.themeColor}" />
 <meta property="og:type" content="website" />
 <meta property="og:locale" content="ko_KR" />
@@ -121,6 +123,7 @@ function footer() {
         <li><a href="/about/">소개</a></li>
         <li><a href="/contact/">문의</a></li>
         <li><a href="/privacy/">개인정보처리방침</a></li>
+        <li><a href="/terms/">이용약관</a></li>
       </ul>
     </div>
   </div>
