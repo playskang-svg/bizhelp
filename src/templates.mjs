@@ -1,0 +1,322 @@
+import { site, categories, nav } from '../site.config.mjs';
+
+const FONT_LINK =
+  '<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />';
+
+function jsonLdScript(data) {
+  return `<script type="application/ld+json">${JSON.stringify(data)}</script>`;
+}
+
+function organizationLd() {
+  return {
+    '@type': 'Organization',
+    '@id': `${site.url}/#organization`,
+    name: site.name,
+    url: site.url,
+    logo: `${site.url}/favicon.svg`,
+  };
+}
+
+function websiteLd() {
+  return {
+    '@type': 'WebSite',
+    '@id': `${site.url}/#website`,
+    name: site.name,
+    url: site.url,
+    description: site.description,
+    inLanguage: 'ko-KR',
+    publisher: { '@id': `${site.url}/#organization` },
+  };
+}
+
+export function breadcrumbLd(items) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((it, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: it.name,
+      item: `${site.url}${it.path}`,
+    })),
+  };
+}
+
+function articleLd({ category, article }) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: article.title,
+    description: article.metaDescription,
+    inLanguage: 'ko-KR',
+    datePublished: article.publishDate,
+    dateModified: article.publishDate,
+    articleSection: category.label,
+    author: { '@id': `${site.url}/#organization` },
+    publisher: { '@id': `${site.url}/#organization` },
+    mainEntityOfPage: `${site.url}/${category.slug}/${article.slug}/`,
+  };
+}
+
+function head({ title, description, path, ogImage, jsonLd = [] }) {
+  const url = `${site.url}${path}`;
+  const graph = jsonLdScript({
+    '@context': 'https://schema.org',
+    '@graph': [organizationLd(), websiteLd()],
+  });
+  const extra = jsonLd.map((d) => jsonLdScript(d)).join('\n');
+  return `<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>${title}</title>
+<meta name="description" content="${description}" />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="${url}" />
+<meta name="theme-color" content="${site.themeColor}" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="ko_KR" />
+<meta property="og:site_name" content="${site.name}" />
+<meta property="og:title" content="${title}" />
+<meta property="og:description" content="${description}" />
+<meta property="og:url" content="${url}" />
+${ogImage ? `<meta property="og:image" content="${ogImage}" />` : ''}
+<meta name="twitter:card" content="summary" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+${FONT_LINK}
+<link rel="stylesheet" href="/assets/site.css" />
+${graph}
+${extra}
+</head>`;
+}
+
+function header(activePath) {
+  const items = nav
+    .map((n) => `<a href="${n.href}"${activePath.startsWith(n.href) ? ' class="active"' : ''}>${n.label}</a>`)
+    .join('');
+  return `<header class="site-header">
+  <div class="wrap bar">
+    <a href="/" class="brand">비즈<span>헬프</span><span class="tagline">사업자를 위한 실무 가이드</span></a>
+    <nav class="main-nav">${items}</nav>
+  </div>
+</header>`;
+}
+
+function footer() {
+  const catLinks = categories.map((c) => `<li><a href="/${c.slug}/">${c.label}</a></li>`).join('');
+  return `<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <h4>비즈헬프</h4>
+      <p>사업자등록, 세무회계, 4대보험, 정부지원금, 사업자통장·카드까지 — 소상공인이 실제로 부딪히는 절차를 실무 기준으로 정리합니다.</p>
+    </div>
+    <div>
+      <h4>카테고리</h4>
+      <ul>${catLinks}</ul>
+    </div>
+    <div>
+      <h4>안내</h4>
+      <ul>
+        <li><a href="/about/">소개</a></li>
+        <li><a href="/contact/">문의</a></li>
+        <li><a href="/privacy/">개인정보처리방침</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 ${site.name} · 이 사이트의 정보는 일반적인 안내이며 법률·세무 자문을 대신하지 않습니다.</div>
+</footer>`;
+}
+
+function layout({ title, description, path, body, ogImage, jsonLd }) {
+  return `<!doctype html>
+<html lang="${site.locale}">
+${head({ title, description, path, ogImage, jsonLd })}
+<body>
+${header(path)}
+${body}
+${footer()}
+</body>
+</html>`;
+}
+
+function fmtDate(iso) {
+  const [y, m, d] = iso.split('-');
+  return `${y}.${m}.${d}`;
+}
+
+export function homePage({ latest }) {
+  const catCards = categories
+    .map(
+      (c, i) => `<a class="cat-card" href="/${c.slug}/">
+        <div class="num">0${i + 1}</div>
+        <h3>${c.label}</h3>
+        <p>${c.shortDesc}</p>
+      </a>`
+    )
+    .join('');
+
+  const rows = latest
+    .map(
+      (a) => `<div class="article-row">
+        <span class="tag">${a.categoryLabel}</span>
+        <div class="body">
+          <a href="/${a.category}/${a.slug}/"><h3>${a.title}</h3></a>
+          <p>${a.summary}</p>
+        </div>
+        <div class="meta">${fmtDate(a.publishDate)}</div>
+      </div>`
+    )
+    .join('');
+
+  const body = `<section class="hero">
+    <div class="wrap">
+      <div class="hero-inner">
+        <div class="hero-eyebrow">BIZHELP · 사업자 실무 가이드</div>
+        <h1>사업자등록부터 세무·4대보험·정부지원금까지,<br />처음 겪는 절차를 순서대로 정리합니다.</h1>
+        <p>소상공인·1인사업자가 사업을 시작하고 운영하며 실제로 마주치는 행정·세무 절차를 공식 출처 기준으로 확인해 씁니다.</p>
+      </div>
+    </div>
+  </section>
+  <div class="wrap">
+    <div class="cat-grid">${catCards}</div>
+    <div class="section-head">
+      <h2>최근 올라온 글</h2>
+    </div>
+    <div class="article-list">${rows}</div>
+  </div>`;
+
+  return layout({
+    title: site.title,
+    description: site.description,
+    path: '/',
+    body,
+  });
+}
+
+export function categoryPage({ category, articles }) {
+  const rows = articles
+    .map(
+      (a) => `<div class="article-row">
+        <span class="tag">${category.label}</span>
+        <div class="body">
+          <a href="/${category.slug}/${a.slug}/"><h3>${a.title}</h3></a>
+          <p>${a.summary}</p>
+        </div>
+        <div class="meta">${fmtDate(a.publishDate)}</div>
+      </div>`
+    )
+    .join('');
+
+  const body = `<div class="wrap">
+    <div class="section-head" style="margin-top:44px;">
+      <h2>${category.label}</h2>
+      <a href="/">전체 카테고리 →</a>
+    </div>
+    <p style="color:var(--ink-soft);margin-top:-8px;">${category.shortDesc}</p>
+    <div class="article-list">${rows}</div>
+  </div>`;
+
+  return layout({
+    title: `${category.label} | ${site.name}`,
+    description: `${category.shortDesc} — ${site.name}`,
+    path: `/${category.slug}/`,
+    body,
+    jsonLd: [
+      breadcrumbLd([
+        { name: '홈', path: '/' },
+        { name: category.label, path: `/${category.slug}/` },
+      ]),
+    ],
+  });
+}
+
+export function articlePage({ category, article, related }) {
+  const sections = article.sections
+    .map((s) => `<h2>${s.heading}</h2>\n${s.bodyHtml}`)
+    .join('\n');
+
+  const checklist = (article.checklist || [])
+    .map((c) => `<li>${c}</li>`)
+    .join('');
+
+  const sources = (article.sources || []).map((s) => `<li>${s}</li>`).join('');
+
+  const relatedRows = related
+    .map(
+      (a) => `<div class="article-row">
+        <span class="tag">${category.label}</span>
+        <div class="body">
+          <a href="/${category.slug}/${a.slug}/"><h3>${a.title}</h3></a>
+          <p>${a.summary}</p>
+        </div>
+        <div class="meta">${fmtDate(a.publishDate)}</div>
+      </div>`
+    )
+    .join('');
+
+  const body = `<div class="wrap">
+    <div class="article-head">
+      <div class="crumb"><a href="/${category.slug}/">${category.label}</a> / ${article.title}</div>
+      <h1>${article.title}</h1>
+      <p class="summary">${article.summary}</p>
+      <div class="article-meta-row">
+        <span>발행일 ${fmtDate(article.publishDate)}</span>
+        <span>비즈헬프 편집부</span>
+      </div>
+    </div>
+    <div class="article-layout">
+      <div class="article-body">
+        ${sections}
+        <div class="disclaimer">
+          <strong>안내</strong>
+          ${article.disclaimer}
+        </div>
+      </div>
+      <aside class="sidebar">
+        <div class="box">
+          <p class="box-title">바로 확인할 것</p>
+          <ul class="checklist">${checklist}</ul>
+        </div>
+        <div class="box">
+          <p class="box-title">참고한 공식 출처</p>
+          <ul class="sources-list">${sources}</ul>
+        </div>
+      </aside>
+    </div>
+    ${
+      related.length
+        ? `<div class="section-head"><h2>이어서 볼 글</h2></div><div class="article-list">${relatedRows}</div>`
+        : ''
+    }
+  </div>`;
+
+  return layout({
+    title: `${article.title} | ${site.name}`,
+    description: article.metaDescription,
+    path: `/${category.slug}/${article.slug}/`,
+    body,
+    jsonLd: [
+      breadcrumbLd([
+        { name: '홈', path: '/' },
+        { name: category.label, path: `/${category.slug}/` },
+        { name: article.title, path: `/${category.slug}/${article.slug}/` },
+      ]),
+      articleLd({ category, article }),
+    ],
+  });
+}
+
+export function staticPage({ title, description, path, heading, html }) {
+  const body = `<div class="wrap"><div class="page">
+    <h1>${heading}</h1>
+    ${html}
+  </div></div>`;
+  return layout({ title: `${title} | ${site.name}`, description, path, body });
+}
+
+export function notFoundPage() {
+  const body = `<div class="wrap"><div class="not-found">
+    <h1>404</h1>
+    <p>찾으시는 페이지가 없습니다. <a href="/" style="color:var(--accent);font-weight:600;">홈으로 돌아가기</a></p>
+  </div></div>`;
+  return layout({ title: `페이지를 찾을 수 없습니다 | ${site.name}`, description: site.description, path: '/404', body });
+}
