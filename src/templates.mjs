@@ -71,6 +71,8 @@ function head({ title, description, path, ogImage, jsonLd = [] }) {
 <title>${title}</title>
 <meta name="description" content="${description}" />
 <meta name="robots" content="index, follow" />
+<meta name="naver-site-verification" content="${site.verification.naver}" />
+<meta name="google-site-verification" content="${site.verification.google}" />
 <link rel="canonical" href="${url}" />
 <meta name="theme-color" content="${site.themeColor}" />
 <meta property="og:type" content="website" />
