@@ -1,0 +1,45 @@
+name: Deploy to Cloudflare
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build (검증 포함)
+        run: npm run check
+
+      - name: Deploy to Cloudflare Workers
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
+
+      - name: 배포 안정화 대기
+        run: sleep 20
+
+      - name: 라이브 확인
+        run: |
+          curl -sI https://bizhelp.kr/ | head -1
+          curl -sI https://bizhelp.kr/sitemap.xml | head -1
+
+      - name: IndexNow 제출
+        continue-on-error: true
+        run: npm run indexnow -- --days 2

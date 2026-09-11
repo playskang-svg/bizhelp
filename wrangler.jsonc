@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bizhelp",
+  "compatibility_date": "2026-09-12",
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "bizhelp.kr", "custom_domain": true },
+    { "pattern": "www.bizhelp.kr", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

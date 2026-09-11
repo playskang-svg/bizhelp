@@ -1,0 +1,43 @@
+export const site = {
+  name: '비즈헬프',
+  englishName: 'BizHelp',
+  url: 'https://bizhelp.kr',
+  title: '비즈헬프 | 사업자를 위한 실무 가이드',
+  description:
+    '사업자등록부터 세무회계, 4대보험, 정부지원금, 사업자통장·카드까지. 소상공인·1인사업자가 실제로 부딪히는 절차를 정리합니다.',
+  locale: 'ko',
+  themeColor: '#16202c',
+};
+
+export const categories = [
+  {
+    slug: 'register',
+    label: '사업자등록',
+    shortDesc: '개인사업자 등록 절차와 등록 직후 체크리스트',
+  },
+  {
+    slug: 'tax',
+    label: '세무회계',
+    shortDesc: '부가가치세·종합소득세 신고와 경비 처리 기준',
+  },
+  {
+    slug: 'insurance',
+    label: '4대보험',
+    shortDesc: '사업장 4대보험 가입, 직원 채용 시 신고 절차',
+  },
+  {
+    slug: 'support',
+    label: '정부지원금',
+    shortDesc: '소상공인 정책자금과 창업지원사업 찾는 법',
+  },
+  {
+    slug: 'bank',
+    label: '사업자통장카드',
+    shortDesc: '사업자통장 개설과 사업자카드 발급·활용',
+  },
+];
+
+export const nav = [
+  ...categories.map((c) => ({ href: `/${c.slug}/`, label: c.label })),
+  { href: '/about/', label: '소개' },
+];

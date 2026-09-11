@@ -1,0 +1,155 @@
+import { mkdir, writeFile, cp, rm, readdir } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { site, categories } from '../site.config.mjs';
+import { articles } from '../data/articles.mjs';
+import { homePage, categoryPage, articlePage, staticPage, notFoundPage } from '../src/templates.mjs';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(__dirname, '..');
+const dist = path.join(root, 'dist');
+const isCheck = process.argv.includes('--check');
+
+async function writeHtml(relDir, html) {
+  const dir = path.join(dist, relDir);
+  await mkdir(dir, { recursive: true });
+  await writeFile(path.join(dir, 'index.html'), html, 'utf8');
+}
+
+function byDateDesc(a, b) {
+  return a.publishDate < b.publishDate ? 1 : -1;
+}
+
+async function build() {
+  await rm(dist, { recursive: true, force: true });
+  await mkdir(dist, { recursive: true });
+
+  const sorted = [...articles].sort(byDateDesc);
+
+  // Home
+  await writeHtml('.', homePage({ latest: sorted.slice(0, 8) }));
+
+  // Category pages + article pages
+  for (const category of categories) {
+    const inCat = sorted.filter((a) => a.category === category.slug);
+    await writeHtml(category.slug, categoryPage({ category, articles: inCat }));
+
+    for (const article of inCat) {
+      const related = inCat.filter((a) => a.slug !== article.slug).slice(0, 3);
+      await writeHtml(`${category.slug}/${article.slug}`, articlePage({ category, article, related }));
+    }
+  }
+
+  // Static pages
+  await writeHtml(
+    'about',
+    staticPage({
+      title: '소개',
+      description: `${site.name} 소개 — 무엇을 다루는 사이트인지, 정보를 어떻게 확인하는지 안내합니다.`,
+      path: '/about/',
+      heading: '비즈헬프 소개',
+      html: `
+      <p>비즈헬프는 이제 막 사업을 시작했거나 준비 중인 소상공인·1인사업자를 위해 사업자등록, 세무회계, 4대보험, 정부지원금, 사업자통장·카드 절차를 정리하는 사이트입니다.</p>
+      <h2>다루는 범위</h2>
+      <ul>
+        <li>사업자등록 신청부터 등록 직후 챙길 일까지</li>
+        <li>부가가치세·종합소득세 등 기본 세무 신고 절차</li>
+        <li>사업장·직원 4대보험 가입과 신고 기한</li>
+        <li>소상공인 정책자금과 창업지원사업 확인 방법</li>
+        <li>사업자통장·카드 개설과 활용</li>
+      </ul>
+      <h2>정보를 다루는 원칙</h2>
+      <p>본문의 금액·기한·요율은 작성 시점 기준의 일반적인 안내이며, 법령과 제도는 수시로 바뀔 수 있습니다. 실제 신청·신고 전에는 각 글 하단에 표기한 공식 출처(국세청 홈택스, 정부24, 4대사회보험정보연계센터 등)에서 최신 기준을 다시 확인해 주세요. 이 사이트의 내용은 법률·세무 자문을 대신하지 않습니다.</p>
+      `,
+    })
+  );
+
+  await writeHtml(
+    'contact',
+    staticPage({
+      title: '문의',
+      description: `${site.name}에 오탈자·정보 오류 제보나 콘텐츠 제안을 남기는 방법을 안내합니다.`,
+      path: '/contact/',
+      heading: '문의',
+      html: `
+      <p>내용 오류 제보, 다루었으면 하는 주제 제안은 아래 메일로 보내주세요.</p>
+      <p><strong>이메일:</strong> contact@bizhelp.kr</p>
+      <p>제휴·광고 문의도 같은 주소로 받고 있으며, 검토 후 개별적으로 회신드립니다.</p>
+      `,
+    })
+  );
+
+  await writeHtml(
+    'privacy',
+    staticPage({
+      title: '개인정보처리방침',
+      description: `${site.name}의 개인정보처리방침입니다.`,
+      path: '/privacy/',
+      heading: '개인정보처리방침',
+      html: `
+      <p>비즈헬프(이하 '사이트')는 별도의 회원가입이나 로그인 없이 이용할 수 있는 정보 제공 사이트입니다. 사이트는 다음과 같이 개인정보를 처리합니다.</p>
+      <h2>1. 수집하는 정보</h2>
+      <p>사이트는 회원가입을 받지 않으며, 이용자가 문의 메일을 보내는 경우에만 이메일 주소와 문의 내용이 수집됩니다. 이 정보는 문의 응대 목적으로만 사용하고, 처리가 끝나면 합리적인 기간 내 삭제합니다.</p>
+      <h2>2. 자동 수집 정보</h2>
+      <p>서비스 운영을 위해 접속 로그, 방문 페이지, 이용 기기·브라우저 정보 등이 자동으로 수집될 수 있으며, 이는 통계 분석과 서비스 개선 목적으로만 사용됩니다.</p>
+      <h2>3. 쿠키 및 광고</h2>
+      <p>사이트는 이용자 경험 개선과 광고 게재를 위해 쿠키를 사용할 수 있습니다. 이용자는 브라우저 설정에서 쿠키 저장을 거부할 수 있으며, 이 경우 일부 기능 이용에 제한이 있을 수 있습니다. 제3자 광고 사업자가 게재하는 광고에는 해당 사업자의 정책이 적용될 수 있습니다.</p>
+      <h2>4. 제3자 제공</h2>
+      <p>사이트는 법령에 따른 경우를 제외하고 수집한 정보를 외부에 제공하지 않습니다.</p>
+      <h2>5. 문의</h2>
+      <p>개인정보 관련 문의는 contact@bizhelp.kr로 연락해 주세요.</p>
+      <p>본 방침은 2026년 9월 12일부터 적용되며, 내용 변경 시 이 페이지를 통해 고지합니다.</p>
+      `,
+    })
+  );
+
+  // 404
+  await writeFile(path.join(dist, '404.html'), notFoundPage(), 'utf8');
+
+  // sitemap.xml
+  const urls = ['/', '/about/', '/contact/', '/privacy/'];
+  for (const category of categories) {
+    urls.push(`/${category.slug}/`);
+  }
+  for (const article of sorted) {
+    urls.push(`/${article.category}/${article.slug}/`);
+  }
+  const lastmod = sorted[0]?.publishDate || '2026-09-12';
+  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+    .map((u) => `<url><loc>${site.url}${u}</loc><lastmod>${lastmod}</lastmod></url>`)
+    .join('\n')}\n</urlset>\n`;
+  await writeFile(path.join(dist, 'sitemap.xml'), sitemap, 'utf8');
+
+  // robots.txt
+  const robots = `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`;
+  await writeFile(path.join(dist, 'robots.txt'), robots, 'utf8');
+
+  // assets + public
+  await cp(path.join(root, 'assets'), path.join(dist, 'assets'), { recursive: true });
+  if (existsSync(path.join(root, 'public'))) {
+    const files = await readdir(path.join(root, 'public'));
+    for (const f of files) {
+      await cp(path.join(root, 'public', f), path.join(dist, f));
+    }
+  }
+
+  console.log(`빌드 완료: 글 ${articles.length}개, 페이지 ${urls.length}개 → dist/`);
+
+  if (isCheck) {
+    const missing = articles.filter(
+      (a) => !a.title || !a.slug || !a.sections?.length || !a.disclaimer || !a.sources?.length
+    );
+    if (missing.length) {
+      console.error(`검증 실패: 필수 필드 누락 글 ${missing.length}개`);
+      console.error(missing.map((m) => m.slug || m.title));
+      process.exit(1);
+    }
+    console.log('검증 통과: 모든 글이 필수 필드를 갖췄습니다.');
+  }
+}
+
+build().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
