@@ -10,6 +10,7 @@ export const site = {
   verification: {
     naver: 'ca75b5607ca9a9ed1b88a111e59c786cf9fbb216',
     google: 'ebbsPBVf8YPzzbfOeK6E3tkf5au44bfbmEaxtvdBU90',
+    adsense: 'ca-pub-4030620718116834',
   },
 };
 
