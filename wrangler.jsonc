@@ -2,7 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "bizhelp",
   "main": "worker.js",
-  "compatibility_date": "2026-09-12",
+  "compatibility_date": "2026-09-10",
   "workers_dev": true,
   "routes": [
     { "pattern": "bizhelp.kr", "custom_domain": true },
