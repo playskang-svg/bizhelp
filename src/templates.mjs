@@ -251,7 +251,8 @@ export function articlePage({ category, article, related }) {
     ? checklistDiagram({ items: article.checklist, accent })
     : '';
 
-  const relatedRows = related.map((a) => articleRow(a, category.slug, category.label)).join('');
+  // 연관 글은 카테고리를 가리지 않고 뽑히므로 각 글 자신의 카테고리로 링크·라벨을 만든다.
+  const relatedRows = related.map((a) => articleRow(a, a.category, a.categoryLabel)).join('');
 
   const body = `<div class="wrap">
     <div class="article-head">
