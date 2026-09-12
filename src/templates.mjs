@@ -1,4 +1,5 @@
 import { site, categories, nav } from '../site.config.mjs';
+import { articleThumbnail, categoryChip, stepDiagram, checklistDiagram, CATEGORY_STYLE } from './lib/graphics.mjs';
 
 const FONT_LINK =
   '<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />';
@@ -148,6 +149,23 @@ function fmtDate(iso) {
   return `${y}.${m}.${d}`;
 }
 
+function accentOf(categorySlug) {
+  return (CATEGORY_STYLE[categorySlug] || CATEGORY_STYLE.register).accent;
+}
+
+function articleRow(a, catSlug, catLabel) {
+  const href = `/${catSlug}/${a.slug}/`;
+  return `<div class="article-row">
+        <a href="${href}" class="row-thumb" aria-hidden="true" tabindex="-1">${categoryChip({ category: catSlug, categoryLabel: catLabel })}</a>
+        <div class="body">
+          <span class="cat-label" style="color:${accentOf(catSlug)}">${catLabel}</span>
+          <a href="${href}"><h3>${a.title}</h3></a>
+          <p>${a.summary}</p>
+        </div>
+        <div class="meta">${fmtDate(a.publishDate)}</div>
+      </div>`;
+}
+
 export function homePage({ latest }) {
   const catCards = categories
     .map(
@@ -159,18 +177,7 @@ export function homePage({ latest }) {
     )
     .join('');
 
-  const rows = latest
-    .map(
-      (a) => `<div class="article-row">
-        <span class="tag">${a.categoryLabel}</span>
-        <div class="body">
-          <a href="/${a.category}/${a.slug}/"><h3>${a.title}</h3></a>
-          <p>${a.summary}</p>
-        </div>
-        <div class="meta">${fmtDate(a.publishDate)}</div>
-      </div>`
-    )
-    .join('');
+  const rows = latest.map((a) => articleRow(a, a.category, a.categoryLabel)).join('');
 
   const body = `<section class="hero">
     <div class="wrap">
@@ -198,18 +205,7 @@ export function homePage({ latest }) {
 }
 
 export function categoryPage({ category, articles }) {
-  const rows = articles
-    .map(
-      (a) => `<div class="article-row">
-        <span class="tag">${category.label}</span>
-        <div class="body">
-          <a href="/${category.slug}/${a.slug}/"><h3>${a.title}</h3></a>
-          <p>${a.summary}</p>
-        </div>
-        <div class="meta">${fmtDate(a.publishDate)}</div>
-      </div>`
-    )
-    .join('');
+  const rows = articles.map((a) => articleRow(a, category.slug, category.label)).join('');
 
   const body = `<div class="wrap">
     <div class="section-head" style="margin-top:44px;">
@@ -239,24 +235,23 @@ export function articlePage({ category, article, related }) {
     .map((s) => `<h2>${s.heading}</h2>\n${s.bodyHtml}`)
     .join('\n');
 
-  const checklist = (article.checklist || [])
-    .map((c) => `<li>${c}</li>`)
-    .join('');
-
   const sources = (article.sources || []).map((s) => `<li>${s}</li>`).join('');
 
-  const relatedRows = related
-    .map(
-      (a) => `<div class="article-row">
-        <span class="tag">${category.label}</span>
-        <div class="body">
-          <a href="/${category.slug}/${a.slug}/"><h3>${a.title}</h3></a>
-          <p>${a.summary}</p>
-        </div>
-        <div class="meta">${fmtDate(a.publishDate)}</div>
-      </div>`
-    )
-    .join('');
+  const accent = accentOf(category.slug);
+  const heroThumb = articleThumbnail({
+    category: category.slug,
+    categoryLabel: category.label,
+    title: article.title,
+    slug: article.slug,
+  });
+  const stepFigure = article.sections?.length
+    ? stepDiagram({ steps: article.sections.map((s) => s.heading), accent })
+    : '';
+  const checklistFigure = article.checklist?.length
+    ? checklistDiagram({ items: article.checklist, accent })
+    : '';
+
+  const relatedRows = related.map((a) => articleRow(a, category.slug, category.label)).join('');
 
   const body = `<div class="wrap">
     <div class="article-head">
@@ -268,8 +263,14 @@ export function articlePage({ category, article, related }) {
         <span>비즈헬프 편집부</span>
       </div>
     </div>
+    <div class="hero-thumb">${heroThumb}</div>
     <div class="article-layout">
       <div class="article-body">
+        ${
+          stepFigure
+            ? `<figure class="diagram-figure"><figcaption>한눈에 보는 절차</figcaption>${stepFigure}</figure>`
+            : ''
+        }
         ${sections}
         <div class="disclaimer">
           <strong>안내</strong>
@@ -279,7 +280,7 @@ export function articlePage({ category, article, related }) {
       <aside class="sidebar">
         <div class="box">
           <p class="box-title">바로 확인할 것</p>
-          <ul class="checklist">${checklist}</ul>
+          ${checklistFigure}
         </div>
         <div class="box">
           <p class="box-title">참고한 공식 출처</p>
