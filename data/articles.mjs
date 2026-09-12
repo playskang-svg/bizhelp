@@ -1,4 +1,4 @@
-// 41개 글 — 초기 15개 + 카테고리별 5편 추가 25개 + 모두의 창업 프로젝트 1편, 2026-09-12
+// 41개 글 + 관련도 기반 연관 글 추천 + 검증된 유튜브 영상 임베드(34개), 2026-09-12
 export const articles = [
   {
     "title": "개인사업자 등록 절차와 필요서류",
@@ -47,7 +47,13 @@ export const articles = [
     "disclaimer": "이 글은 개인사업자 등록 절차에 대한 일반적인 정보 요약이며, 개별 사안에 대한 법률·세무 자문을 대체하지 않습니다. 신청 기한, 처리기간(발급 소요일), 필요서류, 과세유형 관련 규정과 수치는 법령 개정에 따라 변경될 수 있으므로, 실제 신청 전 국세청 홈택스 또는 관할 세무서를 통해 최신 기준을 반드시 확인하시고, 구체적인 사안은 세무사 등 관련 전문가와 상담하시기 바랍니다.",
     "category": "register",
     "categoryLabel": "사업자등록",
-    "publishDate": "2026-09-12"
+    "publishDate": "2026-09-12",
+    "youtube": {
+      "videoId": "jef9tIW35Lw",
+      "videoTitle": "(국세매거진) 홈택스에서 간편하게 사업자등록 신청하세요~",
+      "channel": "국세청 국세매거진(공식)",
+      "url": "https://www.youtube.com/watch?v=jef9tIW35Lw"
+    }
   },
   {
     "title": "사업자등록 후 필수 체크리스트",
@@ -98,7 +104,13 @@ export const articles = [
     "disclaimer": "이 글은 사업자등록 이후 실무 절차를 정리한 정보 요약이며, 법률·세무 자문을 대신하지 않습니다. 언급된 금액·기한·요율(전자세금계산서 발급 기준금액, 가산세율, 사회보험 지원 요건 등)은 법령 개정에 따라 수시로 바뀌므로, 실제 적용 여부와 최신 기준은 국세청 홈택스, 4대사회보험정보연계센터, 근로복지공단 등 공식 채널이나 세무 전문가를 통해 반드시 확인하시기 바랍니다.",
     "category": "register",
     "categoryLabel": "사업자등록",
-    "publishDate": "2026-09-10"
+    "publishDate": "2026-09-10",
+    "youtube": {
+      "videoId": "iP6xl1mjjeM",
+      "videoTitle": "사업자등록 후 바로 해야 할 일이 있습니다. 신규 사업자라면 알고 계셔야 합니다. (성우경 세무사)",
+      "channel": "성우경 세무사",
+      "url": "https://www.youtube.com/watch?v=iP6xl1mjjeM"
+    }
   },
   {
     "title": "업종코드 선택과 변경 방법",
@@ -144,7 +156,13 @@ export const articles = [
     "disclaimer": "이 글은 사업자등록 업종코드에 관한 일반적인 정보 요약이며, 법률·세무 자문을 대체하지 않습니다. 업종코드 분류 기준, 경비율, 간이과세·지원사업 요건은 매년 또는 수시로 개정되므로 실제 적용 전에는 국세청 홈택스 또는 세무 전문가를 통해 해당 연도 최신 기준을 반드시 확인하시기 바랍니다.",
     "category": "register",
     "categoryLabel": "사업자등록",
-    "publishDate": "2026-09-08"
+    "publishDate": "2026-09-08",
+    "youtube": {
+      "videoId": "cd_tQB60Xb8",
+      "videoTitle": "사업자등록 업종코드 선택이 중요한 이유!",
+      "channel": "",
+      "url": "https://www.youtube.com/watch?v=cd_tQB60Xb8"
+    }
   },
   {
     "title": "부가가치세 신고기간 총정리",
@@ -240,7 +258,13 @@ export const articles = [
     "disclaimer": "이 글은 종합소득세 신고와 경비 처리에 관한 일반 정보를 정리한 것으로 법률·세무 자문이 아니다. 신고기간, 기장의무 기준금액, 경비 인정 범위, 가산세율 등은 세법 개정에 따라 매년 달라질 수 있으므로, 실제 신고 전에는 국세청 홈택스 공지사항이나 세무 전문가를 통해 최신 기준을 반드시 확인해야 한다.",
     "category": "tax",
     "categoryLabel": "세무회계",
-    "publishDate": "2026-09-10"
+    "publishDate": "2026-09-10",
+    "youtube": {
+      "videoId": "A_wZbGfk5xg",
+      "videoTitle": "개인사업자 종합소득세 신고를 위한 비용처리 방법 10분 정리",
+      "channel": "택스튜브(Tax Tube)",
+      "url": "https://www.youtube.com/watch?v=A_wZbGfk5xg"
+    }
   },
   {
     "title": "간이과세자·일반과세자 전환 기준",
@@ -289,7 +313,13 @@ export const articles = [
     "disclaimer": "이 글은 2026년 9월 기준으로 통용되는 일반적인 기준을 정리한 정보 요약이며, 개별 사업자의 세무 상담이나 법률 자문을 대신하지 않습니다. 간이과세 기준금액(실제로 2024년 7월 1일부터 8,000만원에서 1억 400만원으로 상향된 사례가 있습니다), 부가가치율, 세금계산서 발급 의무, 재고매입세액공제 신고 절차 등은 세법 개정이나 시행령 개정으로 언제든 바뀔 수 있으므로, 실제 신고·전환·공제 신청 전에는 반드시 국세청 홈택스(www.hometax.go.kr) 또는 관할 세무서, 세무대리인을 통해 최신 기준을 확인하시기 바랍니다. 이 글의 내용을 근거로 한 신고나 세무 처리 결과에 대해 필자와 비즈헬프는 법적 책임을 지지 않습니다.",
     "category": "tax",
     "categoryLabel": "세무회계",
-    "publishDate": "2026-09-08"
+    "publishDate": "2026-09-08",
+    "youtube": {
+      "videoId": "qmkKXtNsn3E",
+      "videoTitle": "(국세매거진) 일반과세자 전환 시 절세 팁!!",
+      "channel": "국세청(국세매거진)",
+      "url": "https://www.youtube.com/watch?v=qmkKXtNsn3E"
+    }
   },
   {
     "title": "사업장 4대보험 가입·신고 절차",
@@ -336,7 +366,13 @@ export const articles = [
     "disclaimer": "이 글은 사업장 4대보험 가입·신고 절차를 이해하기 위한 일반 정보 요약이며, 법률·세무·노무 자문을 대체하지 않습니다. 보험료율, 신고 기한, 신고 서식, 처리 절차는 관련 법령 개정이나 사업장·근로자의 개별 조건에 따라 달라질 수 있으므로, 실제 신고 전에는 반드시 근로복지공단, 국민건강보험공단, 국민연금공단 또는 4대사회보험정보연계센터의 최신 공지와 세무사·노무사 등 전문가 확인을 거치시기 바랍니다.",
     "category": "insurance",
     "categoryLabel": "4대보험",
-    "publishDate": "2026-09-12"
+    "publishDate": "2026-09-12",
+    "youtube": {
+      "videoId": "eiOs0vbwFcI",
+      "videoTitle": "[2021 찾아가는 4대 사회보험] 사업장 성립신고부터 취득 신고서 작성까지!",
+      "channel": "",
+      "url": "https://www.youtube.com/watch?v=eiOs0vbwFcI"
+    }
   },
   {
     "title": "4대보험 취득신고 기한·서류 총정리",
@@ -392,7 +428,13 @@ export const articles = [
     "disclaimer": "이 글은 4대보험 취득신고 절차에 대한 일반 정보 요약이며 법률·세무 자문을 대신하지 않습니다. 신고 기한, 필요 서류, 과태료 기준 등은 법령 개정이나 개별 사업장 상황에 따라 달라질 수 있으므로, 정확한 최신 기준은 4대사회보험정보연계센터·국민연금공단·국민건강보험공단·근로복지공단 등 공식 채널에서 반드시 확인하시기 바랍니다.",
     "category": "insurance",
     "categoryLabel": "4대보험",
-    "publishDate": "2026-09-10"
+    "publishDate": "2026-09-10",
+    "youtube": {
+      "videoId": "uEgD7qlHJic",
+      "videoTitle": "[국민건강보험] 4대보험 취득신고서 작성요령(1편)",
+      "channel": "국민건강보험공단",
+      "url": "https://www.youtube.com/watch?v=uEgD7qlHJic"
+    }
   },
   {
     "title": "대표자 4대보험 가입 예외 총정리",
@@ -447,7 +489,13 @@ export const articles = [
     "disclaimer": "이 글은 법률·세무 자문이 아닌 일반 정보 요약입니다. 4대보험 가입 요건, 보험료율, 신청 기한은 관련 법령 개정에 따라 달라질 수 있으므로, 실제 가입·신청 전에는 근로복지공단, 국민건강보험공단, 국민연금공단 등 공식 채널에서 최신 기준을 반드시 확인하시기 바랍니다.",
     "category": "insurance",
     "categoryLabel": "4대보험",
-    "publishDate": "2026-09-08"
+    "publishDate": "2026-09-08",
+    "youtube": {
+      "videoId": "Gnhm6PpY4VQ",
+      "videoTitle": "1인 사업자의 4대보험 가입기준",
+      "channel": "",
+      "url": "https://www.youtube.com/watch?v=Gnhm6PpY4VQ"
+    }
   },
   {
     "title": "2026년 소상공인 정책자금 종류",
@@ -497,7 +545,13 @@ export const articles = [
     "disclaimer": "이 글은 2026년 9월 기준으로 통용되는 일반적인 정보를 요약한 것으로, 법률·세무 자문이 아닙니다. 정책자금의 대출한도, 금리, 접수 일정, 지원 요건은 예산 소진 상황과 매 분기 고시에 따라 수시로 바뀌므로, 신청 전 반드시 소상공인시장진흥공단 공식 홈페이지 및 관할 지역센터를 통해 최신 기준을 확인하시기 바랍니다. 또한 본문에 안내된 요건을 충족하더라도 실제 승인 여부와 한도는 심사 결과에 따라 달라질 수 있으며, 승인을 보장하는 내용이 아닙니다.",
     "category": "support",
     "categoryLabel": "정부지원금",
-    "publishDate": "2026-09-12"
+    "publishDate": "2026-09-12",
+    "youtube": {
+      "videoId": "qcJm2yvlTro",
+      "videoTitle": "2026 소상공인 정책자금 종류 3분 요약 #정부지원 #지원금",
+      "channel": "",
+      "url": "https://www.youtube.com/watch?v=qcJm2yvlTro"
+    }
   },
   {
     "title": "청년창업 지원금 찾는 법 총정리",
@@ -545,7 +599,13 @@ export const articles = [
     "disclaimer": "이 글은 청년창업 지원사업을 찾는 방법을 정리한 정보 요약이며, 법률·세무·경영 자문이 아닙니다. 지원금액, 자격 요건, 신청 기간, 중복수혜 제한 등 구체적인 기준은 연도별 공고와 정책에 따라 수시로 바뀌므로, 실제 신청 전에는 반드시 K-스타트업·기업마당·해당 지자체·운영기관의 최신 공고문과 공식 안내를 확인해야 합니다.",
     "category": "support",
     "categoryLabel": "정부지원금",
-    "publishDate": "2026-09-10"
+    "publishDate": "2026-09-10",
+    "youtube": {
+      "videoId": "e52rX4FfZdE",
+      "videoTitle": "청년창업지원금 95%가 몰라서 못 받는 정부지원 l 청년창업자금 2026 총정리",
+      "channel": "",
+      "url": "https://www.youtube.com/watch?v=e52rX4FfZdE"
+    }
   },
   {
     "title": "정책자금 상환 사후관리 주의사항",
@@ -650,7 +710,13 @@ export const articles = [
     "disclaimer": "이 글은 사업자통장 개설과 관련한 일반적인 절차를 정리한 정보 요약이며, 법률·세무 자문을 대체하지 않습니다. 은행별 심사 기준, 필요서류, 비대면 개설 가능 여부, 사업용 계좌 신고 관련 규정은 시기와 지점에 따라 달라질 수 있으니 국세청 홈택스, 정부24, 금융감독원 및 해당 은행 공식 채널에서 최신 기준을 반드시 확인하시기 바랍니다.",
     "category": "bank",
     "categoryLabel": "사업자통장카드",
-    "publishDate": "2026-09-12"
+    "publishDate": "2026-09-12",
+    "youtube": {
+      "videoId": "B24dAXGVFJ8",
+      "videoTitle": "초간단 사업자통장 만드는 방법 (은행 갈 때 챙겨가야 할 필수서류)",
+      "channel": "",
+      "url": "https://www.youtube.com/watch?v=B24dAXGVFJ8"
+    }
   },
   {
     "title": "사업자카드 발급조건과 혜택 비교",
@@ -700,7 +766,13 @@ export const articles = [
     "disclaimer": "이 글은 사업자 체크카드·신용카드 발급 조건과 혜택을 일반적인 기준으로 정리한 정보 요약이며, 법률·세무 자문이 아닙니다. 카드사별 발급 조건, 한도, 캐시백·포인트 혜택, 세액공제 관련 요율과 절차는 시기와 상품에 따라 수시로 바뀌므로, 실제 신청·신고 전에는 반드시 국세청 홈택스, 이용하려는 카드사 공식 홈페이지, 여신금융협회 등 공식 출처에서 최신 기준을 확인하시기 바랍니다.",
     "category": "bank",
     "categoryLabel": "사업자통장카드",
-    "publishDate": "2026-09-10"
+    "publishDate": "2026-09-10",
+    "youtube": {
+      "videoId": "Kjp3SUn3wDM",
+      "videoTitle": "사업자 신용카드 추천 사용방법 I 사업용신용카드 등록 I 사업용신용카드 체크카드 I 사업자 절세",
+      "channel": "",
+      "url": "https://www.youtube.com/watch?v=Kjp3SUn3wDM"
+    }
   },
   {
     "title": "개인·사업자통장 분리해야 하는 이유",
@@ -754,7 +826,13 @@ export const articles = [
     "disclaimer": "이 글은 사업자통장 분리와 관련된 일반적인 실무 정보를 정리한 것으로 법률·세무 자문이 아닙니다. 복식부기의무자 판단 기준, 가산세율, 대출 심사 기준 등은 시행 시기와 금융기관·정책자금별로 달라지고 수시로 개정되므로, 실제 적용 여부와 최신 수치는 국세청 홈택스, 관할 세무서, 거래은행 또는 세무사를 통해 반드시 확인하시기 바랍니다.",
     "category": "bank",
     "categoryLabel": "사업자통장카드",
-    "publishDate": "2026-09-08"
+    "publishDate": "2026-09-08",
+    "youtube": {
+      "videoId": "_rp25C_ZOMY",
+      "videoTitle": "사업자통장만 등록해도 천만원 아낍니다!",
+      "channel": "",
+      "url": "https://www.youtube.com/watch?v=_rp25C_ZOMY"
+    }
   },
   {
     "title": "공동사업자 등록 방법과 동업계약서 작성 시 유의점",
@@ -803,7 +881,13 @@ export const articles = [
     "disclaimer": "이 글은 공동사업자 등록과 동업계약서 작성에 관한 일반적인 정보 요약이며, 법률·세무 자문을 대체하지 않습니다. 손익분배비율 산정, 연대납세의무 범위, 관련 세법 규정은 개별 사안과 법령 개정에 따라 달라질 수 있으므로, 실제 계약과 신고 전에는 세무사·변호사 등 전문가와 상담하고 국세청 홈택스에서 최신 기준을 확인하시기 바랍니다.",
     "category": "register",
     "categoryLabel": "사업자등록",
-    "publishDate": "2026-09-11"
+    "publishDate": "2026-09-11",
+    "youtube": {
+      "videoId": "XYBMI2F9Ubk",
+      "videoTitle": "동업에 필수인 동업계약서! 동업계약서 작성 방법부터 주의사항까지~",
+      "channel": "",
+      "url": "https://www.youtube.com/watch?v=XYBMI2F9Ubk"
+    }
   },
   {
     "title": "홈택스 전자세금계산서 발급 방법과 자주 나는 오류 정정",
@@ -850,7 +934,13 @@ export const articles = [
     "disclaimer": "이 글은 전자세금계산서 발급 절차에 관한 일반 정보 요약이며 법률·세무 자문이 아닙니다. 발급 의무 기준금액, 가산세율, 수정발급 절차 등은 세법 개정에 따라 달라질 수 있으므로, 실제 발급·정정 전에는 국세청 홈택스 또는 세무대리인을 통해 최신 기준을 확인해야 합니다.",
     "category": "tax",
     "categoryLabel": "세무회계",
-    "publishDate": "2026-09-11"
+    "publishDate": "2026-09-11",
+    "youtube": {
+      "videoId": "ES5amGZy2N8",
+      "videoTitle": "홈택스 전자세금계산서 발급방법 이 영상 하나로 종결합니다 | 2026년 최신판",
+      "channel": "절세연구소│김창휘 세무사",
+      "url": "https://www.youtube.com/watch?v=ES5amGZy2N8"
+    }
   },
   {
     "title": "두루누리 사회보험료 지원사업 신청 조건과 방법",
@@ -900,7 +990,13 @@ export const articles = [
     "disclaimer": "이 글은 두루누리 사회보험료 지원사업에 대한 일반 정보 요약이며 법률·세무 자문이 아닙니다. 지원 대상 기준, 지원 비율, 지원 기간, 소득 요건은 매년 예산과 고시에 따라 달라질 수 있으므로, 신청 전 반드시 근로복지공단·국민연금공단·4대사회보험정보연계센터의 최신 공지에서 확인하시기 바랍니다.",
     "category": "insurance",
     "categoryLabel": "4대보험",
-    "publishDate": "2026-09-11"
+    "publishDate": "2026-09-11",
+    "youtube": {
+      "videoId": "COzvmXNwuTA",
+      "videoTitle": "2025년 최신 두루누리 사회보험료 지원금, 직원 한 명당 360만 원 절약!",
+      "channel": "",
+      "url": "https://www.youtube.com/watch?v=COzvmXNwuTA"
+    }
   },
   {
     "title": "소상공인 정책자금 신청 시 자주 반려되는 사유와 예방법",
@@ -1052,7 +1148,13 @@ export const articles = [
     "disclaimer": "이 글은 사업자등록 정정신고 절차에 관한 일반적인 정보 요약이며, 법률·세무 자문을 대체하지 않습니다. 정정신고 대상 범위와 처리기간, 관련 규정은 법령 개정에 따라 달라질 수 있으므로, 실제 신고 전 국세청 홈택스 또는 관할 세무서를 통해 최신 기준을 확인하시고 필요시 세무 전문가와 상담하시기 바랍니다.",
     "category": "register",
     "categoryLabel": "사업자등록",
-    "publishDate": "2026-09-09"
+    "publishDate": "2026-09-09",
+    "youtube": {
+      "videoId": "nJBFv4OFmHk",
+      "videoTitle": "사업자 등록 정정 신고 방법 홈택스 (주소 변경, 업종 추가 등)",
+      "channel": "",
+      "url": "https://www.youtube.com/watch?v=nJBFv4OFmHk"
+    }
   },
   {
     "title": "사업 초기 경비 처리에서 자주 놓치는 공제 항목",
@@ -1100,7 +1202,13 @@ export const articles = [
     "disclaimer": "이 글은 사업 초기 경비 처리에 관한 일반 정보를 정리한 것으로 법률·세무 자문이 아닙니다. 공제 한도, 인정 기준, 증빙 요건 등은 세법 개정에 따라 달라질 수 있으므로, 실제 경비 처리 전에는 국세청 홈택스나 세무 전문가를 통해 최신 기준을 확인해야 합니다.",
     "category": "tax",
     "categoryLabel": "세무회계",
-    "publishDate": "2026-09-09"
+    "publishDate": "2026-09-09",
+    "youtube": {
+      "videoId": "ifUanpDjDvY",
+      "videoTitle": "(대부분 모르는) 개인사업자 경비처리 제대로 알아야 합니다",
+      "channel": "절세연구소│김창휘 세무사",
+      "url": "https://www.youtube.com/watch?v=ifUanpDjDvY"
+    }
   },
   {
     "title": "프리랜서·특수형태근로종사자(특고) 산재보험 적용 기준",
@@ -1149,7 +1257,13 @@ export const articles = [
     "disclaimer": "이 글은 특수형태근로종사자 산재보험 제도에 대한 일반 정보 요약이며 법률 자문이 아닙니다. 적용 대상 직종, 전속성 요건, 보험료율, 적용제외 절차는 법령 개정에 따라 달라질 수 있으므로, 실제 적용 여부는 반드시 근로복지공단의 최신 공지와 개별 상담을 통해 확인하시기 바랍니다.",
     "category": "insurance",
     "categoryLabel": "4대보험",
-    "publishDate": "2026-09-09"
+    "publishDate": "2026-09-09",
+    "youtube": {
+      "videoId": "tyAXt01uhuA",
+      "videoTitle": "특수형태근로종사자, 프리랜서 #산재보험",
+      "channel": "",
+      "url": "https://www.youtube.com/watch?v=tyAXt01uhuA"
+    }
   },
   {
     "title": "여성기업 확인·인증과 여성기업 지원사업 혜택",
@@ -1198,7 +1312,13 @@ export const articles = [
     "disclaimer": "이 글은 여성기업 확인 제도와 지원 혜택에 관한 일반적인 정보를 요약한 것으로 법률·세무 자문이 아닙니다. 확인 요건, 필요 서류, 우대 혜택의 구체적 내용은 법령 개정과 정책 변경에 따라 달라질 수 있으므로 신청 전 반드시 여성기업종합정보포털 및 관계 기관의 최신 공지를 확인하시기 바랍니다.",
     "category": "support",
     "categoryLabel": "정부지원금",
-    "publishDate": "2026-09-09"
+    "publishDate": "2026-09-09",
+    "youtube": {
+      "videoId": "0D_o99WgcwE",
+      "videoTitle": "여성대표가 알려주는 4분만에 여성기업확인서 신청하는 방법 | 혼자서도 가능합니다",
+      "channel": "",
+      "url": "https://www.youtube.com/watch?v=0D_o99WgcwE"
+    }
   },
   {
     "title": "사업자 마이너스통장 개설 조건과 활용법",
@@ -1354,7 +1474,13 @@ export const articles = [
     "disclaimer": "이 글은 세금계산서·계산서·현금영수증 등 증빙 종류에 관한 일반 정보 요약이며 법률·세무 자문이 아닙니다. 면세 대상 품목, 의무발급 기준금액, 가산세율 등은 세법 개정에 따라 달라질 수 있으므로 실제 적용 전 국세청 홈택스나 세무 전문가를 통해 최신 기준을 확인해야 합니다.",
     "category": "tax",
     "categoryLabel": "세무회계",
-    "publishDate": "2026-09-07"
+    "publishDate": "2026-09-07",
+    "youtube": {
+      "videoId": "iXYtF6yzrFc",
+      "videoTitle": "적격증빙 4가지, 그냥 외우세요! (세금계산서, 계산서, 신용카드, 현금영수증)",
+      "channel": "자영업의 모든것",
+      "url": "https://www.youtube.com/watch?v=iXYtF6yzrFc"
+    }
   },
   {
     "title": "4대보험료 계산 방법과 요율 확인하는 법",
@@ -1405,7 +1531,13 @@ export const articles = [
     "disclaimer": "이 글은 4대보험료 계산 구조를 이해하기 위한 일반 정보 요약이며 세무·회계 자문이 아닙니다. 요율, 상한·하한액, 산정 기준은 법령 개정에 따라 매년 달라질 수 있으므로, 실제 보험료는 각 공단의 최신 요율표와 계산기로 다시 확인하시기 바랍니다.",
     "category": "insurance",
     "categoryLabel": "4대보험",
-    "publishDate": "2026-09-07"
+    "publishDate": "2026-09-07",
+    "youtube": {
+      "videoId": "4ZreSkxZNqo",
+      "videoTitle": "2026년 4대보험 요율 총정리: 연봉 그대로인데 실수령액은 줄어든다? (현실 분석)",
+      "channel": "",
+      "url": "https://www.youtube.com/watch?v=4ZreSkxZNqo"
+    }
   },
   {
     "title": "지역별 소상공인 지원사업 찾는 법 (지자체 포털 활용)",
@@ -1454,7 +1586,13 @@ export const articles = [
     "disclaimer": "이 글은 지자체 소상공인 지원사업을 찾는 방법을 정리한 정보 요약이며 법률·세무·경영 자문이 아닙니다. 지원 항목, 한도, 자격 요건, 접수 기간은 지역과 연도별 예산에 따라 수시로 달라지므로 신청 전 반드시 관할 지자체와 해당 운영기관의 최신 공고를 확인하시기 바랍니다.",
     "category": "support",
     "categoryLabel": "정부지원금",
-    "publishDate": "2026-09-07"
+    "publishDate": "2026-09-07",
+    "youtube": {
+      "videoId": "ljkvCUMSsuA",
+      "videoTitle": "2026 소상공인 지원사업 나에게 맞는 정책자금 찾는 방법",
+      "channel": "",
+      "url": "https://www.youtube.com/watch?v=ljkvCUMSsuA"
+    }
   },
   {
     "title": "폐업 시 사업자통장·카드 정리 절차",
@@ -1512,7 +1650,13 @@ export const articles = [
     "disclaimer": "이 글은 폐업 시 사업자통장·카드 정리 절차에 대한 일반 정보 요약이며 법률·세무 자문이 아닙니다. 신고 기한, 보관 의무, 세금 정산 기준은 세법 개정과 개별 사업 상황에 따라 달라질 수 있으므로, 실제 폐업 절차는 국세청 홈택스, 관할 세무서 또는 세무사를 통해 반드시 확인하시기 바랍니다.",
     "category": "bank",
     "categoryLabel": "사업자통장카드",
-    "publishDate": "2026-09-07"
+    "publishDate": "2026-09-07",
+    "youtube": {
+      "videoId": "i7QErvNvBe0",
+      "videoTitle": "폐업할 때 사업용 계좌랑 카드는 어떻게 하나요? #사업 #세금 #폐업",
+      "channel": "",
+      "url": "https://www.youtube.com/watch?v=i7QErvNvBe0"
+    }
   },
   {
     "title": "개인사업자에서 법인 전환 — 적절한 시점과 절차 개요",
@@ -1561,7 +1705,13 @@ export const articles = [
     "disclaimer": "이 글은 개인사업자의 법인 전환에 관한 일반적인 정보 요약이며, 법률·세무 자문을 대체하지 않습니다. 세율, 이월과세 요건, 취득세 감면 등 관련 규정은 법령 개정에 따라 수시로 달라지므로, 실제 전환을 진행하기 전 반드시 세무사·법무사 등 전문가와 상담하고 국세청·관할 지방자치단체를 통해 최신 기준을 확인하시기 바랍니다.",
     "category": "register",
     "categoryLabel": "사업자등록",
-    "publishDate": "2026-09-05"
+    "publishDate": "2026-09-05",
+    "youtube": {
+      "videoId": "Ppsjg342XLI",
+      "videoTitle": "개인사업자 법인전환! 기준, 타이밍, 장점, 단점 전부 다 검토해보고 진행하셔야 합니다. ｜박정현 세무사",
+      "channel": "박정현 세무사(세무법인 시원)",
+      "url": "https://www.youtube.com/watch?v=Ppsjg342XLI"
+    }
   },
   {
     "title": "가산세 종류와 부과 기준 — 신고불성실·납부지연가산세",
@@ -1608,7 +1758,13 @@ export const articles = [
     "disclaimer": "이 글은 국세 가산세의 일반적인 종류와 부과 기준을 정리한 정보 요약이며 법률·세무 자문이 아닙니다. 가산세율, 감면 기준, 이자율 등은 세법 개정에 따라 수시로 달라질 수 있으므로 실제 적용 전에는 국세청 홈택스 또는 세무 전문가를 통해 최신 기준을 확인해야 합니다.",
     "category": "tax",
     "categoryLabel": "세무회계",
-    "publishDate": "2026-09-05"
+    "publishDate": "2026-09-05",
+    "youtube": {
+      "videoId": "N_OlfkOA6O8",
+      "videoTitle": "이번에 확실히 정리하고 갑시다! 국세기본법상의 가산세 종류 정리",
+      "channel": "믿음세무 이기영세무사",
+      "url": "https://www.youtube.com/watch?v=N_OlfkOA6O8"
+    }
   },
   {
     "title": "직원 퇴사 시 4대보험 상실신고 절차와 기한",
@@ -1659,7 +1815,13 @@ export const articles = [
     "disclaimer": "이 글은 4대보험 상실신고 절차에 대한 일반 정보 요약이며 법률·노무 자문을 대체하지 않습니다. 신고 기한, 이직확인서 발급 기한, 실업급여 수급 요건은 법령 개정이나 개별 사안에 따라 달라질 수 있으므로, 실제 처리 전 근로복지공단·국민건강보험공단·국민연금공단 등 공식 채널이나 노무사 확인을 거치시기 바랍니다.",
     "category": "insurance",
     "categoryLabel": "4대보험",
-    "publishDate": "2026-09-05"
+    "publishDate": "2026-09-05",
+    "youtube": {
+      "videoId": "hCOXMcNU4AE",
+      "videoTitle": "[국민건강보험] 4대보험 상실신고서 작성요령(3편)",
+      "channel": "국민건강보험공단",
+      "url": "https://www.youtube.com/watch?v=hCOXMcNU4AE"
+    }
   },
   {
     "title": "소상공인 정책보험(화재공제 등) 종류와 가입 방법",
@@ -1765,7 +1927,13 @@ export const articles = [
     "disclaimer": "이 글은 사업자의 해외송금·외화통장 이용에 대한 일반 정보 요약이며 법률·외환·세무 자문이 아닙니다. 외국환거래법상 신고 기준, 송금 한도, 수수료 체계는 법령 개정과 금융기관 정책에 따라 달라질 수 있으므로, 실제 거래 전 반드시 금융감독원, 거래은행 외환 창구, 관세청 등 공식 채널에서 최신 기준을 확인하시기 바랍니다.",
     "category": "bank",
     "categoryLabel": "사업자통장카드",
-    "publishDate": "2026-09-05"
+    "publishDate": "2026-09-05",
+    "youtube": {
+      "videoId": "rDktwP5q3pA",
+      "videoTitle": "외국환거래법에 따른 해외송금_임희수 세무사",
+      "channel": "임희수 세무사",
+      "url": "https://www.youtube.com/watch?v=rDktwP5q3pA"
+    }
   },
   {
     "title": "사업자등록번호로 확인할 수 있는 정보와 진위 확인 방법",
@@ -1814,7 +1982,13 @@ export const articles = [
     "disclaimer": "이 글은 사업자등록번호 구성과 진위 확인 방법에 관한 일반적인 정보 요약이며, 법률·세무 자문을 대체하지 않습니다. 조회 서비스의 제공 항목과 절차는 시스템 개편이나 정책 변경에 따라 달라질 수 있으므로, 실제 이용 시 국세청 홈택스와 정부24의 최신 안내를 확인하시기 바랍니다.",
     "category": "register",
     "categoryLabel": "사업자등록",
-    "publishDate": "2026-09-03"
+    "publishDate": "2026-09-03",
+    "youtube": {
+      "videoId": "tVxFXISFRFA",
+      "videoTitle": "거래처의 사업자 상태 조회하는 방법 (사업자등록번호로 홈택스에서) _ 손쉬운 사기 예방 방법 (성우경 세무사)",
+      "channel": "성우경 세무사",
+      "url": "https://www.youtube.com/watch?v=tVxFXISFRFA"
+    }
   },
   {
     "title": "종합소득세 중간예납 제도와 납부 방법",
@@ -1861,7 +2035,13 @@ export const articles = [
     "disclaimer": "이 글은 종합소득세 중간예납 제도에 관한 일반 정보 요약이며 법률·세무 자문이 아닙니다. 대상 기준, 소액부징수 금액, 신고·납부 기한, 가산세율 등은 세법 개정에 따라 달라질 수 있으므로 실제 신고·납부 전에는 국세청 홈택스나 세무 전문가를 통해 최신 기준을 확인해야 합니다.",
     "category": "tax",
     "categoryLabel": "세무회계",
-    "publishDate": "2026-09-03"
+    "publishDate": "2026-09-03",
+    "youtube": {
+      "videoId": "p8Xex8nDpjY",
+      "videoTitle": "11월은 종합소득세 중간예납 (대상, 고지, 신고, 조회 방법)",
+      "channel": "택스튜브(Tax Tube)",
+      "url": "https://www.youtube.com/watch?v=p8Xex8nDpjY"
+    }
   },
   {
     "title": "일용직·단시간근로자 4대보험 적용 기준",
@@ -1912,7 +2092,13 @@ export const articles = [
     "disclaimer": "이 글은 일용직·단시간근로자의 4대보험 적용 기준에 대한 일반 정보 요약이며 법률·노무 자문을 대체하지 않습니다. 적용 기준, 신고 기한, 예외 요건은 법령 개정이나 개별 근로 형태에 따라 달라질 수 있으므로, 실제 신고 전 근로복지공단·국민연금공단·국민건강보험공단 등 공식 채널에서 최신 기준을 확인하시기 바랍니다.",
     "category": "insurance",
     "categoryLabel": "4대보험",
-    "publishDate": "2026-09-03"
+    "publishDate": "2026-09-03",
+    "youtube": {
+      "videoId": "uAFqOz5izys",
+      "videoTitle": "일용직근로자 4대보험 완벽정리! (정의, 가입기준, 고용보험, 국민연금 등)｜연세노무사 ep41",
+      "channel": "연세노무사",
+      "url": "https://www.youtube.com/watch?v=uAFqOz5izys"
+    }
   },
   {
     "title": "중소기업 R&D·기술개발 지원사업 신청 자격과 절차 개요",
@@ -1962,7 +2148,13 @@ export const articles = [
     "disclaimer": "이 글은 중소기업 R&D 지원사업의 일반적인 절차를 요약한 정보이며 법률·세무·기술 자문이 아닙니다. 신청 자격, 지원 규모, 정산 기준, 지식재산권 관련 조항은 과제와 시행 연도에 따라 달라지므로 신청 전 반드시 중소벤처기업부·중소기업기술정보진흥원 등 주관기관의 최신 공고문을 확인하시기 바랍니다.",
     "category": "support",
     "categoryLabel": "정부지원금",
-    "publishDate": "2026-09-03"
+    "publishDate": "2026-09-03",
+    "youtube": {
+      "videoId": "965ADkdR1Kc",
+      "videoTitle": "2026년 중소기업 기술개발 지원사업 통합 공고 해설 및 준비 전략",
+      "channel": "",
+      "url": "https://www.youtube.com/watch?v=965ADkdR1Kc"
+    }
   },
   {
     "title": "사업자 신용점수(NICE·KCB) 관리 방법",
@@ -2020,7 +2212,13 @@ export const articles = [
     "disclaimer": "이 글은 개인사업자 대표자의 신용점수 관리에 대한 일반 정보 요약이며 법률·금융 자문이 아닙니다. 신용평가 모델, 반영 요소, 등급 구간 기준은 평가사 정책 변경에 따라 달라질 수 있으므로, 정확한 본인 점수와 영향 요인은 NICE지키미, KCB 올크레딧 등 공식 채널에서 직접 확인하시기 바랍니다.",
     "category": "bank",
     "categoryLabel": "사업자통장카드",
-    "publishDate": "2026-09-03"
+    "publishDate": "2026-09-03",
+    "youtube": {
+      "videoId": "PoB_KkXmWVY",
+      "videoTitle": "NICE와 KCB 신용점수 둘 다 관리해야 한다?",
+      "channel": "",
+      "url": "https://www.youtube.com/watch?v=PoB_KkXmWVY"
+    }
   },
   {
     "title": "모두의 창업 프로젝트 참여 방법과 지원 내용",
@@ -2069,6 +2267,12 @@ export const articles = [
     "disclaimer": "이 글은 모두의 창업 프로젝트에 관한 일반 정보 요약이며 법률·경영 자문이 아닙니다. 트랙 구성, 지원 금액, 접수 일정, 선발 인원 등은 회차와 예산 편성에 따라 매년 달라지므로, 실제 신청 전 반드시 모두의 창업(modoo.or.kr), K-스타트업, 창업진흥원의 최신 공고문을 확인하시기 바랍니다.",
     "category": "support",
     "categoryLabel": "정부지원금",
-    "publishDate": "2026-09-12"
+    "publishDate": "2026-09-12",
+    "youtube": {
+      "videoId": "WNl_o5HafIk",
+      "videoTitle": "모두의 창업 | 아이디어만 있으면 200만원~최대 10억 원 정부지원 받는 방법 총정리",
+      "channel": "",
+      "url": "https://www.youtube.com/watch?v=WNl_o5HafIk"
+    }
   }
 ];
