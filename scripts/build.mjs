@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { site, categories } from '../site.config.mjs';
 import { articles } from '../data/articles.mjs';
 import { homePage, categoryPage, articlePage, staticPage, notFoundPage } from '../src/templates.mjs';
+import { pickRelated } from '../src/lib/related.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
@@ -36,7 +37,9 @@ async function build() {
     await writeHtml(category.slug, categoryPage({ category, articles: inCat }));
 
     for (const article of inCat) {
-      const related = inCat.filter((a) => a.slug !== article.slug).slice(0, 3);
+      // 같은 카테고리로만 좁히지 않고 제목·요약이 실제로 겹치는 글을 고른다 — 다른
+      // 카테고리라도 맥락이 이어지면(예: 창업 지원금 ↔ 청년창업) 자연스럽게 뽑힌다.
+      const related = pickRelated(article, sorted, 3);
       await writeHtml(`${category.slug}/${article.slug}`, articlePage({ category, article, related }));
     }
   }
