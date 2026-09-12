@@ -149,6 +149,14 @@ function fmtDate(iso) {
   return `${y}.${m}.${d}`;
 }
 
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
 function accentOf(categorySlug) {
   return (CATEGORY_STYLE[categorySlug] || CATEGORY_STYLE.register).accent;
 }
@@ -250,6 +258,15 @@ export function articlePage({ category, article, related }) {
   const checklistFigure = article.checklist?.length
     ? checklistDiagram({ items: article.checklist, accent })
     : '';
+  const videoBlock = article.youtube
+    ? `<figure class="video-figure">
+          <figcaption>참고 영상</figcaption>
+          <div class="video-embed">
+            <iframe src="https://www.youtube-nocookie.com/embed/${escapeHtml(article.youtube.videoId)}" title="${escapeHtml(article.youtube.videoTitle)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+          </div>
+          <p class="video-credit">${escapeHtml(article.youtube.videoTitle)}${article.youtube.channel ? ' · ' + escapeHtml(article.youtube.channel) : ''} — <a href="${article.youtube.url}" target="_blank" rel="noopener">원본 영상 보기</a></p>
+        </figure>`
+    : '';
 
   // 연관 글은 카테고리를 가리지 않고 뽑히므로 각 글 자신의 카테고리로 링크·라벨을 만든다.
   const relatedRows = related.map((a) => articleRow(a, a.category, a.categoryLabel)).join('');
@@ -273,6 +290,7 @@ export function articlePage({ category, article, related }) {
             : ''
         }
         ${sections}
+        ${videoBlock}
         <div class="disclaimer">
           <strong>안내</strong>
           ${article.disclaimer}
