@@ -79,6 +79,8 @@ async function build() {
       <p>내용 오류 제보, 다루었으면 하는 주제 제안은 아래 메일로 보내주세요.</p>
       <p><strong>이메일:</strong> cosmos0302@kakao.com</p>
       <p>제휴·광고 문의도 같은 주소로 받고 있으며, 검토 후 개별적으로 회신드립니다.</p>
+      <h2>사업소개페이지 제작</h2>
+      <p>사업과 서비스를 알릴 소개 페이지가 필요하다면 <a href="https://landing.tipspedia.kr" target="_blank" rel="noopener noreferrer"><strong>landing.tipspedia.kr</strong></a>에서 바로 제작할 수 있습니다.</p>
       `,
     })
   );

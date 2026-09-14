@@ -45,4 +45,10 @@ export const categories = [
 export const nav = [
   ...categories.map((c) => ({ href: `/${c.slug}/`, label: c.label })),
   { href: '/about/', label: '소개' },
+  {
+    href: 'https://landing.tipspedia.kr',
+    label: '사업소개페이지 제작',
+    external: true,
+    featured: true,
+  },
 ];

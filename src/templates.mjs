@@ -96,7 +96,13 @@ ${extra}
 
 function header(activePath) {
   const items = nav
-    .map((n) => `<a href="${n.href}"${activePath.startsWith(n.href) ? ' class="active"' : ''}>${n.label}</a>`)
+    .map((n) => {
+      const classes = [activePath.startsWith(n.href) ? 'active' : '', n.featured ? 'featured' : '']
+        .filter(Boolean)
+        .join(' ');
+      const externalAttrs = n.external ? ' target="_blank" rel="noopener noreferrer"' : '';
+      return `<a href="${n.href}"${classes ? ` class="${classes}"` : ''}${externalAttrs}>${n.label}</a>`;
+    })
     .join('');
   return `<header class="site-header">
   <div class="wrap bar">
@@ -190,9 +196,16 @@ export function homePage({ latest }) {
   const body = `<section class="hero">
     <div class="wrap">
       <div class="hero-inner">
-        <div class="hero-eyebrow">BIZHELP · 사업자 실무 가이드</div>
-        <h1>사업자등록부터 세무·4대보험·정부지원금까지,<br />처음 겪는 절차를 순서대로 정리합니다.</h1>
-        <p>소상공인·1인사업자가 사업을 시작하고 운영하며 실제로 마주치는 행정·세무 절차를 공식 출처 기준으로 확인해 씁니다.</p>
+        <div class="hero-copy">
+          <div class="hero-eyebrow">BIZHELP · 사업자 실무 가이드</div>
+          <h1>사업자등록부터 세무·4대보험·정부지원금까지,<br />처음 겪는 절차를 순서대로 정리합니다.</h1>
+          <p>소상공인·1인사업자가 사업을 시작하고 운영하며 실제로 마주치는 행정·세무 절차를 공식 출처 기준으로 확인해 씁니다.</p>
+        </div>
+        <a class="landing-cta" href="https://landing.tipspedia.kr" target="_blank" rel="noopener noreferrer">
+          <span class="landing-cta-label">사업을 더 잘 소개하고 싶다면</span>
+          <strong>사업소개페이지 제작</strong>
+          <span class="landing-cta-action">지금 만들기 <span aria-hidden="true">→</span></span>
+        </a>
       </div>
     </div>
   </section>
