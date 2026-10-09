@@ -67,6 +67,9 @@ function head({ title, description, path, ogImage, jsonLd = [] }) {
   });
   const extra = jsonLd.map((d) => jsonLdScript(d)).join('\n');
   return `<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-0GCBH3E0G7"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-0GCBH3E0G7');</script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${title}</title>
