@@ -64,6 +64,60 @@ async function build() {
       </ul>
       <h2>정보를 다루는 원칙</h2>
       <p>본문의 금액·기한·요율은 작성 시점 기준의 일반적인 안내이며, 법령과 제도는 수시로 바뀔 수 있습니다. 실제 신청·신고 전에는 각 글 하단에 표기한 공식 출처(국세청 홈택스, 정부24, 4대사회보험정보연계센터 등)에서 최신 기준을 다시 확인해 주세요. 이 사이트의 내용은 법률·세무 자문을 대신하지 않습니다.</p>
+      <h2>패밀리 네트워크 및 서브 서비스</h2>
+      <p>비즈헬프는 생활·비즈니스 플랫폼 <strong><a href="https://adbles.com" target="_blank" rel="noopener noreferrer">애드블스(adbles.com)</a></strong> 네트워크의 일원입니다. 실생활과 사업 운영에 필요한 정보를 분야별 전문 서비스와 연결하여 제공합니다.</p>
+      <div class="family-directory">
+        <div class="family-card">
+          <div class="family-card-head">
+            <h3><a href="https://adbles.com" target="_blank" rel="noopener noreferrer">애드블스 (adbles.com) ↗</a></h3>
+            <span class="family-badge">비즈니스 & 도구</span>
+          </div>
+          <p class="family-desc">비즈니스 도구, 세무·퇴직 정보, 실생활 가이드를 제공하는 허브 플랫폼</p>
+          <ul class="subsite-list">
+            <li><a href="https://isatips.adbles.com" target="_blank" rel="noopener noreferrer">이사팁스 (isatips.adbles.com)</a> — 이사 견적 비교, 입주 후 수리 및 인테리어 실무 정보</li>
+            <li><a href="https://vpn.adbles.com" target="_blank" rel="noopener noreferrer">VPN Good Choice (vpn.adbles.com)</a> — 유료 VPN 속도·보안 스펙 비교 및 할인 프로모션</li>
+            <li><a href="https://myreceipt.adbles.com" target="_blank" rel="noopener noreferrer">영수증 도우미 (myreceipt.adbles.com)</a> — 간편 영수증 관리 및 지출 정리 도구</li>
+            <li><a href="https://proshot.adbles.com" target="_blank" rel="noopener noreferrer">ProShot (proshot.adbles.com)</a> — 비즈니스 맞춤 AI 프로필 사진 제작 서비스</li>
+          </ul>
+        </div>
+        <div class="family-card">
+          <div class="family-card-head">
+            <h3><a href="https://tipspedia.kr" target="_blank" rel="noopener noreferrer">팁스피디아 (tipspedia.kr) ↗</a></h3>
+            <span class="family-badge">생활정보 백과</span>
+          </div>
+          <p class="family-desc">일상생활의 지혜와 유용한 정보를 큐레이션하는 생활 꿀팁 뉴스룸</p>
+          <ul class="subsite-list">
+            <li><a href="https://pet.tipspedia.kr" target="_blank" rel="noopener noreferrer">펫피디아 (pet.tipspedia.kr)</a> — 강아지·고양이 품종 백과 및 건강·양육 가이드</li>
+            <li><a href="https://present.tipspedia.kr" target="_blank" rel="noopener noreferrer">선물저널 (present.tipspedia.kr)</a> — 관계·연령·예산·기념일별 맞춤 선물 추천</li>
+            <li><a href="https://travelcoupon.tipspedia.kr" target="_blank" rel="noopener noreferrer">여행할인쿠폰북 (travelcoupon.tipspedia.kr)</a> — 최신 여행 할인코드 및 제휴 프로모션 모음</li>
+            <li><a href="https://notebook.tipspedia.kr" target="_blank" rel="noopener noreferrer">노트북 추천 (notebook.tipspedia.kr)</a> — 사무용·작업용·게이밍 용도별 노트북 구매 가이드</li>
+          </ul>
+        </div>
+        <div class="family-card">
+          <div class="family-card-head">
+            <h3><a href="https://noluga.com" target="_blank" rel="noopener noreferrer">놀러가 (noluga.com) ↗</a></h3>
+            <span class="family-badge">여행 & 로컬</span>
+          </div>
+          <p class="family-desc">여행, 주말 나들이, 로컬 명소 및 여가 정보를 소개하는 여행 가이드</p>
+          <ul class="subsite-list">
+            <li><a href="https://japan.noluga.com" target="_blank" rel="noopener noreferrer">일본 놀러가 (japan.noluga.com)</a> — 일본여행 체크리스트 및 도시별 핵심 여행 가이드</li>
+            <li><a href="https://cheonan.noluga.com" target="_blank" rel="noopener noreferrer">천안 놀러가 (cheonan.noluga.com)</a> — 천안 로컬 숙소와 주말 놀거리 가이드</li>
+            <li><a href="https://chonan-dongnamgu.noluga.com" target="_blank" rel="noopener noreferrer">천안 동남구 놀러가 (chonan-dongnamgu.noluga.com)</a> — 천안 동남구 숙소, 맛집, 카페 명소</li>
+            <li><a href="https://funny.noluga.com" target="_blank" rel="noopener noreferrer">간단한 재미 테스트 (funny.noluga.com)</a> — 심리테스트 및 전생 테스트 모음</li>
+          </ul>
+        </div>
+        <div class="family-card">
+          <div class="family-card-head">
+            <h3><a href="https://bizhelp.kr">비즈헬프 (bizhelp.kr)</a></h3>
+            <span class="family-badge">사업자 실무</span>
+          </div>
+          <p class="family-desc">소상공인·1인사업자를 위한 행정, 세무, 정부지원 실무 가이드</p>
+          <ul class="subsite-list">
+            <li><a href="/">비즈헬프 실무 가이드</a> — 사업자등록, 4대보험, 세무회계, 정책자금 절차 안내</li>
+            <li><a href="https://landing.bizhelp.kr" target="_blank" rel="noopener noreferrer">사업소개페이지 제작 (landing.bizhelp.kr) ↗</a> — 우리 사업다운 신뢰감 있는 랜딩페이지 맞춤 제작</li>
+          </ul>
+        </div>
+      </div>
       `,
     })
   );
