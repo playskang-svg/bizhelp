@@ -1,8 +1,49 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { site, categories, nav } from '../site.config.mjs';
 import { articleThumbnail, categoryChip, stepDiagram, checklistDiagram, CATEGORY_STYLE } from './lib/graphics.mjs';
 
-const FONT_LINK =
-  '<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />';
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const rawCss = fs.readFileSync(path.resolve(__dirname, '../assets/site.css'), 'utf8');
+// CSS 간단 경량화 (주석 제거 및 다중 공백/개행 압축)
+const minifiedCss = rawCss
+  .replace(/\/\*[\s\S]*?\*\//g, '')
+  .replace(/\s+/g, ' ')
+  .replace(/\s*([{}:;,])\s*/g, '$1')
+  .trim();
+
+const FONT_LINK = `
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" media="print" onload="this.media='all'" />
+<noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" /></noscript>
+`;
+
+const GA_SNIPPET = `<!-- Google tag (gtag.js) -->
+<script>
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+(function(){
+  var loaded=false;
+  function loadGtag(){
+    if(loaded)return;
+    loaded=true;
+    gtag('js',new Date());gtag('config','G-0GCBH3E0G7');
+    var s=document.createElement('script');
+    s.async=true;
+    s.src='https://www.googletagmanager.com/gtag/js?id=G-0GCBH3E0G7';
+    document.head.appendChild(s);
+  }
+  ['scroll','click','touchstart','mousemove','keydown'].forEach(function(e){
+    window.addEventListener(e,loadGtag,{once:true,passive:true});
+  });
+  if(window.requestIdleCallback){
+    requestIdleCallback(function(){setTimeout(loadGtag,2500);});
+  }else{
+    setTimeout(loadGtag,3000);
+  }
+})();
+</script>`;
 
 function jsonLdScript(data) {
   return `<script type="application/ld+json">${JSON.stringify(data)}</script>`;
@@ -60,7 +101,7 @@ function articleLd({ category, article, featuredImg }) {
   };
 }
 
-function head({ title, description, path, ogImage, jsonLd = [] }) {
+function head({ title, description, path, ogImage, preloadImage, jsonLd = [] }) {
   const url = `${site.url}${path}`;
   const graph = jsonLdScript({
     '@context': 'https://schema.org',
@@ -68,9 +109,7 @@ function head({ title, description, path, ogImage, jsonLd = [] }) {
   });
   const extra = jsonLd.map((d) => jsonLdScript(d)).join('\n');
   return `<head>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-0GCBH3E0G7"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-0GCBH3E0G7');</script>
+${GA_SNIPPET}
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${title}</title>
@@ -91,8 +130,9 @@ function head({ title, description, path, ogImage, jsonLd = [] }) {
 ${ogImage ? `<meta property="og:image" content="${ogImage}" />` : ''}
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+${preloadImage ? `<link rel="preload" as="image" href="${preloadImage}" fetchpriority="high" type="image/webp" />` : ''}
 ${FONT_LINK}
-<link rel="stylesheet" href="/assets/site.css" />
+<style>${minifiedCss}</style>
 ${graph}
 ${extra}
 </head>`;
@@ -111,7 +151,7 @@ function header(activePath) {
   return `<header class="site-header">
   <div class="wrap bar">
     <a href="/" class="brand">비즈<span>헬프</span><span class="tagline">사업자를 위한 실무 가이드</span></a>
-    <nav class="main-nav">${items}</nav>
+    <nav class="main-nav" aria-label="주요 메뉴">${items}</nav>
   </div>
 </header>`;
 }
@@ -142,10 +182,10 @@ function footer() {
 </footer>`;
 }
 
-function layout({ title, description, path, body, ogImage, jsonLd }) {
+function layout({ title, description, path, body, ogImage, preloadImage, jsonLd }) {
   return `<!doctype html>
 <html lang="${site.locale}">
-${head({ title, description, path, ogImage, jsonLd })}
+${head({ title, description, path, ogImage, preloadImage, jsonLd })}
 <body>
 ${header(path)}
 ${body}
@@ -172,37 +212,37 @@ function accentOf(categorySlug) {
 }
 
 export const CATEGORY_IMAGES = {
-  register: '/assets/images/cat-register.jpg',
-  tax: '/assets/images/cat-tax.jpg',
-  insurance: '/assets/images/cat-insurance.jpg',
-  support: '/assets/images/cat-support.jpg',
-  bank: '/assets/images/cat-bank.jpg',
+  register: '/assets/images/cat-register.webp',
+  tax: '/assets/images/cat-tax.webp',
+  insurance: '/assets/images/cat-insurance.webp',
+  support: '/assets/images/cat-support.webp',
+  bank: '/assets/images/cat-bank.webp',
 };
 
 export const TOPIC_IMAGES_POOL = {
   register: [
-    '/assets/images/cat-register.jpg',
-    '/assets/images/topic-consulting.jpg',
-    '/assets/images/topic-store-opening.jpg',
+    '/assets/images/cat-register.webp',
+    '/assets/images/topic-consulting.webp',
+    '/assets/images/topic-store-opening.webp',
   ],
   tax: [
-    '/assets/images/cat-tax.jpg',
-    '/assets/images/topic-tax-invoice.jpg',
-    '/assets/images/topic-consulting.jpg',
+    '/assets/images/cat-tax.webp',
+    '/assets/images/topic-tax-invoice.webp',
+    '/assets/images/topic-consulting.webp',
   ],
   insurance: [
-    '/assets/images/cat-insurance.jpg',
-    '/assets/images/topic-consulting.jpg',
+    '/assets/images/cat-insurance.webp',
+    '/assets/images/topic-consulting.webp',
   ],
   support: [
-    '/assets/images/cat-support.jpg',
-    '/assets/images/topic-policy-fund.jpg',
-    '/assets/images/topic-consulting.jpg',
+    '/assets/images/cat-support.webp',
+    '/assets/images/topic-policy-fund.webp',
+    '/assets/images/topic-consulting.webp',
   ],
   bank: [
-    '/assets/images/cat-bank.jpg',
-    '/assets/images/topic-policy-fund.jpg',
-    '/assets/images/topic-store-opening.jpg',
+    '/assets/images/cat-bank.webp',
+    '/assets/images/topic-policy-fund.webp',
+    '/assets/images/topic-store-opening.webp',
   ],
 };
 
@@ -214,7 +254,7 @@ function hashString(str) {
 
 export function getArticleThumbnail(article) {
   const cat = article.category || 'register';
-  const pool = TOPIC_IMAGES_POOL[cat] || [CATEGORY_IMAGES[cat] || '/assets/images/hero-business-korean.jpg'];
+  const pool = TOPIC_IMAGES_POOL[cat] || [CATEGORY_IMAGES[cat] || '/assets/images/hero-business-korean.webp'];
   const h = hashString(article.slug || article.title || '');
   return pool[h % pool.length];
 }
@@ -226,15 +266,16 @@ export function getArticleBodyImage(article) {
   if (pool.length > 1) {
     return pool[(h + 1) % pool.length];
   }
-  return pool[0] || '/assets/images/hero-business-korean.jpg';
+  return pool[0] || '/assets/images/hero-business-korean.webp';
 }
 
 function articleRow(a, catSlug, catLabel) {
   const href = `/${catSlug}/${a.slug}/`;
-  const thumbSrc = getArticleThumbnail(a);
+  const thumbBase = getArticleThumbnail(a);
+  const thumbSrc = thumbBase.replace('.webp', '-thumb.webp');
   return `<div class="article-row">
         <a href="${href}" class="row-thumb" aria-hidden="true" tabindex="-1">
-          <img src="${thumbSrc}" alt="${escapeHtml(a.title)}" class="row-thumb-img" loading="lazy" />
+          <img src="${thumbSrc}" alt="${escapeHtml(a.title)}" class="row-thumb-img" width="88" height="64" loading="lazy" decoding="async" />
         </a>
         <div class="body">
           <span class="cat-label" style="color:${accentOf(catSlug)}">${catLabel}</span>
@@ -248,20 +289,25 @@ function articleRow(a, catSlug, catLabel) {
 export function homePage({ latest }) {
   const catCards = categories
     .map(
-      (c, i) => `<a class="cat-card" href="/${c.slug}/">
+      (c, i) => {
+        const fullImg = CATEGORY_IMAGES[c.slug] || '/assets/images/hero-business-korean.webp';
+        const cardImg = fullImg.replace('.webp', '-card.webp');
+        return `<a class="cat-card" href="/${c.slug}/">
         <div class="cat-card-thumb">
-          <img src="${CATEGORY_IMAGES[c.slug] || '/assets/images/hero-business-korean.jpg'}" alt="${c.label} 실무 가이드" loading="lazy" />
+          <img src="${cardImg}" alt="${c.label} 실무 가이드" width="200" height="125" loading="lazy" decoding="async" />
         </div>
         <div class="cat-card-body">
           <div class="num">0${i + 1}</div>
           <h3>${c.label}</h3>
           <p>${c.shortDesc}</p>
         </div>
-      </a>`
+      </a>`;
+      }
     )
     .join('');
 
   const rows = latest.map((a) => articleRow(a, a.category, a.categoryLabel)).join('');
+  const heroImg = '/assets/images/hero-business-korean.webp';
 
   const body = `<section class="hero">
     <div class="wrap">
@@ -272,10 +318,10 @@ export function homePage({ latest }) {
           <p>소상공인·1인사업자가 사업을 시작하고 운영하며 실제로 마주치는 행정·세무 절차를 공식 출처 기준으로 확인해 씁니다.</p>
         </div>
         <div class="hero-photo-wrap">
-          <img src="/assets/images/hero-business-korean.jpg" alt="소상공인 창업 실무 가이드" class="hero-photo" />
+          <img src="${heroImg}" alt="소상공인 창업 실무 가이드" class="hero-photo" width="280" height="220" fetchpriority="high" decoding="async" />
           <div class="hero-photo-badge">소상공인·1인사업자 맞춤 안내</div>
         </div>
-        <a class="landing-cta" href="https://landing.bizhelp.kr" target="_blank" rel="noopener noreferrer">
+        <a class="landing-cta" href="https://landing.bizhelp.kr" target="_blank" rel="noopener noreferrer" aria-label="사업소개페이지 제작 서비스 바로가기">
           <span class="landing-cta-label">사업을 더 잘 소개하고 싶다면</span>
           <strong>사업소개페이지 제작</strong>
           <span class="landing-cta-action">지금 만들기 <span aria-hidden="true">→</span></span>
@@ -296,13 +342,14 @@ export function homePage({ latest }) {
     description: site.description,
     path: '/',
     body,
-    ogImage: `${site.url}/assets/images/hero-business-korean.jpg`,
+    ogImage: `${site.url}${heroImg}`,
+    preloadImage: heroImg,
   });
 }
 
 export function categoryPage({ category, articles }) {
   const rows = articles.map((a) => articleRow(a, category.slug, category.label)).join('');
-  const catImg = CATEGORY_IMAGES[category.slug] || '/assets/images/hero-business-korean.jpg';
+  const catImg = CATEGORY_IMAGES[category.slug] || '/assets/images/hero-business-korean.webp';
 
   const body = `<div class="wrap">
     <div class="category-banner">
@@ -313,7 +360,7 @@ export function categoryPage({ category, articles }) {
         <div class="category-meta-info">공식 기관 검증 가이드 · 총 ${articles.length}편</div>
       </div>
       <div class="category-banner-thumb">
-        <img src="${catImg}" alt="${category.label} 실무 안내" class="category-banner-img" />
+        <img src="${catImg}" alt="${category.label} 실무 안내" class="category-banner-img" width="280" height="175" fetchpriority="high" decoding="async" />
       </div>
     </div>
     <div class="section-head" style="margin-top:36px;">
@@ -329,6 +376,7 @@ export function categoryPage({ category, articles }) {
     path: `/${category.slug}/`,
     body,
     ogImage: `${site.url}${catImg}`,
+    preloadImage: catImg,
     jsonLd: [
       breadcrumbLd([
         { name: '홈', path: '/' },
@@ -367,7 +415,7 @@ export function articlePage({ category, article, related }) {
       const sectionHtml = `<h2>${s.heading}</h2>\n${s.bodyHtml}`;
       if (idx === sectionMidIndex - 1 && inbodyImg) {
         const photoBlock = `<figure class="inbody-photo-figure">
-          <img src="${inbodyImg}" alt="${escapeHtml(article.title)} 실무 진행 안내" loading="lazy" />
+          <img src="${inbodyImg}" alt="${escapeHtml(article.title)} 실무 진행 안내" class="inbody-photo-img" width="800" height="446" loading="lazy" decoding="async" />
           <figcaption>▲ ${escapeHtml(category.label)} 실무 현장 · ${escapeHtml(s.heading)} 관련 공식 절차 확인 및 서류 준비</figcaption>
         </figure>`;
         return sectionHtml + '\n' + photoBlock;
@@ -393,7 +441,6 @@ export function articlePage({ category, article, related }) {
         </figure>`
     : '';
 
-  // 연관 글은 카테고리를 가리지 않고 뽑히므로 각 글 자신의 카테고리로 링크·라벨을 만든다.
   const relatedRows = related.map((a) => articleRow(a, a.category, a.categoryLabel)).join('');
 
   const body = `<div class="wrap">
@@ -408,7 +455,7 @@ export function articlePage({ category, article, related }) {
     </div>
     <div class="article-featured-wrap">
       <figure class="article-featured-media">
-        <img src="${featuredImg}" alt="${escapeHtml(article.title)}" class="featured-img" />
+        <img src="${featuredImg}" alt="${escapeHtml(article.title)}" class="featured-img" width="800" height="446" fetchpriority="high" decoding="async" />
         <figcaption>▲ 비즈헬프 소상공인 실무 가이드 · ${escapeHtml(category.label)} : ${escapeHtml(article.title)}</figcaption>
       </figure>
     </div>
@@ -450,6 +497,7 @@ export function articlePage({ category, article, related }) {
     path: `/${category.slug}/${article.slug}/`,
     body,
     ogImage: `${site.url}${featuredImg}`,
+    preloadImage: featuredImg,
     jsonLd: [
       breadcrumbLd([
         { name: '홈', path: '/' },
