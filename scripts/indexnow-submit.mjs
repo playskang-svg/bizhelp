@@ -17,8 +17,10 @@
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { site } from '../site.config.mjs';
 
-const PUBLIC_DIR = new URL('../public/', import.meta.url).pathname;
+const PUBLIC_DIR = fileURLToPath(new URL('../public/', import.meta.url));
 const SITE_URL = (process.env.SITE_URL || 'https://bizhelp.kr').replace(/\/$/, '');
 const ENDPOINTS = [
   { name: 'Naver Search Advisor', url: 'https://searchadvisor.naver.com/indexnow' },
@@ -42,8 +44,13 @@ function parseArgs(argv) {
 }
 
 function findKey() {
-  const fromEnv = process.env.INDEXNOW_KEY?.trim();
-  if (fromEnv) return fromEnv;
+  const selected = process.env.INDEXNOW_KEY?.trim() || site.indexNowKey;
+  if (selected) {
+    if (!/^[A-Za-z0-9-]{8,128}$/.test(selected)) throw new Error('IndexNow 키 형식이 올바르지 않습니다.');
+    const body = readFileSync(join(PUBLIC_DIR, `${selected}.txt`), 'utf8').trim();
+    if (body !== selected) throw new Error('선택한 IndexNow 키 파일의 내용이 파일명과 다릅니다.');
+    return selected;
+  }
   const candidates = readdirSync(PUBLIC_DIR).filter((name) => /^[A-Za-z0-9-]{8,128}\.txt$/.test(name));
   if (candidates.length === 0) throw new Error('public/ 에 IndexNow 키 파일(<key>.txt)이 없습니다.');
   if (candidates.length > 1) throw new Error(`IndexNow 키 파일이 여러 개입니다: ${candidates.join(', ')}`);

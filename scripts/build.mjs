@@ -194,16 +194,21 @@ async function build() {
   await writeFile(path.join(dist, '404.html'), notFoundPage(), 'utf8');
 
   // sitemap.xml
-  const urls = ['/', '/about/', '/contact/', '/privacy/', '/terms/'];
-  for (const category of categories) {
-    urls.push(`/${category.slug}/`);
-  }
-  for (const article of sorted) {
-    urls.push(`/${article.category}/${article.slug}/`);
-  }
   const lastmod = sorted[0]?.publishDate || '2026-09-12';
+  const urls = [
+    { path: '/', lastmod: site.homeLastModified || lastmod },
+    ...['/about/', '/contact/', '/privacy/', '/terms/'].map((path) => ({ path, lastmod })),
+    ...categories.map((category) => ({
+      path: `/${category.slug}/`,
+      lastmod: sorted.find((article) => article.category === category.slug)?.publishDate || lastmod,
+    })),
+    ...sorted.map((article) => ({
+      path: `/${article.category}/${article.slug}/`,
+      lastmod: article.updatedDate || article.publishDate,
+    })),
+  ];
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
-    .map((u) => `<url><loc>${site.url}${u}</loc><lastmod>${lastmod}</lastmod></url>`)
+    .map((entry) => `<url><loc>${site.url}${entry.path}</loc><lastmod>${entry.lastmod}</lastmod></url>`)
     .join('\n')}\n</urlset>\n`;
   await writeFile(path.join(dist, 'sitemap.xml'), sitemap, 'utf8');
 

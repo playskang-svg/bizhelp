@@ -7,6 +7,8 @@ export const site = {
     '사업자등록부터 세무회계, 4대보험, 정부지원금, 사업자통장·카드까지. 소상공인·1인사업자가 실제로 부딪히는 절차를 정리합니다.',
   locale: 'ko',
   themeColor: '#16202c',
+  homeLastModified: '2026-10-25',
+  indexNowKey: 'c48ab12dc7fdc4861cbdbaf492b41c2d',
   verification: {
     naver: 'ca75b5607ca9a9ed1b88a111e59c786cf9fbb216',
     google: 'ebbsPBVf8YPzzbfOeK6E3tkf5au44bfbmEaxtvdBU90',
