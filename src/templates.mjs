@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { site, categories, nav } from '../site.config.mjs';
+import { site, categories, nav, automationService } from '../site.config.mjs';
 import { articleThumbnail, categoryChip, stepDiagram, checklistDiagram, CATEGORY_STYLE } from './lib/graphics.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -153,6 +153,12 @@ function header(activePath) {
     <a href="/" class="brand">비즈<span>헬프</span><span class="tagline">사업자를 위한 실무 가이드</span></a>
     <nav class="main-nav" aria-label="주요 메뉴">${items}</nav>
   </div>
+  <div class="service-bar">
+    <div class="wrap service-bar-inner">
+      <p><span class="service-bar-kicker">ADBLES MAKE</span><strong>견적·발주·고객응대가 반복되나요?</strong> <span class="service-bar-detail">회사에 맞는 AI 업무자동화를 만나보세요.</span></p>
+      <a href="${automationService.url}">${automationService.name} 알아보기 <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
 </header>`;
 }
 
@@ -173,6 +179,7 @@ function footer() {
       <ul>
         <li><a href="/about/">소개</a></li>
         <li><a href="/contact/">문의</a></li>
+        <li><a href="${automationService.url}">${automationService.name}</a></li>
         <li><a href="/privacy/">개인정보처리방침</a></li>
         <li><a href="/terms/">이용약관</a></li>
       </ul>

@@ -115,6 +115,60 @@ a {
   border-color: #c95024;
 }
 
+.service-bar {
+  background: #263649;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.service-bar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-top: 11px;
+  padding-bottom: 11px;
+}
+
+.service-bar p {
+  color: #dce5ef;
+  font-size: 0.86rem;
+  margin: 0;
+}
+
+.service-bar strong {
+  color: #fff;
+  margin-right: 5px;
+}
+
+.service-bar-kicker {
+  color: #ffbb95;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  margin-right: 12px;
+  white-space: nowrap;
+}
+
+.service-bar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 999px;
+  padding: 6px 13px;
+  color: #fff;
+  font-size: 0.83rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.service-bar a:hover,
+.service-bar a:focus-visible {
+  background: #fff;
+  color: var(--navy);
+}
+
 /* ---------- Hero ---------- */
 
 .hero {
@@ -872,6 +926,22 @@ a {
 }
 
 @media (max-width: 640px) {
+  .service-bar-inner {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .service-bar-kicker {
+    margin-right: 8px;
+  }
+  .service-bar-detail {
+    display: none;
+  }
+  .service-bar a {
+    font-size: 0.79rem;
+  }
   .cat-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 10px;

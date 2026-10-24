@@ -52,3 +52,8 @@ export const nav = [
     featured: true,
   },
 ];
+
+export const automationService = {
+  url: 'https://make.bizhelp.kr/automation',
+  name: 'AI 업무자동화 구축',
+};
