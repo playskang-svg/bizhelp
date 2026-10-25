@@ -120,6 +120,29 @@ a {
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
+/* 문구들을 같은 칸에 겹쳐 두고, 높이는 가장 긴 문구 기준으로 고정 */
+.service-rotator {
+  display: grid;
+}
+
+.service-slide {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s ease, visibility 0.5s;
+}
+
+.service-slide.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .service-slide {
+    transition: none;
+  }
+}
+
 .service-bar-inner {
   display: flex;
   align-items: center;

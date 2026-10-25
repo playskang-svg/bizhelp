@@ -59,3 +59,19 @@ export const automationService = {
   url: 'https://make.bizhelp.kr/automation',
   name: 'AI 업무자동화 구축',
 };
+
+// 헤더 서비스 바에서 번갈아 노출되는 홍보 문구
+export const serviceBarSlides = [
+  {
+    question: '견적·발주·고객응대가 반복되나요?',
+    detail: '회사에 맞는 AI 업무자동화를 만나보세요.',
+    cta: `${automationService.name} 알아보기`,
+    url: automationService.url,
+  },
+  {
+    question: '웹사이트·랜딩페이지에 24시간 챗봇을 달아보세요.',
+    detail: '회사 문서를 학습한 AI가 상담을 대신해 업무효율이 올라갑니다.',
+    cta: '24시간 AI 챗봇 알아보기',
+    url: `${automationService.url}#ai-chatbot`,
+  },
+];

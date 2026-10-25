@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { site, categories, nav, automationService } from '../site.config.mjs';
+import { site, categories, nav, automationService, serviceBarSlides } from '../site.config.mjs';
 import { articleThumbnail, categoryChip, stepDiagram, checklistDiagram, CATEGORY_STYLE } from './lib/graphics.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -42,6 +42,26 @@ window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);
   }else{
     setTimeout(loadGtag,3000);
   }
+})();
+</script>`;
+
+// 서비스 바 문구 순환 (마우스·포커스가 올라가 있으면 멈춤)
+const SERVICE_BAR_SCRIPT = `<script>
+(function(){
+  var bar=document.querySelector('.service-rotator');
+  if(!bar)return;
+  var slides=bar.querySelectorAll('.service-slide');
+  var i=0,paused=false;
+  bar.addEventListener('mouseenter',function(){paused=true;});
+  bar.addEventListener('mouseleave',function(){paused=false;});
+  bar.addEventListener('focusin',function(){paused=true;});
+  bar.addEventListener('focusout',function(){paused=false;});
+  setInterval(function(){
+    if(paused||document.hidden)return;
+    slides[i].classList.remove('is-active');
+    i=(i+1)%slides.length;
+    slides[i].classList.add('is-active');
+  },5000);
 })();
 </script>`;
 
@@ -148,17 +168,26 @@ function header(activePath) {
       return `<a href="${n.href}"${classes ? ` class="${classes}"` : ''}${externalAttrs}>${n.label}</a>`;
     })
     .join('');
+  // 첫 문구만 기본 노출하고, 나머지는 스크립트가 번갈아 보여준다 (JS 없으면 첫 문구 고정)
+  const slides = serviceBarSlides
+    .map(
+      (s, i) => `<div class="service-bar-inner service-slide${i === 0 ? ' is-active' : ''}">
+      <p><span class="service-bar-kicker">ADBLES MAKE</span><strong>${s.question}</strong> <span class="service-bar-detail">${s.detail}</span></p>
+      <a href="${s.url}">${s.cta} <span aria-hidden="true">→</span></a>
+    </div>`
+    )
+    .join('\n    ');
   return `<header class="site-header">
   <div class="wrap bar">
     <a href="/" class="brand">비즈<span>헬프</span><span class="tagline">사업자를 위한 실무 가이드</span></a>
     <nav class="main-nav" aria-label="주요 메뉴">${items}</nav>
   </div>
   <div class="service-bar">
-    <div class="wrap service-bar-inner">
-      <p><span class="service-bar-kicker">ADBLES MAKE</span><strong>견적·발주·고객응대가 반복되나요?</strong> <span class="service-bar-detail">회사에 맞는 AI 업무자동화를 만나보세요.</span></p>
-      <a href="${automationService.url}">${automationService.name} 알아보기 <span aria-hidden="true">→</span></a>
+    <div class="wrap service-rotator">
+    ${slides}
     </div>
   </div>
+  ${serviceBarSlides.length > 1 ? SERVICE_BAR_SCRIPT : ''}
 </header>`;
 }
 
