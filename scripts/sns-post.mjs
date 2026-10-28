@@ -23,7 +23,7 @@ export function buildQueue() {
     igImage: og[s.slug] ? `https://bizhelp.kr${og[s.slug]}` : null, igCaption: `${s.hook}\n\n${s.reply.replace(/ ?👇$/, '')}\n프로필 링크에서 확인하세요.\n\n#소상공인 #사업자 #사장님`,
   }));
   const b = onbizhelp.map((s) => ({ hook: s.hook, reply: s.reply, url: s.url, igImage: null, igCaption: null }));
-  const c = aiInfo.map((s) => ({ hook: s.hook, reply: s.reply, url: s.url, igImage: s.igImage, igCaption: s.igCaption }));
+  const c = aiInfo.map((s) => ({ hook: s.hook, reply: s.reply, url: s.url, igImage: s.igImage, igImages: [...(s.igPhotos || []), s.igImage], igCaption: s.igCaption }));
   const q = [];
   for (let i = 0; i < Math.max(a.length, b.length, c.length); i++) for (const l of [a, b, c]) if (l[i]) q.push(l[i]);
   return q;
@@ -78,19 +78,40 @@ async function runInstagram({ dry, force, now }) {
   if (!force && isQuiet(now)) return console.log(`INSTAGRAM SKIP 새벽(KST ${kstHour(now)}시)`);
   // 인스타는 하루 몇 건이면 충분 — 스레드보다 느리게 4시간 간격
   if (!force && last && now - last < 4 * 3600_000) return console.log(`INSTAGRAM SKIP 마지막 글 ${Math.round((now - last) / 60000)}분 전 (<240분)`);
-  const next = pickNext(buildQueue(), recent.map((r) => r.caption), true);
-  if (!next) return console.log('INSTAGRAM SKIP 이미지 있는 문구 소진');
-  if (dry) return console.log('INSTAGRAM DRY', JSON.stringify({ hook: next.hook, image: next.igImage }));
-  const img = await fetch(next.igImage); if (!img.ok) throw new Error(`이미지 ${img.status}: ${next.igImage}`);
-  const { id } = await api(IG, token, `${user}/media`, { image_url: next.igImage, caption: next.igCaption }, 'POST');
-  for (let i = 0; i < 10; i++) { // 컨테이너 처리 완료까지 대기
-    const st = await api(IG, token, id, { fields: 'status_code' });
-    if (st.status_code === 'FINISHED') break;
-    if (st.status_code === 'ERROR') throw new Error('인스타 컨테이너 오류');
-    await sleep(3000);
+  // 이미지가 열리지 않는 글(배포 전 OG 등)은 건너뛰고 다음 후보로 넘어간다
+  const open = async (u) => { try { return (await fetch(u, { method: 'HEAD' })).ok; } catch { return false; } };
+  let next = null; const skip = [];
+  for (const q of buildQueue()) {
+    const hit = pickNext([q], recent.map((r) => r.caption), true);
+    if (!hit) continue;
+    const urls = (hit.igImages?.length ? hit.igImages : [hit.igImage]).slice(0, 3);
+    if ((await Promise.all(urls.map(open))).every(Boolean)) { next = hit; break; }
+    skip.push(hit.igImage);
   }
+  if (skip.length) console.log('INSTAGRAM 이미지 404로 건너뜀', skip.length);
+  if (!next) return console.log('INSTAGRAM SKIP 열리는 이미지가 있는 문구 없음');
+  if (dry) return console.log('INSTAGRAM DRY', JSON.stringify({ hook: next.hook, images: next.igImages?.length ? next.igImages : [next.igImage] }));
+  const imgs = (next.igImages?.length ? next.igImages : [next.igImage]).slice(0, 3); // 사진 1~2장 + 정보 카드, 최대 3장
+  for (const u of imgs) { const r = await fetch(u); if (!r.ok) throw new Error(`이미지 ${r.status}: ${u}`); }
+  const wait = async (cid) => {
+    for (let i = 0; i < 10; i++) { // 컨테이너 처리 완료까지 대기
+      const st = await api(IG, token, cid, { fields: 'status_code' });
+      if (st.status_code === 'FINISHED') return;
+      if (st.status_code === 'ERROR') throw new Error('인스타 컨테이너 오류');
+      await sleep(3000);
+    }
+  };
+  let id;
+  if (imgs.length === 1) {
+    id = (await api(IG, token, `${user}/media`, { image_url: imgs[0], caption: next.igCaption }, 'POST')).id;
+  } else {
+    const kids = [];
+    for (const u of imgs) { const k = (await api(IG, token, `${user}/media`, { image_url: u, is_carousel_item: 'true' }, 'POST')).id; await wait(k); kids.push(k); }
+    id = (await api(IG, token, `${user}/media`, { media_type: 'CAROUSEL', children: kids.join(','), caption: next.igCaption }, 'POST')).id;
+  }
+  await wait(id);
   const pub = await api(IG, token, `${user}/media_publish`, { creation_id: id }, 'POST');
-  console.log('INSTAGRAM POSTED', JSON.stringify({ mediaId: pub.id, image: next.igImage }));
+  console.log('INSTAGRAM POSTED', JSON.stringify({ mediaId: pub.id, images: imgs }));
 }
 
 async function main() {
