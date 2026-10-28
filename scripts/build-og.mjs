@@ -23,7 +23,6 @@ const manifest = {};
 for (const a of articles) {
   const card = {
     layout: 'article',
-    brand: '비즈헬프',
     badge: a.categoryLabel,
     title: a.title,
     hook: cardOf[a.slug] || a.summary,

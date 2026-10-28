@@ -450,25 +450,43 @@ function checklistHtml(items, accent) {
   return `<ul class="checklist-items">${rows}</ul>`;
 }
 
-// 퍼가기 버튼: 스레드·페이스북은 공유 URL, 그 외(카톡 등)는 기기 공유창 → 안 되면 링크 복사
+// 퍼가기 버튼: 네이버 블로그·카페·X·스레드는 공유 URL, 카톡·인스타그램은 기기 공유창 → 안 되면 링크 복사
+// shortcut: 카톡은 Kakao SDK 앱 키 없이 기기 공유창/복사로 처리, 키 발급 시 Kakao.Share로 교체
+const ICO = {
+  blog: '<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="17" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" font-family="Arial,sans-serif">b</text></svg>',
+  cafe: '<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="17" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" font-family="Arial,sans-serif">C</text></svg>',
+  kakao: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3c1e1e" d="M12 4C7 4 3 7.1 3 11c0 2.5 1.7 4.7 4.2 5.9L6.4 20l3.6-2.4c.6.1 1.3.1 2 .1 5 0 9-3.1 9-7S17 4 12 4z"/></svg>',
+  x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M17.5 3h3l-6.6 7.6L21.7 21h-6l-4.7-6.2L5.6 21h-3l7.1-8.1L2.3 3h6.1l4.3 5.7zm-1 16.2h1.7L7.6 4.7H5.8z"/></svg>',
+  threads: '<svg viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="17.5" text-anchor="middle" font-size="17" font-weight="700" fill="#fff" font-family="Arial,sans-serif">@</text></svg>',
+  insta: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="17" cy="7" r=".6" fill="#fff"/></svg>',
+};
+
 function shareBar(url, title) {
   const u = encodeURIComponent(url);
-  const t = encodeURIComponent(`${title}\n${url}`);
+  const ti = encodeURIComponent(title);
+  const t = encodeURIComponent(`${title}
+${url}`);
+  const link = (cls, label, href) => `<a class="share-ico ${cls}" href="${href}" target="_blank" rel="noopener" aria-label="${label}로 공유" title="${label}">${ICO[cls]}</a>`;
+  const btn = (cls, label) => `<button type="button" class="share-ico ${cls}" data-share="native" aria-label="${label}로 공유" title="${label}">${ICO[cls]}</button>`;
   return `<div class="share-bar" data-url="${url}" data-title="${escapeHtml(title)}">
       <span class="share-k">사장님 단톡방에 퍼가기</span>
-      <button type="button" data-share="native">공유하기</button>
-      <a href="https://www.threads.net/intent/post?text=${t}" target="_blank" rel="noopener">스레드</a>
-      <a href="https://www.facebook.com/sharer/sharer.php?u=${u}" target="_blank" rel="noopener">페이스북</a>
-      <button type="button" data-share="copy">링크 복사</button>
+      <button type="button" class="share-main" data-share="native">공유하기</button>
+      ${link('blog', '네이버 블로그', `https://blog.naver.com/openapi/share?url=${u}&title=${ti}`)}
+      ${btn('kakao', '카카오톡')}
+      ${link('cafe', '네이버 카페', `https://share.naver.com/web/shareView?url=${u}&title=${ti}`)}
+      ${link('x', 'X', `https://twitter.com/intent/tweet?text=${ti}&url=${u}`)}
+      ${link('threads', '스레드', `https://www.threads.net/intent/post?text=${t}`)}
+      ${btn('insta', '인스타그램')}
+      <span class="share-msg" aria-live="polite"></span>
     </div>`;
 }
 
 const SHARE_SCRIPT = `<script>
 document.addEventListener('click', function (e) {
   var b = e.target.closest('[data-share]'); if (!b) return;
-  var bar = b.closest('.share-bar'), url = bar.dataset.url;
-  function copy() { navigator.clipboard.writeText(url).then(function () { b.textContent = '복사됨 ✓'; }); }
-  if (b.dataset.share === 'native' && navigator.share) navigator.share({ title: bar.dataset.title, url: url }).catch(function () {});
+  var bar = b.closest('.share-bar'), url = bar.dataset.url, msg = bar.querySelector('.share-msg');
+  function copy() { navigator.clipboard.writeText(url).then(function () { msg.textContent = '링크 복사됨 ✓ 붙여넣기 하세요'; }); }
+  if (navigator.share) navigator.share({ title: bar.dataset.title, url: url }).catch(function () {});
   else copy();
 });
 </script>`;

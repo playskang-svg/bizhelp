@@ -56,22 +56,34 @@ export const nav = [
 ];
 
 export const automationService = {
-  url: 'https://make.bizhelp.kr/automation',
-  name: 'AI 업무자동화 구축',
+  url: 'https://on.bizhelp.kr/',
+  name: 'On비즈헬프 업무자동화',
 };
 
-// 헤더 서비스 바에서 번갈아 노출되는 홍보 문구
+// 헤더 서비스 바에서 번갈아 노출되는 홍보 문구 (모두 on.bizhelp.kr로 연결)
 export const serviceBarSlides = [
   {
-    question: '견적·발주·고객응대가 반복되나요?',
-    detail: '회사에 맞는 AI 업무자동화를 만나보세요.',
-    cta: `${automationService.name} 알아보기`,
+    question: '퇴근 후 들어온 문의, 아침까지 기다리게 하시나요?',
+    detail: '홈페이지에 24시간 AI 상담을 달면 밤에도 고객 연락처를 받아 둡니다.',
+    cta: '24시간 AI 상담 보기',
     url: automationService.url,
   },
   {
-    question: '웹사이트·랜딩페이지에 24시간 챗봇을 달아보세요.',
-    detail: '회사 문서를 학습한 AI가 상담을 대신해 업무효율이 올라갑니다.',
-    cta: '24시간 AI 챗봇 알아보기',
-    url: `${automationService.url}#ai-chatbot`,
+    question: '작은 회사도, 자영업도 가능합니다.',
+    detail: '우리 업장만의 업무 프로그램을 만들어 드립니다.',
+    cta: '맞춤 업무 프로그램 보기',
+    url: automationService.url,
+  },
+  {
+    question: '견적서·발주서, 아직 손으로 쓰시나요?',
+    detail: '견적·발주·정산을 자동화해 같은 숫자를 세 번 옮겨 적지 않게 합니다.',
+    cta: '견적·정산 자동화 보기',
+    url: automationService.url,
+  },
+  {
+    question: '매일 아침 배차표를 다시 짜고 계신가요?',
+    detail: '흩어진 운송 요청을 모아 배차 초안을 자동으로 만듭니다.',
+    cta: '물류 자동화 보기',
+    url: automationService.url,
   },
 ];
