@@ -46,7 +46,7 @@ export const categories = [
 
 export const nav = [
   ...categories.map((c) => ({ href: `/${c.slug}/`, label: c.label })),
-  { href: 'https://tools.tipspedia.kr/biz/vat-split/', label: '계산기' },
+  { href: 'https://tools.tipspedia.kr/', label: '계산기' },
   { href: '/about/', label: '소개' },
   {
     href: 'https://landing.bizhelp.kr',
