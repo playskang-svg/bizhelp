@@ -58,7 +58,7 @@ export const nav = [
 
 export const automationService = {
   url: 'https://on.bizhelp.kr/',
-  name: 'On비즈헬프 업무자동화',
+  name: '비즈헬프온 업무자동화',
 };
 
 // 헤더 서비스 바에서 번갈아 노출되는 홍보 문구 (모두 on.bizhelp.kr로 연결)
