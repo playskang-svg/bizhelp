@@ -1,0 +1,84 @@
+// on.bizhelp.kr AI 활용 정보 (블로그 cat=AI정보). 스레드 hook/reply + 인스타 이미지·캡션.
+// 유용한 정보 위주, 단정·과장 금지. igImage는 1080x1350 카드(make-bizhelp scripts/build-ig-cards.mjs).
+export const aiInfo = [
+  {
+    "slug": "ai-prompt-four-parts",
+    "hook": "AI한테 \"견적 문자 써줘\" 하면 뻔한 답만 옴.\n역할·상황·결과·형식, 네 줄만 적어 봐. 답이 달라져.",
+    "reply": "프롬프트 네 줄 공식 정리 👇",
+    "url": "https://on.bizhelp.kr/blog/ai-prompt-four-parts/",
+    "igImage": "https://on.bizhelp.kr/img/ig/ai-prompt-four-parts.png",
+    "igCaption": "AI에게 일을 시킬 때 역할, 상황, 원하는 결과, 형식 네 가지만 적어도 답이 확 달라집니다.\n\n마음에 안 들면 \"더 짧게\", \"더 정중하게\"처럼 고쳐 달라고 하면 됩니다.\n\n자세한 예시는 프로필 링크에서 확인하세요.\n\n#AI활용 #업무자동화 #소상공인 #사장님 #AI프롬프트"
+  },
+  {
+    "slug": "ai-customer-info-caution",
+    "hook": "고객 상담 내용 통째로 AI에 붙여넣는 사장님들\n이름·연락처·계좌는 지우고 넣어야 해.",
+    "reply": "AI에 넣기 전 지울 4가지 👇",
+    "url": "https://on.bizhelp.kr/blog/ai-customer-info-caution/",
+    "igImage": "https://on.bizhelp.kr/img/ig/ai-customer-info-caution.png",
+    "igCaption": "AI에 고객 정보를 그대로 넣으면 안 됩니다.\n\n이름은 고객A로 바꾸고 연락처·계좌는 지운 뒤 필요한 내용만 넣으세요.\n\n체크 목록은 프로필 링크에 있습니다.\n\n#AI활용 #업무자동화 #소상공인 #사장님 #AI프롬프트"
+  },
+  {
+    "slug": "ai-answer-check-method",
+    "hook": "AI가 알려준 숫자, 그대로 문서에 넣었다가 고객한테 지적당함.\n숫자·날짜는 꼭 원문이랑 대조해.",
+    "reply": "AI 답변 검증 순서 👇",
+    "url": "https://on.bizhelp.kr/blog/ai-answer-check-method/",
+    "igImage": "https://on.bizhelp.kr/img/ig/ai-answer-check-method.png",
+    "igCaption": "AI는 그럴듯하게 틀릴 수 있습니다.\n\n숫자, 날짜, 법령은 공식 출처로 꼭 다시 확인하세요.\n\n확인 순서를 프로필 링크에 정리해 두었습니다.\n\n#AI활용 #업무자동화 #소상공인 #사장님 #AI프롬프트"
+  },
+  {
+    "slug": "ai-meeting-notes-summary",
+    "hook": "회의 끝나고 회의록 정리에 한 시간.\n메모만 붙여넣고 결정·할 일·담당자로 뽑아 달라고 하면 끝나.",
+    "reply": "AI 회의록 정리 순서 👇",
+    "url": "https://on.bizhelp.kr/blog/ai-meeting-notes-summary/",
+    "igImage": "https://on.bizhelp.kr/img/ig/ai-meeting-notes-summary.png",
+    "igCaption": "메모를 붙여 넣고 결정사항, 할 일, 담당자 세 칸으로 정리해 달라고 하세요.\n\n빠진 항목만 사람이 확인하면 됩니다.\n\n자세한 방법은 프로필 링크에서 보세요.\n\n#AI활용 #업무자동화 #소상공인 #사장님 #AI프롬프트"
+  },
+  {
+    "slug": "ai-excel-formula-help",
+    "hook": "엑셀 함수 이름 몰라서 검색하던 시간 아깝지?\n하고 싶은 일을 말로 설명하면 AI가 함수를 알려줘.",
+    "reply": "AI로 엑셀 함수 찾는 법 👇",
+    "url": "https://on.bizhelp.kr/blog/ai-excel-formula-help/",
+    "igImage": "https://on.bizhelp.kr/img/ig/ai-excel-formula-help.png",
+    "igCaption": "열 이름과 예시 값 한 줄만 알려 주면 AI가 내 표에 맞는 함수를 알려 줍니다.\n\n받은 함수는 작은 표에서 먼저 시험해 보세요.\n\n자세한 방법은 프로필 링크에 있습니다.\n\n#AI활용 #업무자동화 #소상공인 #사장님 #AI프롬프트"
+  },
+  {
+    "slug": "ai-customer-reply-draft",
+    "hook": "같은 질문에 답장 쓰다 하루가 가는 사장님\n초안만 AI한테 맡기고, 보내는 건 직접 확인해.",
+    "reply": "고객 답장 초안 만드는 법 👇",
+    "url": "https://on.bizhelp.kr/blog/ai-customer-reply-draft/",
+    "igImage": "https://on.bizhelp.kr/img/ig/ai-customer-reply-draft.png",
+    "igCaption": "자주 오는 질문 다섯 개부터 AI로 초안을 만들어 두세요.\n\n가격과 일정은 꼭 사람이 확인해서 보내야 합니다.\n\n방법은 프로필 링크에서 확인하세요.\n\n#AI활용 #업무자동화 #소상공인 #사장님 #AI프롬프트"
+  },
+  {
+    "slug": "ai-vs-human-task-split",
+    "hook": "AI가 해줄 일이 있고, 끝까지 사람이 해야 할 일이 있어.\n그 경계만 알아도 시간이 남아.",
+    "reply": "AI와 사람 업무 나누는 기준 👇",
+    "url": "https://on.bizhelp.kr/blog/ai-vs-human-task-split/",
+    "igImage": "https://on.bizhelp.kr/img/ig/ai-vs-human-task-split.png",
+    "igCaption": "반복, 정리, 초안은 AI에게 맡기세요.\n\n판단, 계약, 사과 같은 일은 사람이 해야 합니다.\n\n구분 기준은 프로필 링크에 있습니다.\n\n#AI활용 #업무자동화 #소상공인 #사장님 #AI프롬프트"
+  },
+  {
+    "slug": "ai-find-repeat-tasks",
+    "hook": "뭘 자동화해야 할지 모르겠다면\n일주일만 한 일을 적어 봐. 반복되는 게 보여.",
+    "reply": "반복 업무 찾는 법 👇",
+    "url": "https://on.bizhelp.kr/blog/ai-find-repeat-tasks/",
+    "igImage": "https://on.bizhelp.kr/img/ig/ai-find-repeat-tasks.png",
+    "igCaption": "하루 끝에 한 일을 세 줄만 적어 보세요.\n\n같은 일이 세 번 나오면 자동화 후보입니다.\n\n자세한 방법은 프로필 링크에서 확인하세요.\n\n#AI활용 #업무자동화 #소상공인 #사장님 #AI프롬프트"
+  },
+  {
+    "slug": "ai-chatbot-before-checklist",
+    "hook": "챗봇부터 깔았다가 엉뚱한 답 나와서 고객 놓치는 거 흔해.\n질문·답변 표 먼저 만들어.",
+    "reply": "챗봇 도입 전 체크 5가지 👇",
+    "url": "https://on.bizhelp.kr/blog/ai-chatbot-before-checklist/",
+    "igImage": "https://on.bizhelp.kr/img/ig/ai-chatbot-before-checklist.png",
+    "igCaption": "챗봇 품질은 준비한 질문과 답변이 좌우합니다.\n\nAI가 모르는 질문은 담당자에게 연결하도록 미리 정해 두세요.\n\n체크 목록은 프로필 링크에 있습니다.\n\n#AI활용 #업무자동화 #소상공인 #사장님 #AI프롬프트"
+  },
+  {
+    "slug": "ai-small-start-guide",
+    "hook": "AI 업무 활용, 처음부터 거창할 필요 없어.\n문서 초안·요약·엑셀 정리, 이 세 개로 일주일만 써 봐.",
+    "reply": "AI 업무 활용 시작 가이드 👇",
+    "url": "https://on.bizhelp.kr/blog/ai-small-start-guide/",
+    "igImage": "https://on.bizhelp.kr/img/ig/ai-small-start-guide.png",
+    "igCaption": "문서 초안, 긴 글 요약, 엑셀 정리. 이 세 가지로 일주일만 써 보세요.\n\n효과 있는 것만 남기면 됩니다.\n\n시작 방법은 프로필 링크에서 확인하세요.\n\n#AI활용 #업무자동화 #소상공인 #사장님 #AI프롬프트"
+  }
+];

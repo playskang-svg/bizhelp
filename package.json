@@ -10,7 +10,7 @@
     "optimize:images": "node scripts/optimize-images.mjs",
     "serve": "node scripts/serve.mjs",
     "indexnow": "node scripts/indexnow-submit.mjs",
-    "threads": "node scripts/threads-post.mjs"
+    "sns": "node scripts/sns-post.mjs"
   },
   "devDependencies": {
     "sharp": "^0.35.5",
