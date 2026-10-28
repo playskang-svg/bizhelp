@@ -53,7 +53,7 @@ window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);
 const SERVICE_BAR_SCRIPT = `<script>
 (function(){
   var bar=document.querySelector('.service-rotator');
-  if(!bar)return;
+  if(!bar||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   var slides=bar.querySelectorAll('.service-slide');
   var i=0,paused=false;
   bar.addEventListener('mouseenter',function(){paused=true;});
@@ -175,24 +175,25 @@ function header(activePath) {
       return `<a href="${n.href}"${classes ? ` class="${classes}"` : ''}${externalAttrs}>${n.label}</a>`;
     })
     .join('');
-  // 첫 문구만 기본 노출하고, 나머지는 스크립트가 번갈아 보여준다 (JS 없으면 첫 문구 고정)
   const slides = serviceBarSlides
     .map(
       (s, i) => `<div class="service-bar-inner service-slide${i === 0 ? ' is-active' : ''}">
-      <p><span class="service-bar-kicker">ADBLES MAKE</span><strong>${s.question}</strong> <span class="service-bar-detail">${s.detail}</span></p>
+      <p><span class="service-bar-kicker">On비즈헬프</span><strong>${s.question}</strong> <span class="service-bar-detail">${s.detail}</span></p>
       <a href="${s.url}">${s.cta} <span aria-hidden="true">→</span></a>
     </div>`
     )
     .join('\n    ');
   return `<header class="site-header">
   <div class="wrap bar">
-    <a href="/" class="brand">비즈<span>헬프</span><span class="tagline">사업자를 위한 실무 가이드</span></a>
+    <a href="/" class="brand" aria-label="비즈헬프 홈">비즈<span>헬프</span><span class="tagline">사업자를 위한 실무 가이드</span></a>
     <nav class="main-nav" aria-label="주요 메뉴">${items}</nav>
+    <details class="mobile-menu">
+      <summary>메뉴 <span aria-hidden="true">＋</span></summary>
+      <nav aria-label="모바일 주요 메뉴">${items}</nav>
+    </details>
   </div>
   <div class="service-bar">
-    <div class="wrap service-rotator">
-    ${slides}
-    </div>
+    <div class="wrap service-rotator">${slides}</div>
   </div>
   ${serviceBarSlides.length > 1 ? SERVICE_BAR_SCRIPT : ''}
 </header>`;
@@ -332,7 +333,7 @@ function articleRow(a, catSlug, catLabel) {
 export function homePage({ latest }) {
   const catCards = categories
     .map(
-      (c, i) => {
+      (c) => {
         const fullImg = CATEGORY_IMAGES[c.slug] || '/assets/images/hero-business-korean.webp';
         const cardImg = fullImg.replace('.webp', '-card.webp');
         return `<a class="cat-card" href="/${c.slug}/">
@@ -340,7 +341,6 @@ export function homePage({ latest }) {
           <img src="${cardImg}" alt="${c.label} 실무 가이드" width="200" height="125" loading="lazy" decoding="async" />
         </div>
         <div class="cat-card-body">
-          <div class="num">0${i + 1}</div>
           <h3>${c.label}</h3>
           <p>${c.shortDesc}</p>
         </div>
@@ -351,25 +351,29 @@ export function homePage({ latest }) {
 
   const rows = latest.map((a) => articleRow(a, a.category, a.categoryLabel)).join('');
   const heroImg = '/assets/images/hero-business-korean.webp';
-
   const body = `<section class="hero">
-    <div class="wrap">
+    <div class="wrap hero-shell">
       <div class="hero-inner">
         <div class="hero-copy">
-          <div class="hero-eyebrow">BIZHELP · 사업자 실무 가이드</div>
-          <h1>사업자등록부터 세무·4대보험·정부지원금까지,<br />처음 겪는 절차를 순서대로 정리합니다.</h1>
-          <p>소상공인·1인사업자가 사업을 시작하고 운영하며 실제로 마주치는 행정·세무 절차를 공식 출처 기준으로 확인해 씁니다.</p>
+          <h1><span>처음 하는 사업,</span><span>순서가 보이게.</span></h1>
+          <p>사업자등록부터 세무·4대보험·정부지원금까지. 소상공인과 1인사업자가 실제로 마주치는 절차를 공식 출처를 바탕으로 차근차근 정리합니다.</p>
+          <a class="hero-primary" href="/register/">사업자등록부터 읽기 <span aria-hidden="true">↗</span></a>
         </div>
-        <div class="hero-photo-wrap">
-          <img src="${heroImg}" alt="소상공인 창업 실무 가이드" class="hero-photo" width="280" height="220" fetchpriority="high" decoding="async" />
-          <div class="hero-photo-badge">소상공인·1인사업자 맞춤 안내</div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-index"><span>비즈헬프 실무 가이드</span><span>2026</span></div>
+          <div class="art-stack">
+            <div class="art-sheet art-sheet-back"></div>
+            <div class="art-sheet art-sheet-middle"></div>
+            <div class="art-sheet art-sheet-front">
+              <strong>막막한 절차를<br />한 장씩.</strong>
+              <div class="art-sheet-topics"><span>사업자등록</span><span>세무회계</span><span>4대보험</span><span>정부지원금</span><span>사업자통장·카드</span></div>
+              <div class="art-sheet-footer"><span>읽고 · 확인하고 · 실행하기</span><span>↗</span></div>
+            </div>
+          </div>
+          <div class="art-progress"><span>시작</span><i></i><span>운영</span></div>
         </div>
-        <a class="landing-cta" href="https://landing.bizhelp.kr" target="_blank" rel="noopener noreferrer" aria-label="사업소개페이지 제작 서비스 바로가기">
-          <span class="landing-cta-label">사업을 더 잘 소개하고 싶다면</span>
-          <strong>사업소개페이지 제작</strong>
-          <span class="landing-cta-action">지금 만들기 <span aria-hidden="true">→</span></span>
-        </a>
       </div>
+      <div class="hero-footnote"><span>필요한 정보부터, 오늘 바로.</span><a href="https://landing.bizhelp.kr" target="_blank" rel="noopener noreferrer">사업소개페이지 제작 <span aria-hidden="true">↗</span></a></div>
     </div>
   </section>
   <div class="wrap">
@@ -386,7 +390,6 @@ export function homePage({ latest }) {
     path: '/',
     body,
     ogImage: `${site.url}${heroImg}`,
-    preloadImage: heroImg,
   });
 }
 
