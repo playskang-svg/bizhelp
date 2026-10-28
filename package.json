@@ -9,7 +9,8 @@
     "check": "node scripts/build.mjs --check",
     "optimize:images": "node scripts/optimize-images.mjs",
     "serve": "node scripts/serve.mjs",
-    "indexnow": "node scripts/indexnow-submit.mjs"
+    "indexnow": "node scripts/indexnow-submit.mjs",
+    "threads": "node scripts/threads-post.mjs"
   },
   "devDependencies": {
     "sharp": "^0.35.5",

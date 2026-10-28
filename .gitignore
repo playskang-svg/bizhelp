@@ -6,5 +6,6 @@ dist/
 .dev.vars
 .dev.vars.*
 .DS_Store
-.claude/
+.claude/*
+!.claude/agents/
 .agents/
