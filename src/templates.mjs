@@ -178,7 +178,7 @@ function header(activePath) {
   const slides = serviceBarSlides
     .map(
       (s, i) => `<div class="service-bar-inner service-slide${i === 0 ? ' is-active' : ''}">
-      <p><span class="service-bar-kicker">On비즈헬프</span><strong>${s.question}</strong> <span class="service-bar-detail">${s.detail}</span></p>
+      <p><span class="service-bar-kicker">비즈헬프 On</span><strong>${s.question}</strong> <span class="service-bar-detail">${s.detail}</span></p>
       <a href="${s.url}">${s.cta} <span aria-hidden="true">→</span></a>
     </div>`
     )

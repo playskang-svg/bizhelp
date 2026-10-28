@@ -470,28 +470,28 @@ a {
 }
 
 @keyframes hero-line-in {
-  from { opacity: 0; transform: translateY(26px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { transform: translateY(26px); }
+  to { transform: translateY(0); }
 }
 
 @keyframes hero-content-in {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { transform: translateY(16px); }
+  to { transform: translateY(0); }
 }
 
 @keyframes paper-back-in {
-  from { opacity: 0; transform: translate(90px, 30px) rotate(13deg); }
-  to { opacity: 1; transform: rotate(7deg); }
+  from { transform: translate(90px, 30px) rotate(13deg); }
+  to { transform: rotate(7deg); }
 }
 
 @keyframes paper-middle-in {
-  from { opacity: 0; transform: translate(75px, 35px) rotate(8deg); }
-  to { opacity: 1; transform: rotate(2deg); }
+  from { transform: translate(75px, 35px) rotate(8deg); }
+  to { transform: rotate(2deg); }
 }
 
 @keyframes paper-front-in {
-  from { opacity: 0; transform: translate(50px, 44px) rotate(0); }
-  to { opacity: 1; transform: rotate(-4deg); }
+  from { transform: translate(50px, 44px) rotate(0); }
+  to { transform: rotate(-4deg); }
 }
 
 @keyframes progress-in {
