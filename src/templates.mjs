@@ -3,9 +3,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { site, categories, nav, automationService, serviceBarSlides } from '../site.config.mjs';
 import { articleThumbnail, categoryChip, stepDiagram, checklistDiagram, CATEGORY_STYLE } from './lib/graphics.mjs';
+import { sns } from '../data/sns.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rawCss = fs.readFileSync(path.resolve(__dirname, '../assets/site.css'), 'utf8');
+// 글별 SNS 공유 카드(scripts/build-og.mjs 생성) — 없으면 대표 사진으로 대체
+const ogCards = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../data/og.json'), 'utf8'));
+const snsCard = Object.fromEntries(sns.map((s) => [s.slug, s.card]));
 // CSS 간단 경량화 (주석 제거 및 다중 공백/개행 압축)
 const minifiedCss = rawCss
   .replace(/\/\*[\s\S]*?\*\//g, '')
@@ -147,7 +151,10 @@ ${GA_SNIPPET}
 <meta property="og:title" content="${title}" />
 <meta property="og:description" content="${description}" />
 <meta property="og:url" content="${url}" />
-${ogImage ? `<meta property="og:image" content="${ogImage}" />` : ''}
+${ogImage ? `<meta property="og:image" content="${ogImage}" />
+<meta name="twitter:image" content="${ogImage}" />` : ''}
+${ogImage?.includes('/assets/og/') ? `<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />` : ''}
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 ${preloadImage ? `<link rel="preload" as="image" href="${preloadImage}" fetchpriority="high" type="image/webp" />` : ''}
@@ -440,6 +447,29 @@ function checklistHtml(items, accent) {
   return `<ul class="checklist-items">${rows}</ul>`;
 }
 
+// 퍼가기 버튼: 스레드·페이스북은 공유 URL, 그 외(카톡 등)는 기기 공유창 → 안 되면 링크 복사
+function shareBar(url, title) {
+  const u = encodeURIComponent(url);
+  const t = encodeURIComponent(`${title}\n${url}`);
+  return `<div class="share-bar" data-url="${url}" data-title="${escapeHtml(title)}">
+      <span class="share-k">사장님 단톡방에 퍼가기</span>
+      <button type="button" data-share="native">공유하기</button>
+      <a href="https://www.threads.net/intent/post?text=${t}" target="_blank" rel="noopener">스레드</a>
+      <a href="https://www.facebook.com/sharer/sharer.php?u=${u}" target="_blank" rel="noopener">페이스북</a>
+      <button type="button" data-share="copy">링크 복사</button>
+    </div>`;
+}
+
+const SHARE_SCRIPT = `<script>
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('[data-share]'); if (!b) return;
+  var bar = b.closest('.share-bar'), url = bar.dataset.url;
+  function copy() { navigator.clipboard.writeText(url).then(function () { b.textContent = '복사됨 ✓'; }); }
+  if (b.dataset.share === 'native' && navigator.share) navigator.share({ title: bar.dataset.title, url: url }).catch(function () {});
+  else copy();
+});
+</script>`;
+
 export function articlePage({ category, article, related }) {
   const featuredImg = getArticleThumbnail(article);
   const inbodyImg = getArticleBodyImage(article);
@@ -478,16 +508,19 @@ export function articlePage({ category, article, related }) {
     : '';
 
   const relatedRows = related.map((a) => articleRow(a, a.category, a.categoryLabel)).join('');
+  const pageUrl = `${site.url}/${category.slug}/${article.slug}/`;
 
   const body = `<div class="wrap">
     <div class="article-head">
       <div class="crumb"><a href="/${category.slug}/">${category.label}</a> / ${article.title}</div>
       <h1>${article.title}</h1>
+      ${snsCard[article.slug] ? `<p class="hook-line">💡 ${escapeHtml(snsCard[article.slug])}</p>` : ''}
       <p class="summary">${article.summary}</p>
       <div class="article-meta-row">
         <span>발행일 ${fmtDate(article.publishDate)}</span>
         <span>비즈헬프 편집부</span>
       </div>
+      ${shareBar(pageUrl, article.title)}
     </div>
     <div class="article-featured-wrap">
       <figure class="article-featured-media">
@@ -508,6 +541,8 @@ export function articlePage({ category, article, related }) {
           <strong>안내</strong>
           ${article.disclaimer}
         </div>
+        ${shareBar(pageUrl, article.title)}
+        ${SHARE_SCRIPT}
       </div>
       <aside class="sidebar">
         <div class="box">
@@ -532,7 +567,7 @@ export function articlePage({ category, article, related }) {
     description: article.metaDescription,
     path: `/${category.slug}/${article.slug}/`,
     body,
-    ogImage: `${site.url}${featuredImg}`,
+    ogImage: `${site.url}${ogCards[article.slug] || featuredImg}`,
     preloadImage: featuredImg,
     jsonLd: [
       breadcrumbLd([

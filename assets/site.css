@@ -544,6 +544,53 @@ a {
   margin: 0;
 }
 
+.hook-line {
+  margin: 0 0 12px;
+  padding: 12px 16px;
+  border-left: 6px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--ink);
+}
+
+.share-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 0;
+}
+
+.share-k {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  margin-right: 4px;
+}
+
+.share-bar a,
+.share-bar button {
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.share-bar a:hover,
+.share-bar button:hover,
+.share-bar :focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 .article-featured-wrap {
   margin: 24px 0 32px;
 }
