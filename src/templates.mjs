@@ -322,8 +322,15 @@ function articleRow(a, catSlug, catLabel) {
       </div>`;
 }
 
-export function homePage({ latest }) {
-  const catCards = categories
+const BIZ_TOOLS = [
+  ['⚖️', '간이 vs 일반과세 비교', '내 매출이면 부가세 얼마 차이 나나', 'https://tools.tipspedia.kr/biz/vat-simple-vs-general/'],
+  ['🧾', '종합소득세 예상', '매출·경비 넣으면 5월에 낼 세금', 'https://tools.tipspedia.kr/biz/income-tax-estimate/'],
+  ['👤', '직원 1명 월 인건비', '월급 외에 사장이 더 내는 4대보험·퇴직금', 'https://tools.tipspedia.kr/biz/employee-cost/'],
+  ['📆', '세금 신고 D-day', '부가세·종소세·원천세 다음 기한', 'https://tools.tipspedia.kr/biz/tax-calendar/'],
+  ['➗', '부가세·3.3% 계산', '공급가·부가세 분리, 프리랜서 세후 역산', 'https://tools.tipspedia.kr/biz/vat-split/'],
+];
+
+export function homePage({ latest }) {  const catCards = categories
     .map(
       (c, i) => {
         const fullImg = CATEGORY_IMAGES[c.slug] || '/assets/images/hero-business-korean.webp';
@@ -367,7 +374,10 @@ export function homePage({ latest }) {
   </section>
   <div class="wrap">
     <div class="cat-grid">${catCards}</div>
-    <div class="section-head">
+    <div class="section-head" id="tools">
+      <h2>사업자 실무 계산기</h2>
+    </div>
+    <div class="tool-grid">${BIZ_TOOLS.map(([e, t, d, h]) => `<a class="tool-card" href="${h}"><strong>${e} ${t}</strong><span>${d}</span></a>`).join('')}<a class="tool-card" href="https://tools.tipspedia.kr/"><strong>🧰 전체 계산기 30개</strong><span>퇴직·건강·여행·생활 도구까지 모아보기 →</span></a></div>    <div class="section-head">
       <h2>최근 올라온 글</h2>
     </div>
     <div class="article-list">${rows}</div>
