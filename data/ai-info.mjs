@@ -4,7 +4,7 @@
 export const aiInfo = [
   {
     "slug": "ai-prompt-four-parts",
-    "hook": "AI한테 \"견적 문자 써줘\" 하면 뻔한 답만 옴.\n역할·상황·결과·형식, 네 줄만 적어 봐. 답이 달라져.",
+    "hook": "AI한테 \"견적 문자 써줘\" 하면\n누가 써도 똑같은 뻔한 답이 와.\n\n역할, 상황, 원하는 결과, 형식.\n이 네 줄만 적어 봐.\n\n같은 AI인데 답이 완전히 달라져.",
     "reply": "프롬프트 네 줄 공식 정리 👇",
     "url": "https://on.bizhelp.kr/blog/ai-prompt-four-parts/",
     "igImage": "https://on.bizhelp.kr/img/ig/ai-prompt-four-parts.png",
@@ -16,7 +16,7 @@ export const aiInfo = [
   },
   {
     "slug": "ai-customer-info-caution",
-    "hook": "고객 상담 내용 통째로 AI에 붙여넣는 사장님들\n이름·연락처·계좌는 지우고 넣어야 해.",
+    "hook": "고객 상담 내용 통째로\nAI에 붙여넣고 있어?\n\n이름, 연락처, 계좌번호,\n주소는 지우고 넣어야 해.\n\n편하다고 그냥 넣다가\n나중에 문제 되는 경우가 있어.",
     "reply": "AI에 넣기 전 지울 4가지 👇",
     "url": "https://on.bizhelp.kr/blog/ai-customer-info-caution/",
     "igImage": "https://on.bizhelp.kr/img/ig/ai-customer-info-caution.png",
@@ -28,7 +28,7 @@ export const aiInfo = [
   },
   {
     "slug": "ai-answer-check-method",
-    "hook": "AI가 알려준 숫자, 그대로 문서에 넣었다가 고객한테 지적당함.\n숫자·날짜는 꼭 원문이랑 대조해.",
+    "hook": "AI가 알려 준 숫자\n그대로 문서에 넣었다가\n고객한테 틀렸다고 지적당했어.\n\nAI는 그럴듯하게 틀려.\n숫자랑 날짜는 꼭 원문이랑 대조해.",
     "reply": "AI 답변 검증 순서 👇",
     "url": "https://on.bizhelp.kr/blog/ai-answer-check-method/",
     "igImage": "https://on.bizhelp.kr/img/ig/ai-answer-check-method.png",
@@ -40,7 +40,7 @@ export const aiInfo = [
   },
   {
     "slug": "ai-meeting-notes-summary",
-    "hook": "회의 끝나고 회의록 정리에 한 시간.\n메모만 붙여넣고 결정·할 일·담당자로 뽑아 달라고 하면 끝나.",
+    "hook": "회의 끝나고 회의록 정리에 한 시간.\n\n메모 그대로 AI에 붙여넣고\n결정된 것, 할 일, 담당자로\n나눠 달라고 해 봐.\n\n5분이면 끝나.",
     "reply": "AI 회의록 정리 순서 👇",
     "url": "https://on.bizhelp.kr/blog/ai-meeting-notes-summary/",
     "igImage": "https://on.bizhelp.kr/img/ig/ai-meeting-notes-summary.png",
@@ -52,7 +52,7 @@ export const aiInfo = [
   },
   {
     "slug": "ai-excel-formula-help",
-    "hook": "엑셀 함수 이름 몰라서 검색하던 시간 아깝지?\n하고 싶은 일을 말로 설명하면 AI가 함수를 알려줘.",
+    "hook": "엑셀 함수 이름 몰라서\n검색만 30분 하고 있지?\n\n하고 싶은 걸 말로 설명해 봐.\n\"A열에서 거래처별로 합계 내고 싶어.\"\n\nAI가 함수를 알려 줘.",
     "reply": "AI로 엑셀 함수 찾는 법 👇",
     "url": "https://on.bizhelp.kr/blog/ai-excel-formula-help/",
     "igImage": "https://on.bizhelp.kr/img/ig/ai-excel-formula-help.png",
@@ -64,7 +64,7 @@ export const aiInfo = [
   },
   {
     "slug": "ai-customer-reply-draft",
-    "hook": "같은 질문에 답장 쓰다 하루가 가는 사장님\n초안만 AI한테 맡기고, 보내는 건 직접 확인해.",
+    "hook": "같은 질문에 답장 쓰다\n하루가 다 가는 사장님.\n\n답장 초안은 AI한테 맡겨.\n대신 보내기 전에\n내용은 꼭 직접 확인하고.\n\n이것만 해도 시간이 확 남아.",
     "reply": "고객 답장 초안 만드는 법 👇",
     "url": "https://on.bizhelp.kr/blog/ai-customer-reply-draft/",
     "igImage": "https://on.bizhelp.kr/img/ig/ai-customer-reply-draft.png",
@@ -76,7 +76,7 @@ export const aiInfo = [
   },
   {
     "slug": "ai-vs-human-task-split",
-    "hook": "AI가 해줄 일이 있고, 끝까지 사람이 해야 할 일이 있어.\n그 경계만 알아도 시간이 남아.",
+    "hook": "AI가 다 해 줄 것 같지?\n\nAI가 잘하는 일이 있고\n끝까지 사람이 해야 하는 일이 있어.\n\n그 경계만 알아도\n쓸데없이 헤매는 시간이 줄어.",
     "reply": "AI와 사람 업무 나누는 기준 👇",
     "url": "https://on.bizhelp.kr/blog/ai-vs-human-task-split/",
     "igImage": "https://on.bizhelp.kr/img/ig/ai-vs-human-task-split.png",
@@ -88,7 +88,7 @@ export const aiInfo = [
   },
   {
     "slug": "ai-find-repeat-tasks",
-    "hook": "뭘 자동화해야 할지 모르겠다면\n일주일만 한 일을 적어 봐. 반복되는 게 보여.",
+    "hook": "뭘 자동화해야 할지 모르겠어?\n\n일주일만\n내가 한 일을 다 적어 봐.\n\n똑같이 반복하는 일이\n생각보다 많이 보여.\n거기서부터 시작하면 돼.",
     "reply": "반복 업무 찾는 법 👇",
     "url": "https://on.bizhelp.kr/blog/ai-find-repeat-tasks/",
     "igImage": "https://on.bizhelp.kr/img/ig/ai-find-repeat-tasks.png",
@@ -100,7 +100,7 @@ export const aiInfo = [
   },
   {
     "slug": "ai-chatbot-before-checklist",
-    "hook": "챗봇부터 깔았다가 엉뚱한 답 나와서 고객 놓치는 거 흔해.\n질문·답변 표 먼저 만들어.",
+    "hook": "챗봇부터 깔았다가\n엉뚱한 답이 나가서\n손님 놓치는 경우 흔해.\n\n챗봇 전에 먼저 할 일이 있어.\n자주 받는 질문이랑 답을 표로 만드는 것.",
     "reply": "챗봇 도입 전 체크 5가지 👇",
     "url": "https://on.bizhelp.kr/blog/ai-chatbot-before-checklist/",
     "igImage": "https://on.bizhelp.kr/img/ig/ai-chatbot-before-checklist.png",
@@ -112,7 +112,7 @@ export const aiInfo = [
   },
   {
     "slug": "ai-small-start-guide",
-    "hook": "AI 업무 활용, 처음부터 거창할 필요 없어.\n문서 초안·요약·엑셀 정리, 이 세 개로 일주일만 써 봐.",
+    "hook": "AI 업무 활용,\n처음부터 거창할 필요 없어.\n\n문서 초안, 긴 글 요약, 엑셀 정리.\n딱 이 세 개만\n일주일 써 봐.\n\n그다음에 넓혀도 늦지 않아.",
     "reply": "AI 업무 활용 시작 가이드 👇",
     "url": "https://on.bizhelp.kr/blog/ai-small-start-guide/",
     "igImage": "https://on.bizhelp.kr/img/ig/ai-small-start-guide.png",

@@ -12,6 +12,7 @@ import { sns } from '../data/sns.mjs';
 const SKILL = 'C:/Window_DEV/.claude/skills/snsogg/render.mjs';
 const { renderCard } = await import(pathToFileURL(SKILL).href);
 
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = path.join(root, 'assets', 'og');
 await mkdir(outDir, { recursive: true });
@@ -29,6 +30,8 @@ for (const a of articles) {
     footerText: 'bizhelp.kr · 사장님 실무 가이드',
     cta: '자세히 보기 →',
     theme: THEME,
+    // 구글 폰트 서브셋은 가끔 굵기가 섞여 그려져 로컬 TTF로 고정
+    fontFiles: { 400: 'C:/Windows/Fonts/malgun.ttf', 700: 'C:/Windows/Fonts/malgunbd.ttf' },
   };
   const hash = createHash('sha1').update(JSON.stringify(card)).digest('hex').slice(0, 10);
   const file = `${a.slug}-${hash}.png`;
