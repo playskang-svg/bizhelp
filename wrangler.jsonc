@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "bizhelp",
-  "main": "worker.js",
+  "main": "worker-entry.js",
   "compatibility_date": "2026-09-10",
   "workers_dev": true,
   "routes": [
@@ -14,6 +14,10 @@
     "not_found_handling": "404-page",
     "run_worker_first": true
   },
+  // 구 money.pinda.kr API 속도 제한(IP별 분당 30회). 카운터는 Cloudflare 가 잠깐만 보관한다.
+  "ratelimits": [
+    { "name": "LIMIT", "namespace_id": "1002", "simple": { "limit": 30, "period": 60 } }
+  ],
   "observability": {
     "enabled": true
   }

@@ -1,0 +1,246 @@
+// 비즈헬프 포털 스크립트 — 모든 페이지에서 로드 (scripts/build-portal.mjs 가 dist/js/portal.js 로 복사)
+// 화면 골격은 src/templates.mjs 가 그리고, 여기서는 data-bh-* 요소만 채운다. 의존성 없음.
+(function () {
+  'use strict';
+  const $ = (s, el) => (el || document).querySelector(s);
+  const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const digits = (s) => String(s == null ? '' : s).replace(/\D/g, '');
+  const fmtBno = (n) => { n = digits(n); return n.length === 10 ? `${n.slice(0, 3)}-${n.slice(3, 5)}-${n.slice(5)}` : n; };
+  const fmtDate = (d) => (d && d.length >= 8 ? `${d.slice(0, 4)}.${d.slice(4, 6)}.${d.slice(6, 8)}` : d && d.length === 6 ? `${d.slice(0, 4)}.${d.slice(4, 6)}` : '-');
+  const won = (n) => (n == null || isNaN(n) ? '-' : Math.round(n).toLocaleString('ko-KR'));
+  const man = (n) => (n == null || isNaN(n) ? '-' : Math.round(n / 10000).toLocaleString('ko-KR'));
+  const skel = (n) => Array.from({ length: n || 4 }, () => '<div class="bh-skel"></div>').join('');
+  const demo = (d) => (d ? ' <span class="bh-badge demo" title="API 키를 등록하면 실데이터로 바뀝니다">샘플</span>' : '');
+  const num = (v, key) => (key === 'BASE' ? Number(v).toFixed(2) : Number(v).toLocaleString('ko-KR', { maximumFractionDigits: 2 }));
+  const chg = (d) => {
+    const cls = d > 0 ? 'up' : d < 0 ? 'down' : 'flat';
+    return `<span class="bh-chg ${cls}">${d > 0 ? '▲' : d < 0 ? '▼' : '–'} ${d ? Math.abs(d).toLocaleString('ko-KR', { maximumFractionDigits: 2 }) : ''}</span>`;
+  };
+
+  function validBizNo(raw) {
+    const n = digits(raw);
+    if (n.length !== 10) return false;
+    const w = [1, 3, 7, 1, 3, 7, 1, 3, 5];
+    let s = 0;
+    for (let i = 0; i < 9; i++) s += +n[i] * w[i];
+    s += Math.floor((+n[8] * 5) / 10);
+    return (10 - (s % 10)) % 10 === +n[9];
+  }
+  async function api(path, body) {
+    const r = await fetch(path, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : undefined);
+    const j = await r.json().catch(() => ({ ok: false, error: '응답 오류' }));
+    if (!j.ok) throw new Error(j.error || `HTTP ${r.status}`);
+    return j;
+  }
+  const recent = {
+    get() { try { return JSON.parse(localStorage.getItem('bh-recent-bno') || '[]'); } catch (e) { return []; } },
+    add(b) { try { localStorage.setItem('bh-recent-bno', JSON.stringify([b].concat(this.get().filter((x) => x !== b)).slice(0, 6))); } catch (e) { /* 저장 불가 환경 */ } },
+  };
+
+  // ---------- 헤더: 드로어 ----------
+  const drawer = $('#bh-drawer');
+  if (drawer) {
+    const toggle = (open) => { drawer.classList.toggle('open', open); drawer.setAttribute('aria-hidden', String(!open)); document.body.style.overflow = open ? 'hidden' : ''; };
+    $$('[data-bh-open]').forEach((b) => b.addEventListener('click', () => toggle(true)));
+    $$('[data-bh-close]', drawer).forEach((b) => b.addEventListener('click', () => toggle(false)));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggle(false); });
+  }
+
+  // ---------- 사업자번호 입력 폼 (헤더·사이드바·조회 페이지 공통) ----------
+  const pm = location.pathname.match(/^\/biz\/(\d{10})\/?$/);
+  const q = pm ? pm[1] : digits(new URLSearchParams(location.search).get('b_no'));
+  // 예전 주소 /lookup/?b_no=… 는 상세 페이지로 보낸다
+  if (!pm && location.pathname === '/lookup/' && validBizNo(q)) location.replace(`/biz/${q}`);
+  $$('form[data-bh-search]').forEach((f) => {
+    const i = f.querySelector('input');
+    if (q && (pm || location.pathname === '/lookup/')) i.value = fmtBno(q);
+    i.addEventListener('input', () => { i.value = fmtBno(digits(i.value).slice(0, 10)); });
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const d = digits(i.value);
+      if (!validBizNo(d)) {
+        const hint = f.parentElement.querySelector('.bh-hint');
+        const msg = d.length !== 10 ? '사업자등록번호는 숫자 10자리입니다.' : '유효하지 않은 번호입니다. 다시 확인해 주세요.';
+        if (hint && !f.classList.contains('bh-search')) { hint.className = 'bh-hint err'; hint.textContent = msg; } else { i.value = ''; i.placeholder = msg; }
+        i.focus();
+        return;
+      }
+      location.href = `/biz/${d}`;
+    });
+  });
+  $$('[data-bh-recent]').forEach((el) => {
+    const rc = recent.get();
+    if (rc.length) el.innerHTML = '최근 조회: ' + rc.map((b) => `<a href="/biz/${b}">${fmtBno(b)}</a>`).join(' · ');
+  });
+
+  // ---------- 홈: 가이드 탭 ----------
+  $$('[data-bh-tab]').forEach((t) => t.addEventListener('click', () => {
+    const card = t.closest('.bh-card');
+    $$('[data-bh-tab]', card).forEach((x) => x.classList.toggle('on', x === t));
+    $$('[data-bh-panel]', card).forEach((p) => { p.hidden = p.dataset.bhPanel !== t.dataset.bhTab; });
+  }));
+
+  // ---------- 오늘의 지표 ----------
+  const indEls = $$('[data-bh-indicators]');
+  if (indEls.length) {
+    api('/api/indicators').then((j) => {
+      indEls.forEach((el) => {
+        el.innerHTML = el.dataset.bhIndicators === 'grid'
+          ? j.items.map((x) => `<div class="bh-ind-box"><div class="l">${esc(x.label)}</div><div class="v">${esc(num(x.value, x.key))}<span class="u">${esc(x.unit)}</span></div>${chg(x.diff)}</div>`).join('')
+          : j.items.map((x) => `<div class="bh-ind-r"><span class="l">${esc(x.label)}</span><span class="v">${esc(num(x.value, x.key))}</span><span class="u">${esc(x.unit)}</span>${chg(x.diff)}</div>`).join('');
+      });
+      $$('[data-bh-ind-src]').forEach((el) => { el.textContent = j.sources; });
+      if (j.demo) $$('[data-bh-ind-title]').forEach((el) => el.insertAdjacentHTML('beforeend', demo(true)));
+    }).catch((e) => indEls.forEach((el) => {
+      if (el.dataset.bhIndicators === 'compact') { el.closest('.bh-card').hidden = true; return; }
+      el.innerHTML = `<p class="bh-hint">${esc(e.message)}</p>`;
+    }));
+  }
+
+  // ---------- 사업자 소식 ----------
+  const newsEl = $('[data-bh-news]');
+  if (newsEl) {
+    const rel = (s) => { const d = new Date(s); if (isNaN(d)) return ''; const m = Math.round((Date.now() - d) / 60000); return m < 60 ? `${Math.max(m, 1)}분 전` : m < 1440 ? `${Math.round(m / 60)}시간 전` : `${d.getMonth() + 1}.${d.getDate()}`; };
+    api('/api/news').then((j) => {
+      if (j.demo) $('[data-bh-news-title]').insertAdjacentHTML('beforeend', demo(true));
+      newsEl.innerHTML = j.items.slice(0, 8).map((n) => `<li><a href="${esc(n.link)}" target="_blank" rel="noopener nofollow"><span class="t">${esc(n.title)}</span><span class="d">${rel(n.pubDate)}</span></a></li>`).join('') || '<li class="bh-hint">소식이 없습니다</li>';
+    }).catch(() => { newsEl.closest('.bh-card').hidden = true; });
+  }
+
+  // ---------- 세금 신고 D-day (법정 기한) ----------
+  const ddEl = $('[data-bh-dday]');
+  if (ddEl) {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const list = [];
+    for (let y = today.getFullYear(); y <= today.getFullYear() + 1; y++) {
+      for (let m = 0; m < 12; m++) list.push([new Date(y, m, 10), '원천세 신고·납부', '매월']);
+      list.push([new Date(y, 0, 25), '부가세 확정신고', '2기 · 개인/법인'], [new Date(y, 3, 25), '부가세 예정신고', '1기 · 법인'],
+        [new Date(y, 6, 25), '부가세 확정신고', '1기 · 개인/법인'], [new Date(y, 9, 25), '부가세 예정신고', '2기 · 법인'],
+        [new Date(y, 4, 31), '종합소득세 신고', '개인사업자'], [new Date(y, 2, 31), '법인세 신고', '12월 결산법인'],
+        [new Date(y, 1, 10), '사업장현황신고', '개인 면세사업자']);
+    }
+    const seen = new Set();
+    ddEl.innerHTML = list.filter((x) => x[0] >= today).sort((a, b) => a[0] - b[0])
+      .filter((x) => (seen.has(x[1]) ? false : seen.add(x[1]))).slice(0, 4)
+      .map(([d, t, s]) => { const n = Math.round((d - today) / 86400000); return `<div class="bh-dd"><span class="n${n <= 7 ? ' soon' : ''}">${n === 0 ? 'D-DAY' : 'D-' + n}</span><span class="t">${t}<br /><span class="d">${d.getMonth() + 1}.${d.getDate()} · ${s}</span></span></div>`; }).join('');
+  }
+
+  // ---------- 사업자 상세: 요약·세금계산서·번호 구조·신고 일정 (국세청 상태와 번호 규칙으로 계산) ----------
+  function fillExtra(r) {
+    const set = (k, h) => { const el = $(`[data-bh-x="${k}"]`); if (el) el.innerHTML = h; };
+    const st = r.statusCode;
+    const tax = r.taxType || '';
+    const exempt = /면세/.test(tax) || /면세/.test(r.kind || '');
+    const corp = /법인/.test(r.kind || '');
+    const stateTxt = st === 'active' ? '국세청 기준 계속사업자입니다' : st === 'suspended' ? '국세청 기준 휴업 중입니다'
+      : st === 'closed' ? `국세청 기준 폐업한 사업자입니다${r.closedAt ? ` (폐업일 ${fmtDate(r.closedAt)})` : ''}` : '국세청에 등록되지 않은 번호입니다';
+    set('summary', `${esc(stateTxt)}.${tax && st !== 'unregistered' ? ` 과세유형은 ${esc(tax)}입니다.` : ''}`);
+    let inv = ['판단 불가', '상태를 확인할 수 없습니다.'];
+    if (st === 'closed') inv = ['받지 않는 편이 안전합니다', '폐업한 사업자가 발행한 세금계산서는 매입세액 공제에서 문제가 될 수 있습니다.'];
+    else if (st === 'unregistered') inv = ['받을 수 없습니다', '등록되지 않은 번호로는 세금계산서를 받을 수 없습니다.'];
+    else if (exempt) inv = ['계산서 대상입니다', '면세사업자는 세금계산서 대신 계산서를 발급합니다.'];
+    else if (/간이/.test(tax)) inv = ['조건에 따라 받을 수 있습니다', '간이과세자는 직전 연도 공급대가가 4,800만원 이상이면 세금계산서를 발급합니다. 거래 직전 과세유형을 다시 확인하세요.'];
+    else if (/일반/.test(tax)) inv = ['받을 수 있습니다', '부가가치세 일반과세자는 세금계산서를 발급합니다.'];
+    set('invoice', `<b style="font-size:20px">${inv[0]}</b><p style="margin:6px 0 0">${inv[1]}</p><p class="bh-hint">일반 기준 안내이며 세무 조언이 아닙니다. 실제 발급 의무와 공제 여부는 거래에 따라 달라집니다.</p>`);
+    const n = String(r.b_no);
+    const cell = (l, v) => `<div class="bh-stat"><div class="l">${l}</div><div class="v" style="font-size:15px">${v}</div></div>`;
+    set('struct', `<div class="bh-stats">${cell('앞 3자리 ' + esc(n.slice(0, 3)), '세무서 코드')}${cell('가운데 2자리 ' + esc(n.slice(3, 5)), esc(r.kind || '-'))}${cell('뒤 5자리 ' + esc(n.slice(5)), '일련번호 4 + 검증 1')}</div><p class="bh-hint">이 번호만으로 현재 소재지나 관할 세무서를 알 수 없습니다.</p>`);
+    const y = new Date().getFullYear();
+    const rows = (st === 'closed' || st === 'unregistered') ? [] : [
+      ...(exempt ? [[2, 10, '사업장현황신고', '면세 개인사업자']] : [[1, 25, '부가세 확정신고', '2기분 (7~12월)'], [7, 25, '부가세 확정신고', '1기분 (1~6월)']]),
+      ...(corp ? [[4, 25, '부가세 예정신고', '1기 예정'], [10, 25, '부가세 예정신고', '2기 예정'], [3, 31, '법인세 신고', '12월 결산법인']] : [[5, 31, '종합소득세 신고', '개인사업자']]),
+    ];
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const up = rows.map(([m, d, t, s]) => { let dt = new Date(y, m - 1, d); if (dt < today) dt = new Date(y + 1, m - 1, d); return [dt, t, s]; }).sort((a, b) => a[0] - b[0]);
+    set('sched', up.length ? up.map(([dt, t, s]) => `<div class="bh-dd"><span class="n">D-${Math.round((dt - today) / 86400000)}</span><span class="t">${t}<br /><span class="d">${dt.getFullYear()}.${dt.getMonth() + 1}.${dt.getDate()} · ${s}</span></span></div>`).join('') + '<p class="bh-hint">법정 기한 기준이며 주말이면 다음 영업일까지입니다. 업종·규모에 따라 달라질 수 있습니다.</p>' : '<p class="bh-hint">신고 일정이 없는 상태입니다.</p>');
+  }
+
+  // ---------- 사업자 조회 결과 ----------
+  const ntsEl = $('[data-bh-nts]');
+  if (ntsEl && validBizNo(q)) {
+    recent.add(q);
+    document.title = `${fmtBno(q)} 사업자 휴폐업 조회 | 비즈헬프`;
+    const extra = $('[data-bh-extra]'); if (extra) extra.hidden = false;
+    const help = $('[data-bh-lookup-help]'); if (help) help.hidden = true;
+    const npsEl = $('[data-bh-nps]');
+    ntsEl.hidden = false; npsEl.hidden = false;
+    const ic = '<span class="bh-ci"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2.2"/><path d="M14 10h4M14 14h4"/></svg></span>';
+    const ic2 = '<span class="bh-ci"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16"/><path d="m5 15 4-4 3 3 6-7"/></svg></span>';
+    ntsEl.innerHTML = `<div class="bh-card-h">${ic}<h2>국세청 등록 상태</h2></div>${skel(5)}`;
+    api('/api/biz/status', { b_no: [q] }).then((j) => {
+      const r = j.results[0];
+      ntsEl.innerHTML = `<div class="bh-card-h">${ic}<h2>국세청 등록 상태${demo(j.demo)}</h2></div>
+        <div class="bh-big">${fmtBno(r.b_no)}</div>
+        <p style="margin:8px 0 16px"><span class="bh-st ${r.statusCode}">${esc(r.status)}</span></p>
+        <dl class="bh-kv">
+          <dt>사업자 구분</dt><dd>${esc(r.kind || '-')}</dd>
+          <dt>과세유형</dt><dd>${esc(r.taxType || '-')}</dd>
+          ${r.closedAt ? `<dt>폐업일</dt><dd>${fmtDate(r.closedAt)}</dd>` : ''}
+          ${r.taxTypeChangedAt ? `<dt>과세유형 전환일</dt><dd>${fmtDate(r.taxTypeChangedAt)}</dd>` : ''}
+          ${r.invoiceAppliedAt ? `<dt>세금계산서 적용일</dt><dd>${fmtDate(r.invoiceAppliedAt)}</dd>` : ''}
+          <dt>단위과세 전환</dt><dd>${r.unitTax ? '예' : '아니오'}</dd>
+        </dl>
+        <p class="bh-hint">국세청 실시간 조회 결과입니다. 상호·대표자·매출은 국세청 상태조회에서 제공되지 않습니다.</p>`;
+      fillExtra(r);
+    }).catch((e) => { ntsEl.innerHTML = `<div class="bh-card-h">${ic}<h2>국세청 등록 상태</h2></div><p class="bh-hint err">${esc(e.message)}</p>`; });
+
+    const loadNps = (name) => {
+      const head = (d) => `<div class="bh-card-h">${ic2}<h2>직원 수 · 평균 급여 <span class="bh-badge">추정</span>${demo(d)}</h2></div>`;
+      npsEl.innerHTML = head(false) + skel(4);
+      api(`/api/biz/nps?b_no=${q}${name ? `&name=${encodeURIComponent(name)}` : ''}`).then((j) => {
+        const filter = `<form class="bh-inrow" data-bh-nps-form style="margin-top:12px"><input class="bh-inp" placeholder="상호로 좁히기" value="${esc(name || '')}" aria-label="상호" /><button class="bh-btn ghost">찾기</button></form>`;
+        npsEl.innerHTML = head(j.demo) + (!j.workplaces.length
+          ? '<p>국민연금에 가입된 사업장을 찾지 못했습니다.</p><p class="bh-hint">1인 사업자이거나 직원이 없으면 나오지 않을 수 있습니다.</p>'
+          : j.workplaces.map((x) => `<div style="margin-bottom:16px">
+              <b style="font-size:16px">${esc(x.name)}</b> <span class="bh-badge">${fmtDate(x.dataMonth)} 기준</span>
+              <div class="bh-hint" style="margin-top:2px">${esc(x.industry || '')}${x.address ? ' · ' + esc(x.address) : ''}</div>
+              <div class="bh-stats">
+                <div class="bh-stat"><div class="l">가입자(직원) 수</div><div class="v">${won(x.members)}<span class="u">명</span></div></div>
+                <div class="bh-stat"><div class="l">평균 월급 추정</div><div class="v">${man(x.avgMonthlyWage)}<span class="u">만원</span></div></div>
+                <div class="bh-stat"><div class="l">평균 연봉 추정</div><div class="v">${man(x.avgMonthlyWage * 12)}<span class="u">만원</span></div></div>
+              </div></div>`).join('') + '<p class="bh-hint">국민연금은 사업자번호 앞 6자리만 공개하므로 다른 사업장이 섞일 수 있습니다. 급여는 연금 고지액÷가입자÷보험료율로 계산한 추정치이며, 기준소득월액 상한 때문에 고액 급여 사업장은 낮게 나옵니다.</p>') + filter;
+        const f = $('[data-bh-nps-form]', npsEl);
+        f.addEventListener('submit', (e) => { e.preventDefault(); loadNps(f.querySelector('input').value.trim()); });
+      }).catch((e) => { npsEl.innerHTML = head(false) + `<p class="bh-hint err">${esc(e.message)}</p>`; });
+    };
+    loadNps('');
+  } else if (ntsEl && q) {
+    const h = $('[data-bh-lookup-form] [data-bh-recent]');
+    if (h) { h.className = 'bh-hint err'; h.textContent = '유효하지 않은 사업자등록번호입니다. 다시 확인해 주세요.'; }
+  }
+
+  // ---------- 일괄 조회 ----------
+  const bulkGo = $('[data-bh-bulk-go]');
+  if (bulkGo) {
+    let rows = [];
+    const out = $('[data-bh-bulk-out]'), hint = $('[data-bh-bulk-hint]'), csv = $('[data-bh-bulk-csv]');
+    bulkGo.addEventListener('click', () => {
+      const nums = Array.from(new Set(($('[data-bh-bulk-input]').value.match(/\d[\d-]{8,11}\d/g) || []).map(digits).filter((n) => n.length === 10)));
+      if (!nums.length) { hint.className = 'bh-hint err'; hint.textContent = '사업자번호(10자리)를 찾지 못했습니다.'; return; }
+      hint.className = 'bh-hint'; hint.textContent = nums.length > 100 ? `${nums.length}개 중 앞 100개만 조회합니다.` : `${nums.length}개 조회`;
+      bulkGo.disabled = true; bulkGo.textContent = '조회 중…';
+      out.hidden = false; out.innerHTML = skel(6);
+      api('/api/biz/status', { b_no: nums.slice(0, 100) }).then((j) => {
+        rows = j.results;
+        const cnt = (...c) => rows.filter((r) => c.includes(r.statusCode)).length;
+        out.innerHTML = `<div class="bh-card-h"><h2>결과 ${rows.length}건${demo(j.demo)}</h2></div>
+          <div class="bh-chips" style="margin:0 0 12px"><span class="bh-st active">계속 ${cnt('active')}</span><span class="bh-st suspended">휴업 ${cnt('suspended')}</span><span class="bh-st closed">폐업 ${cnt('closed')}</span><span class="bh-st unregistered">미등록·오류 ${cnt('unregistered', 'invalid')}</span></div>
+          <div class="bh-tbl"><table><thead><tr><th>사업자번호</th><th>상태</th><th>과세유형</th><th>폐업일</th><th>구분</th></tr></thead><tbody>
+          ${rows.map((r) => `<tr><td><a href="/biz/${r.b_no}">${fmtBno(r.b_no)}</a></td><td><span class="bh-st ${r.statusCode}">${esc(r.status)}</span></td><td>${esc(r.taxType || r.message || '-')}</td><td>${fmtDate(r.closedAt)}</td><td>${esc(r.kind || '-')}</td></tr>`).join('')}
+          </tbody></table></div>`;
+        csv.disabled = false;
+      }).catch((e) => { out.innerHTML = `<p class="bh-hint err">${esc(e.message)}</p>`; })
+        .finally(() => { bulkGo.disabled = false; bulkGo.textContent = '조회하기'; });
+    });
+    csv.addEventListener('click', () => {
+      const lines = [['사업자번호', '상태', '과세유형', '폐업일', '구분']].concat(rows.map((r) => [fmtBno(r.b_no), r.status, r.taxType || r.message || '', r.closedAt || '', r.kind || '']))
+        .map((a) => a.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(','));
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+      a.download = `사업자_일괄조회_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click(); URL.revokeObjectURL(a.href);
+    });
+  }
+})();

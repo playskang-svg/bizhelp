@@ -1,0 +1,49 @@
+// scripts/build.mjs 다음에 실행: 사업자 조회·일괄 조회·오늘의 지표 페이지와 포털 스크립트를 dist/ 에 추가하고
+// sitemap.xml 에 새 주소를 넣는다. (npm run build / npm run check 에 연결됨)
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { bizPage, lookupPage, bulkPage, indicatorsPage } from '../src/templates.mjs';
+import { site } from '../site.config.mjs';
+import { buildMoney } from './build-money.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const dist = path.join(root, 'dist');
+if (!fs.existsSync(path.join(dist, 'index.html'))) {
+  console.error('dist/index.html 이 없습니다. scripts/build.mjs 를 먼저 실행하세요.');
+  process.exit(1);
+}
+
+const write = (rel, content) => {
+  const file = path.join(dist, rel);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, content);
+};
+
+const pages = [
+  ['/lookup/', lookupPage()],
+  ['/lookup/bulk/', bulkPage()],
+  ['/indicators/', indicatorsPage()],
+];
+for (const [url, html] of pages) write(path.join(url, 'index.html'), html);
+write('biz/index.html', bizPage()); // noindex 라 sitemap 에는 넣지 않는다
+write('js/portal.js', fs.readFileSync(path.join(root, 'assets/portal.js')));
+
+// 구 money.pinda.kr 기능 (가게 찾기·상권 분석·간편회계·계산기·세금 블로그)
+const money = await buildMoney({ root, dist });
+for (const url of money.indexable) pages.push([url]);
+
+// sitemap 에 새 페이지 추가 (이미 있으면 건너뜀)
+const smPath = path.join(dist, 'sitemap.xml');
+if (fs.existsSync(smPath)) {
+  let sm = fs.readFileSync(smPath, 'utf8');
+  const today = new Date().toISOString().slice(0, 10);
+  const add = pages
+    .map(([url]) => `${site.url}${url}`)
+    .filter((loc) => !sm.includes(`<loc>${loc}</loc>`))
+    .map((loc) => `  <url><loc>${loc}</loc><lastmod>${today}</lastmod></url>\n`)
+    .join('');
+  if (add) fs.writeFileSync(smPath, sm.replace('</urlset>', `${add}</urlset>`));
+}
+
+console.log(`포털·간편회계 페이지 ${pages.length}개(색인 대상) + js/portal.js·m/ 자원 생성`);

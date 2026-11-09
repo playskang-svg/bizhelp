@@ -5,12 +5,13 @@
   "description": "bizhelp.kr — 사업자를 위한 실무 가이드 정적 사이트",
   "type": "module",
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "check": "node scripts/build.mjs --check",
+    "build": "node scripts/build.mjs && node scripts/build-portal.mjs",
+    "check": "node scripts/build.mjs --check && node scripts/build-portal.mjs",
     "optimize:images": "node scripts/optimize-images.mjs",
     "serve": "node scripts/serve.mjs",
     "indexnow": "node scripts/indexnow-submit.mjs",
-    "sns": "node scripts/sns-post.mjs"
+    "sns": "node scripts/sns-post.mjs",
+    "test": "node --test tests/money/calc.test.mjs tests/money/store.test.mjs"
   },
   "devDependencies": {
     "sharp": "^0.35.5",
