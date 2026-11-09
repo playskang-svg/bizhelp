@@ -114,7 +114,7 @@ async function build() {
           <p class="family-desc">소상공인·1인사업자를 위한 행정, 세무, 정부지원 실무 가이드</p>
           <ul class="subsite-list">
             <li><a href="/">비즈헬프 실무 가이드</a> — 사업자등록, 4대보험, 세무회계, 정책자금 절차 안내</li>
-            <li><a href="https://landing.bizhelp.kr" target="_blank" rel="noopener noreferrer">사업소개페이지 제작 (landing.bizhelp.kr) ↗</a> — 우리 사업다운 신뢰감 있는 랜딩페이지 맞춤 제작</li>
+            <li><a href="https://m.bizhelp.kr" target="_blank" rel="noopener noreferrer">사업소개페이지 제작 (m.bizhelp.kr) ↗</a> — 우리 사업다운 신뢰감 있는 랜딩페이지 맞춤 제작</li>
           </ul>
         </div>
       </div>
@@ -134,7 +134,7 @@ async function build() {
       <p><strong>이메일:</strong> cosmos0302@kakao.com</p>
       <p>제휴·광고 문의도 같은 주소로 받고 있으며, 검토 후 개별적으로 회신드립니다.</p>
       <h2>사업소개페이지 제작</h2>
-      <p>사업과 서비스를 알릴 소개 페이지가 필요하다면 <a href="https://landing.bizhelp.kr" target="_blank" rel="noopener noreferrer"><strong>landing.bizhelp.kr</strong></a>에서 바로 제작할 수 있습니다.</p>
+      <p>사업과 서비스를 알릴 소개 페이지가 필요하다면 <a href="https://m.bizhelp.kr" target="_blank" rel="noopener noreferrer"><strong>m.bizhelp.kr</strong></a>에서 바로 제작할 수 있습니다.</p>
       `,
     })
   );

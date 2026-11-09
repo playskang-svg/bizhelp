@@ -7,7 +7,7 @@ import { sns } from '../data/sns.mjs';
 import { articles as allArticles } from '../data/articles.mjs';
 import { GUIDES as MONEY_GUIDES } from './money/guides.generated.js';
 
-const LANDING_URL = 'https://landing.bizhelp.kr';
+const LANDING_URL = 'https://m.bizhelp.kr';
 const TOOLS_URL = 'https://tools.tipspedia.kr/';
 
 // 포털 라인 아이콘 (자체 제작, stroke 기반)

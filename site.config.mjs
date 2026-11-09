@@ -49,7 +49,7 @@ export const nav = [
   { href: 'https://tools.tipspedia.kr/', label: '계산기' },
   { href: '/about/', label: '소개' },
   {
-    href: 'https://landing.bizhelp.kr',
+    href: 'https://m.bizhelp.kr',
     label: '사업소개페이지 제작',
     external: true,
     featured: true,
