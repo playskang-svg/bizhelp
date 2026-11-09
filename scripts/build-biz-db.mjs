@@ -97,12 +97,12 @@ CREATE INDEX biz_nname ON biz(nname);
 CREATE INDEX biz_ceo ON biz(ceo) WHERE corp = 1;
 `;
   fs.writeFileSync(path.join(outDir, '000-schema.sql'), schema);
-  // D1 문장 길이 한도(100KB) 때문에 100행씩 INSERT, 파일은 약 40MB 단위
+  // D1 문장 길이 한도(100KB) 때문에 100행씩 INSERT, 파일은 약 8MB 단위(원격 업로드 실패 방지)
   const rows = [...best.values()];
   let part = 1, buf = [], size = 0, stmt = [];
   const flushStmt = () => {
     if (!stmt.length) return;
-    const s = `INSERT INTO biz VALUES ${stmt.join(',')};\n`;
+    const s = `INSERT OR REPLACE INTO biz VALUES ${stmt.join(',')};\n`;
     buf.push(s); size += s.length; stmt = [];
   };
   const flushFile = () => {
@@ -114,7 +114,7 @@ CREATE INDEX biz_ceo ON biz(ceo) WHERE corp = 1;
   for (const r of rows) {
     stmt.push(`(${[esc(r.bno), r.corp, esc(r.name), esc(normName(r.name)), esc(r.ceo), esc(r.addr), esc(r.office), esc(r.reported), esc(r.state), esc(r.sale), esc(r.items), "'ftc'"].join(',')})`);
     if (stmt.length >= 100) flushStmt();
-    if (size > 40e6) flushFile();
+    if (size > 8e6) flushFile();
   }
   flushFile();
   console.log(`완료: 원본 ${total}행(건너뜀 ${skipped}) → 사업자 ${rows.length}곳, SQL ${part - 1}개 파일 → ${outDir}`);
