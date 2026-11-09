@@ -125,6 +125,26 @@
     }));
   }
 
+  // ---------- 주제별 뉴스 상자 (홈): 썸네일 n개 + 제목 목록, 원문 언론사로 이동 ----------
+  $$('[data-bh-newsbox]').forEach((box) => {
+    const n = +box.dataset.n || 2;
+    const key = box.dataset.bhNewsbox;
+    api(key.startsWith('policy:') ? `/api/policy?dept=${key.slice(7)}` : `/api/news?topic=${key}`).then((j) => {
+      const withImg = j.items.filter((x) => x.image).slice(0, n);
+      const rest = j.items.filter((x) => !withImg.includes(x)).slice(0, box.dataset.stack ? 5 : 8);
+      const go = (x) => `href="${esc(x.link)}" target="_blank" rel="noopener nofollow"`;
+      box.innerHTML = `<div class="bh-nw${box.dataset.stack ? ' stack' : ''}"><div class="bh-nw-th">${withImg.map((x) => `<a class="th" ${go(x)}><img src="${esc(x.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'" /><span>${esc(x.title)}</span><small>${esc(x.source)}${x.date ? ' · ' + esc(x.date) : ''}</small></a>`).join('')}</div>
+        <ul class="bh-list">${rest.map((x) => `<li><a ${go(x)}><span class="t">${esc(x.title)}</span><span class="d">${esc(x.source)}</span></a></li>`).join('')}</ul></div>${key.startsWith('policy:') ? '<p class="bh-hint">출처: 정책브리핑(korea.kr). 사진·글의 권리는 원 게시처에 있습니다.</p>' : ''}`;
+    }).catch(() => {
+      const card = box.closest('.bh-card');
+      if (box.dataset.bhPanel) { // 탭 안이면 그 탭만 빼고 다음 탭을 연다
+        const tab = $(`[data-bh-tab="${box.dataset.bhPanel}"]`, card), next = tab && tab.nextElementSibling;
+        if (tab) tab.remove(); box.remove();
+        if (next && tab.classList.contains('on')) next.click();
+      } else card.hidden = true;
+    });
+  });
+
   // ---------- 사업자 소식 ----------
   const newsEl = $('[data-bh-news]');
   if (newsEl) {

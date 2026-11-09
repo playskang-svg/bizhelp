@@ -43,7 +43,6 @@ const icon = (name, size = 20) =>
 // 바로가기 아이콘 줄 (비즈당식). [키, 라벨, 링크, 아이콘, 강조]
 const QUICK_MENU = [
   ['/lookup/', '사업자조회', '/lookup/', 'id'],
-  ['/lookup/bulk/', '일괄조회', '/lookup/bulk/', 'list'],
   ['/local/', '가게찾기', '/local/', 'store'],
   ['/insights/', '상권분석', '/insights/', 'map'],
   ['/accounting/', '간편회계', '/accounting/', 'book'],
@@ -265,7 +264,7 @@ ${!home && serviceBarSlides.length > 1 ? SERVICE_BAR_SCRIPT : ''}
     <div class="dh"><a href="/" class="bh-brand">비즈<span>헬프</span></a><button class="bh-icon-btn" type="button" data-bh-close aria-label="닫기">${icon('close')}</button></div>
     <a class="bh-make" href="${LANDING_URL}" target="_blank" rel="noopener" style="justify-content:center;padding:13px">${icon('page', 16)} 사업소개페이지 제작 문의</a>
     <div class="sec">조회 · 지표</div>
-    ${drawerLinks([{ href: '/lookup/', label: '사업자 조회' }, { href: '/lookup/bulk/', label: '일괄 조회' }, { href: '/indicators/', label: '오늘의 지표' }])}
+    ${drawerLinks([{ href: '/lookup/', label: '사업자 조회' }, { href: '/indicators/', label: '오늘의 지표' }])}
     <div class="sec">무료 사업 도구</div>
     ${drawerLinks([{ href: '/local/', label: '우리 동네 가게 찾기' }, { href: '/insights/', label: '골목상권 분석' }, { href: '/accounting/', label: '간편회계시스템' }, { href: '/tools/vat/', label: '부가세 계산' }, { href: '/tools/payroll/', label: '급여·3.3% 계산' }, { href: '/tools/bill/', label: '세금계산서 계산' }, { href: '/guide/', label: '세금 블로그' }])}
     <div class="sec">실무 가이드</div>
@@ -442,7 +441,7 @@ const aiCard = () => `<section class="bh-card" style="--mo:9">
     </section>`;
 
 const lookupCard = () => `<section class="bh-card bh-lookup-card" style="--mo:8">
-      <div class="bh-card-h"><span class="bh-ci">${icon('id', 17)}</span><h2>사업자 조회</h2><a class="bh-more" href="/lookup/bulk/">일괄 조회 ›</a></div>
+      <div class="bh-card-h"><span class="bh-ci">${icon('id', 17)}</span><h2>사업자 조회</h2></div>
       <p class="bh-sub">거래처가 휴업·폐업했는지 국세청 기준으로 바로 확인합니다.</p>
       <form class="bh-inrow" action="/lookup/" method="get" data-bh-search>
         <input class="bh-inp" name="b_no" inputmode="numeric" placeholder="000-00-00000" aria-label="사업자등록번호" />
@@ -504,7 +503,7 @@ const HOME_TABS = [
 ];
 const HOME_ICONS = [
   ['사업자조회', '/lookup/', 'id'],
-  ['일괄조회', '/lookup/bulk/', 'list'],
+  ['세무서', 'https://www.nts.go.kr/nts/ad/cmmn/selectAdList.do?mi=40016', 'doc'],
   ['가게찾기', '/local/', 'store'],
   ['상권분석', '/insights/', 'map'],
   ['간편회계', '/accounting/', 'book'],
@@ -533,6 +532,11 @@ function homeHero() {
 </section>`;
 }
 
+const newsBox = (topic, title, ic) => `<section class="bh-card">
+        <div class="bh-card-h"><span class="bh-ci">${icon(ic, 17)}</span><h2>${title}</h2></div>
+        <div data-bh-newsbox="${topic}" data-n="2" data-stack="1"><div class="bh-skel"></div><div class="bh-skel"></div><div class="bh-skel"></div></div>
+      </section>`;
+
 function newsCard() {
   const sorted = [...allArticles].sort((x, y) => (y.publishDate || '').localeCompare(x.publishDate || ''));
   const thumbs = (list, href, img) => list.slice(0, 2).map((g) => `<a class="th" href="${href(g)}"><img src="${img(g)}" alt="" width="230" height="130" loading="lazy" decoding="async" /><span>${g.title}</span></a>`).join('');
@@ -544,11 +548,15 @@ function newsCard() {
   return `<section class="bh-card bh-news" style="--mo:2">
         <div class="bh-card-h"><span class="bh-ci">${icon('news', 17)}</span><h2>오늘의 사업자 소식</h2></div>
         <div class="bh-tabs" role="tablist">
-          <button type="button" class="bh-tab on" data-bh-tab="news">사업자 뉴스</button>
+          <button type="button" class="bh-tab on" data-bh-tab="policy:all">정책 뉴스</button>
+          <button type="button" class="bh-tab" data-bh-tab="biz">사업자 뉴스</button>
+          <button type="button" class="bh-tab" data-bh-tab="tax">세금</button>
+          <button type="button" class="bh-tab" data-bh-tab="support">지원사업</button>
+          <button type="button" class="bh-tab" data-bh-tab="startup">창업</button>
           <button type="button" class="bh-tab" data-bh-tab="guide">실무 가이드</button>
           <button type="button" class="bh-tab" data-bh-tab="blog">세금 블로그</button>
         </div>
-        <div data-bh-panel="news"><ul class="bh-list" data-bh-news><li><div class="bh-skel"></div></li><li><div class="bh-skel"></div></li><li><div class="bh-skel"></div></li></ul></div>
+        ${['policy:all', 'biz', 'tax', 'support', 'startup'].map((k, i) => `<div data-bh-panel="${k}"${i ? ' hidden' : ''} data-bh-newsbox="${k}" data-n="2"><div class="bh-skel"></div><div class="bh-skel"></div><div class="bh-skel"></div></div>`).join('')}
         <div data-bh-panel="guide" hidden><div class="bh-nw"><div class="bh-nw-th">${thumbs(sorted, aHref, aImg)}</div><ul class="bh-list">${rows(sorted, aHref)}</ul></div><p class="bh-hint"><a href="/tax/">전체 가이드 보기 →</a></p></div>
         <div data-bh-panel="blog" hidden><div class="bh-nw"><div class="bh-nw-th">${thumbs(MONEY_GUIDES, gHref, gImg)}</div><ul class="bh-list">${rows(MONEY_GUIDES, gHref)}</ul></div><p class="bh-hint"><a href="/guide/">${MONEY_GUIDES.length}편 전체 보기 →</a></p></div>
       </section>`;
@@ -566,6 +574,18 @@ export function homePage({ latest }) {
     <div class="bh-main">
       ${promoBanner(1)}
       ${newsCard()}
+      <div class="bh-two" style="--mo:2">
+        ${newsBox('policy:mss', '중소벤처기업부 소식', 'store')}
+        ${newsBox('policy:moel', '고용노동부 소식', 'wallet')}
+      </div>
+      <div class="bh-two" style="--mo:2">
+        ${newsBox('policy:moef', '세제·경제 정책', 'calc')}
+        ${newsBox('labor', '인건비·노무 소식', 'wallet')}
+      </div>
+      <div class="bh-two" style="--mo:2">
+        ${newsBox('support', '지원사업 소식', 'coin')}
+        ${newsBox('market', '자영업 현황', 'store')}
+      </div>
       <section class="bh-card" style="--mo:5">
         <div class="bh-card-h"><span class="bh-ci">${icon('store', 17)}</span><h2>가입 없이 쓰는 사업 도구</h2><a class="bh-more" href="/accounting/">간편회계 ›</a></div>
         <div class="bh-tiles">${MONEY_TOOLS.map(([t, d, h]) => `<a class="bh-tile" href="${h}"><b>${t}</b><span>${d}</span></a>`).join('')}</div>
@@ -669,7 +689,7 @@ export function lookupPage() {
           <input class="bh-inp" name="b_no" inputmode="numeric" placeholder="사업자등록번호 10자리" aria-label="사업자등록번호" />
           <button class="bh-btn accent">조회하기</button>
         </form>
-        <p class="bh-hint" data-bh-recent>여러 개는 <a href="/lookup/bulk/">일괄 조회</a>에서 한 번에 최대 100개까지 확인할 수 있습니다.</p>
+        <p class="bh-hint" data-bh-recent>하이픈(-) 없이 입력해도 됩니다.</p>
       </section>
       <section class="bh-card" data-bh-nts hidden></section>
       <section class="bh-card" data-bh-nps hidden></section>

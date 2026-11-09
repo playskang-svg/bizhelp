@@ -1,30 +1,83 @@
-// GET /api/news?q=소상공인 — 네이버 뉴스 검색 API (제목·링크만 노출, 본문 복제 없음)
+// GET /api/news?topic=biz|tax|support|startup|labor|market  (또는 ?q=검색어)
+// 네이버 뉴스 검색 API로 최신 기사 제목·링크·언론사 주소만 보여 준다(본문 복제 없음).
+// 앞의 몇 건은 기사 페이지의 og:image(언론사가 공유용으로 공개한 대표 이미지)를 읽어 썸네일로 쓴다.
 import { json, error, fetchJson, cached } from './util.mjs';
 
-const DEFAULT_Q = '소상공인';
+export const NEWS_TOPICS = {
+  biz: '소상공인',
+  tax: '부가가치세 종합소득세 신고',
+  support: '소상공인 지원사업',
+  startup: '창업 지원',
+  labor: '최저임금 4대보험',
+  market: '자영업 폐업',
+};
+const THUMBS = 4; // 썸네일을 찾는 기사 수 (Worker 하위 요청 수를 작게 유지)
 
 export async function news({ request, env }) {
-  const q = (new URL(request.url).searchParams.get('q') || DEFAULT_Q).slice(0, 50);
+  const url = new URL(request.url);
+  const topic = url.searchParams.get('topic');
+  const q = (NEWS_TOPICS[topic] || url.searchParams.get('q') || NEWS_TOPICS.biz).slice(0, 50);
   if (!env.NAVER_CLIENT_ID || !env.NAVER_CLIENT_SECRET) {
-    if (!new URL(request.url).searchParams.has('demo')) return error('뉴스 연결을 준비하고 있습니다.', 503);
+    if (!url.searchParams.has('demo')) return error('뉴스 연결을 준비하고 있습니다.', 503);
     return json({ ok: true, demo: true, items: DEMO_NEWS });
   }
-  return cached(request, 60 * 10, async () => {
+  return cached(request, 60 * 20, async () => {
     try {
       const r = await fetchJson(
-        `https://openapi.naver.com/v1/search/news.json?query=${encodeURIComponent(q)}&display=12&sort=date`,
+        `https://openapi.naver.com/v1/search/news.json?query=${encodeURIComponent(q)}&display=14&sort=date`,
         { headers: { 'X-Naver-Client-Id': env.NAVER_CLIENT_ID, 'X-Naver-Client-Secret': env.NAVER_CLIENT_SECRET } },
       );
-      const items = (r.items || []).map((n) => ({
-        title: strip(n.title),
-        link: n.originallink || n.link,
-        pubDate: n.pubDate,
-      }));
-      return json({ ok: true, demo: false, items }, { maxAge: 600 });
+      const seen = new Set();
+      const items = (r.items || []).map((n) => {
+        const link = n.originallink || n.link;
+        let source = '';
+        try { source = new URL(link).hostname.replace(/^(www|m|news)\./, ''); } catch { /* 주소 오류 */ }
+        return { title: strip(n.title), link, source, pubDate: n.pubDate, image: '' };
+      }).filter((n) => (seen.has(n.title) ? false : seen.add(n.title)));
+      // 앞 기사들의 대표 이미지를 동시에 찾는다. 실패하면 이미지 없이 둔다.
+      await Promise.all(items.slice(0, THUMBS).map(async (n) => { n.image = await ogImage(n.link); }));
+      return json({ ok: true, demo: false, topic: topic || null, items }, { maxAge: 900 });
     } catch (e) {
       return error(`뉴스 조회 실패: ${e.message}`, 502);
     }
   });
+}
+
+/** 기사 페이지 앞부분에서 og:image 주소만 꺼낸다 (https 만, 3초 제한) */
+export async function ogImage(link) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 3000);
+  try {
+    const res = await fetch(link, { signal: ctrl.signal, headers: { 'user-agent': 'Mozilla/5.0 (compatible; bizhelp-news-card)' }, redirect: 'follow' });
+    if (!res.ok || !/html/i.test(res.headers.get('content-type') || '')) return '';
+    const reader = res.body.getReader();
+    let html = '';
+    const dec = new TextDecoder();
+    while (html.length < 60000) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      html += dec.decode(value, { stream: true });
+      if (/<\/head>/i.test(html)) break;
+    }
+    reader.cancel().catch(() => {});
+    return pickOg(html, res.url || link);
+  } catch {
+    return '';
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+export function pickOg(html, base) {
+  const m = html.match(/<meta[^>]+(?:property|name)=["']og:image(?::url)?["'][^>]*>/i);
+  const c = m && m[0].match(/content=["']([^"']+)["']/i);
+  if (!c) return '';
+  try {
+    const u = new URL(c[1].replace(/&amp;/g, '&').trim(), base);
+    return u.protocol === 'https:' ? u.href : '';
+  } catch {
+    return '';
+  }
 }
 
 const strip = (s) => String(s)
@@ -38,4 +91,4 @@ const DEMO_NEWS = [
   '(샘플) 지역 브랜드로 성장한 동네 가게들',
   '(샘플) 폐업 소상공인 재기 지원 확대',
   '(샘플) 전자세금계산서 의무발급 대상 확대 안내',
-].map((title) => ({ title, link: '#', pubDate: new Date().toUTCString() }));
+].map((title) => ({ title, link: '#', source: 'example.com', image: '', pubDate: new Date().toUTCString() }));

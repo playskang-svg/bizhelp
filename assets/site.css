@@ -1698,3 +1698,10 @@ textarea.bh-inp { min-height: 170px; resize: vertical; font-size: 15px; font-var
   .bh-hicons .ic { width: 50px; height: 50px; border-radius: 14px; }
   .bh-nw { grid-template-columns: 1fr; }
 }
+
+/* 주제별 뉴스 상자 (2026-11-09): 썸네일 + 제목 목록, 원문으로 이동 */
+.bh-nw-th small { display: block; font-size: 12px; color: var(--bh-faint); margin-top: 2px; }
+.bh-nw.stack { grid-template-columns: 1fr; }
+.bh-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; min-width: 0; }
+.bh-two .bh-card { margin: 0; min-width: 0; }
+@media (max-width: 720px) { .bh-two { grid-template-columns: 1fr; } }

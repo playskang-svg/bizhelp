@@ -7,6 +7,7 @@ import { bizNps } from './biz-nps.mjs';
 import { bizInfo, bizSearch } from './biz-info.mjs';
 import { indicators } from './indicators.mjs';
 import { news } from './news.mjs';
+import { policy } from './policy.mjs';
 
 const ROUTES = {
   'GET /api/biz/status': bizStatus,
@@ -16,6 +17,7 @@ const ROUTES = {
   'GET /api/biz/search': bizSearch,
   'GET /api/indicators': indicators,
   'GET /api/news': news,
+  'GET /api/policy': policy,
 };
 
 export async function handleApi(request, env, ctx) {
