@@ -74,6 +74,33 @@
     if (rc.length) el.innerHTML = '최근 조회: ' + rc.map((b) => `<a href="/biz/${b}">${fmtBno(b)}</a>`).join(' · ');
   });
 
+  // ---------- 홈 히어로: 검색 탭(사업자번호·상호명·대표자) ----------
+  const hs = $('[data-bh-home-search]');
+  if (hs) {
+    const inp = hs.querySelector('input'), hint = $('[data-bh-home-hint]');
+    let by = 'bno';
+    $$('[data-bh-htab]').forEach((t) => t.addEventListener('click', () => {
+      by = t.dataset.bhHtab;
+      $$('[data-bh-htab]').forEach((x) => { x.classList.toggle('on', x === t); x.setAttribute('aria-selected', String(x === t)); });
+      inp.placeholder = t.dataset.ph; inp.value = ''; inp.inputMode = by === 'bno' ? 'numeric' : 'text'; hint.textContent = ''; inp.focus();
+    }));
+    inp.addEventListener('input', () => { if (by === 'bno') inp.value = fmtBno(digits(inp.value).slice(0, 10)); });
+    hs.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const v = inp.value.trim();
+      const fail = (m) => { hint.className = 'bh-hint bh-hhint err'; hint.textContent = m; inp.focus(); };
+      if (by === 'bno') {
+        const d = digits(v);
+        if (d.length !== 10) return fail('사업자등록번호는 숫자 10자리입니다.');
+        if (!validBizNo(d)) return fail('유효하지 않은 번호입니다. 다시 확인해 주세요.');
+        location.href = `/biz/${d}`;
+      } else {
+        if (v.length < 2) return fail('두 글자 이상 입력해 주세요.');
+        location.href = `/search/?by=${by}&q=${encodeURIComponent(v)}`;
+      }
+    });
+  }
+
   // ---------- 홈: 가이드 탭 ----------
   $$('[data-bh-tab]').forEach((t) => t.addEventListener('click', () => {
     const card = t.closest('.bh-card');
@@ -105,7 +132,12 @@
     api('/api/news').then((j) => {
       if (j.demo) $('[data-bh-news-title]').insertAdjacentHTML('beforeend', demo(true));
       newsEl.innerHTML = j.items.slice(0, 8).map((n) => `<li><a href="${esc(n.link)}" target="_blank" rel="noopener nofollow"><span class="t">${esc(n.title)}</span><span class="d">${rel(n.pubDate)}</span></a></li>`).join('') || '<li class="bh-hint">소식이 없습니다</li>';
-    }).catch(() => { newsEl.closest('.bh-card').hidden = true; });
+    }).catch(() => {
+      // 뉴스 키가 없으면: 홈 소식 카드는 뉴스 탭만 빼고 다음 탭을 연다, 다른 곳은 카드째 숨긴다
+      const card = newsEl.closest('.bh-card'), tab = $('[data-bh-tab="news"]', card), next = tab && tab.nextElementSibling;
+      if (!next) { card.hidden = true; return; }
+      tab.remove(); newsEl.closest('[data-bh-panel]').remove(); next.click();
+    });
   }
 
   // ---------- 세금 신고 D-day (법정 기한) ----------
@@ -157,12 +189,57 @@
     set('sched', up.length ? up.map(([dt, t, s]) => `<div class="bh-dd"><span class="n">D-${Math.round((dt - today) / 86400000)}</span><span class="t">${t}<br /><span class="d">${dt.getFullYear()}.${dt.getMonth() + 1}.${dt.getDate()} · ${s}</span></span></div>`).join('') + '<p class="bh-hint">법정 기한 기준이며 주말이면 다음 영업일까지입니다. 업종·규모에 따라 달라질 수 있습니다.</p>' : '<p class="bh-hint">신고 일정이 없는 상태입니다.</p>');
   }
 
+  // ---------- 사업자 정보(공정위 통신판매 공개 자료) · 상호/대표자 찾기 ----------
+  const stateCls = (s) => (s === '정상영업' ? 'active' : /휴업/.test(s || '') ? 'suspended' : 'closed');
+  function loadInfo(bno) {
+    const el = $('[data-bh-x="info"]');
+    if (!el) return;
+    api(`/api/biz/info?b_no=${bno}`).then((j) => {
+      if (!j.found) {
+        el.innerHTML = '<p>공개 자료에서 상호·대표자 정보를 찾지 못했습니다.</p><p class="bh-hint">지금은 온라인 판매(통신판매업)를 신고한 사업자만 상호·대표자·주소가 나옵니다. 국세청 등록 상태는 위에서 확인할 수 있습니다.</p>';
+        return;
+      }
+      const x = j.info;
+      document.title = `${x.name} 사업자등록번호 ${fmtBno(bno)} | 비즈헬프`;
+      const h1 = $('[data-bh-lookup-form] h1'); if (h1) h1.textContent = `${x.name} 사업자 정보`;
+      const sum = $('[data-bh-x="sumname"]');
+      if (sum) sum.innerHTML = (`${esc(x.name)}${x.ceo ? ` (대표 ${esc(x.ceo)})` : ''}. `);
+      el.innerHTML = `<dl class="bh-kv">
+          <dt>상호</dt><dd>${esc(x.name)}</dd>
+          <dt>대표자</dt><dd>${esc(x.ceo || '-')}${x.corp ? '' : ' <span class="bh-badge">개인정보 보호로 일부 가림</span>'}</dd>
+          <dt>구분</dt><dd>${x.corp ? '법인' : '개인'}</dd>
+          <dt>사업장 주소</dt><dd>${esc(x.addr || '-')}${x.corp ? '' : ' <span class="bh-hint">(읍·면·동까지)</span>'}</dd>
+          <dt>통신판매 신고</dt><dd>${fmtDate(x.reported)} · ${esc(x.office || '')}</dd>
+          <dt>통신판매 상태</dt><dd><span class="bh-st ${stateCls(x.state)}">${esc(x.state || '-')}</span></dd>
+          ${x.sale ? `<dt>판매 방식</dt><dd>${esc(x.sale)}</dd>` : ''}
+          ${x.items ? `<dt>취급 품목</dt><dd>${esc(x.items)}</dd>` : ''}
+        </dl>
+        <p class="bh-hint">자료: 공정거래위원회 통신판매사업자 공개 자료(매주 갱신). 통신판매 신고일은 사업자등록일과 다를 수 있습니다. 내용이 다르면 공정위 통신판매사업자 조회에서 확인하세요.</p>`;
+    }).catch((e) => { el.innerHTML = `<p class="bh-hint err">${esc(e.message)}</p>`; });
+  }
+  const so = $('[data-bh-search-out]');
+  if (so) {
+    const sp = new URLSearchParams(location.search);
+    const by = sp.get('by') === 'ceo' ? 'ceo' : 'name', sq = (sp.get('q') || '').trim();
+    const f = $('[data-bh-name-search]');
+    f.by.value = by; f.q.value = sq;
+    if ([...sq].length >= 2) {
+      so.hidden = false; so.innerHTML = skel(5);
+      api(`/api/biz/search?by=${by}&q=${encodeURIComponent(sq)}`).then((j) => {
+        $('[data-bh-search-title]').textContent = `‘${sq}’ ${by === 'ceo' ? '법인 대표자' : '상호'} 검색 결과`;
+        so.innerHTML = j.results.length
+          ? `<ul class="bh-list">${j.results.map((x) => `<li><a href="/biz/${x.bno}"><span class="t"><b>${esc(x.name)}</b> <span class="bh-hint">${fmtBno(x.bno)} · ${x.corp ? '법인' : '개인'} · 대표 ${esc(x.ceo || '-')} · ${esc((x.addr || '').split(' ').slice(0, 3).join(' '))}</span></span><span class="bh-st ${stateCls(x.state)}">${esc(x.state || '')}</span></a></li>`).join('')}</ul>${j.results.length >= 30 ? '<p class="bh-hint">30건까지만 보여 줍니다. 상호를 더 길게 입력해 보세요.</p>' : ''}`
+          : '<p>찾은 사업자가 없습니다.</p><p class="bh-hint">상호 앞부분부터 입력해 보세요. 온라인 판매를 신고한 사업자만 들어 있습니다.</p>';
+      }).catch((e) => { so.innerHTML = `<p class="bh-hint err">${esc(e.message)}</p>`; });
+    }
+  }
+
   // ---------- 사업자 조회 결과 ----------
   const ntsEl = $('[data-bh-nts]');
   if (ntsEl && validBizNo(q)) {
     recent.add(q);
     document.title = `${fmtBno(q)} 사업자 휴폐업 조회 | 비즈헬프`;
-    const extra = $('[data-bh-extra]'); if (extra) extra.hidden = false;
+    const extra = $('[data-bh-extra]'); if (extra) { extra.hidden = false; loadInfo(q); }
     const help = $('[data-bh-lookup-help]'); if (help) help.hidden = true;
     const npsEl = $('[data-bh-nps]');
     ntsEl.hidden = false; npsEl.hidden = false;
@@ -184,7 +261,13 @@
         </dl>
         <p class="bh-hint">국세청 실시간 조회 결과입니다. 상호·대표자·매출은 국세청 상태조회에서 제공되지 않습니다.</p>`;
       fillExtra(r);
-    }).catch((e) => { ntsEl.innerHTML = `<div class="bh-card-h">${ic}<h2>국세청 등록 상태</h2></div><p class="bh-hint err">${esc(e.message)}</p>`; });
+    }).catch((e) => {
+      ntsEl.innerHTML = `<div class="bh-card-h">${ic}<h2>국세청 등록 상태</h2></div><p class="bh-hint err">${esc(e.message)}</p>`;
+      // 상태 없이도 번호 구조는 그리고, 상태가 있어야 하는 카드는 안내만 남긴다
+      fillExtra({ b_no: q, statusCode: 'unknown', kind: '' });
+      ['invoice', 'sched'].forEach((k) => { const el = $(`[data-bh-x="${k}"]`); if (el) el.innerHTML = '<p class="bh-hint">국세청 상태를 확인한 뒤 보여 드립니다.</p>'; });
+      const sum = $('[data-bh-x="summary"]'); if (sum) sum.textContent = '';
+    });
 
     const loadNps = (name) => {
       const head = (d) => `<div class="bh-card-h">${ic2}<h2>직원 수 · 평균 급여 <span class="bh-badge">추정</span>${demo(d)}</h2></div>`;

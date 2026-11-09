@@ -4,6 +4,7 @@
 import { error } from './util.mjs';
 import { bizStatus } from './biz-status.mjs';
 import { bizNps } from './biz-nps.mjs';
+import { bizInfo, bizSearch } from './biz-info.mjs';
 import { indicators } from './indicators.mjs';
 import { news } from './news.mjs';
 
@@ -11,6 +12,8 @@ const ROUTES = {
   'GET /api/biz/status': bizStatus,
   'POST /api/biz/status': bizStatus,
   'GET /api/biz/nps': bizNps,
+  'GET /api/biz/info': bizInfo,
+  'GET /api/biz/search': bizSearch,
   'GET /api/indicators': indicators,
   'GET /api/news': news,
 };

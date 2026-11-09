@@ -221,6 +221,7 @@ ${extraHead}
 }
 
 function header(activePath) {
+  const home = activePath === '/';
   const isOn = (key) => (key === '/lookup/' ? activePath === '/lookup/' : key.startsWith('/') && activePath.startsWith(key));
   const quick = QUICK_MENU.map(([key, label, href, ic, hot]) => {
     const ext = href.startsWith('http') ? ' target="_blank" rel="noopener"' : '';
@@ -242,21 +243,22 @@ function header(activePath) {
   return `<header class="bh-hd">
   <div class="bh-wrap bh-hd-bar">
     <a href="/" class="bh-brand" aria-label="비즈헬프 홈">비즈<span>헬프</span></a>
-    <form class="bh-search" action="/lookup/" method="get" role="search" data-bh-search>
+    ${home ? '<span class="bh-hide-m"></span>' : `<form class="bh-search" action="/lookup/" method="get" role="search" data-bh-search>
       <input name="b_no" inputmode="numeric" autocomplete="off" placeholder="사업자등록번호로 휴·폐업 조회" aria-label="사업자등록번호" />
       <button type="submit" aria-label="조회">${icon('search', 20)}</button>
-    </form>
+    </form>`}
     <div class="bh-hd-right">
       <a class="bh-make bh-hide-m" href="${LANDING_URL}" target="_blank" rel="noopener">${icon('page', 16)} 사업소개페이지 제작</a>
       <button class="bh-icon-btn" type="button" data-bh-open aria-label="전체 메뉴">${icon('menu', 22)}</button>
     </div>
   </div>
 </header>
-<nav class="bh-qm" aria-label="바로가기"><div class="bh-wrap bh-qm-row">${quick}</div></nav>
-<div class="service-bar">
+${home ? '' : `<nav class="bh-qm" aria-label="바로가기"><div class="bh-wrap bh-qm-row">${quick}</div></nav>`}
+${home ? '' : `<div class="service-bar">
   <div class="wrap service-rotator">${slides}</div>
 </div>
-${serviceBarSlides.length > 1 ? SERVICE_BAR_SCRIPT : ''}
+`}
+${!home && serviceBarSlides.length > 1 ? SERVICE_BAR_SCRIPT : ''}
 <div class="bh-drawer" id="bh-drawer" aria-hidden="true">
   <div class="bh-drawer-bg" data-bh-close></div>
   <div class="bh-drawer-pn" role="dialog" aria-label="전체 메뉴">
@@ -494,32 +496,79 @@ function guideTabs() {
   return `<div class="bh-tabs" role="tablist">${tabs}</div>${panels}`;
 }
 
+// 홈 히어로: 검색 탭 + 큰 검색창 + 바로가기 (비즈당 화면 구성 참고, 문구·아이콘은 자체)
+const HOME_TABS = [
+  ['bno', '사업자번호', '사업자등록번호 10자리'],
+  ['name', '상호명', '상호 일부  예) 비즈헬프'],
+  ['ceo', '대표자', '법인 대표자 이름'],
+];
+const HOME_ICONS = [
+  ['사업자조회', '/lookup/', 'id'],
+  ['일괄조회', '/lookup/bulk/', 'list'],
+  ['가게찾기', '/local/', 'store'],
+  ['상권분석', '/insights/', 'map'],
+  ['간편회계', '/accounting/', 'book'],
+  ['부가세', '/tools/vat/', 'calc'],
+  ['급여·3.3%', '/tools/payroll/', 'wallet'],
+  ['세금계산서', '/tools/bill/', 'receipt'],
+  ['오늘의 지표', '/indicators/', 'chart'],
+  ['세금 블로그', '/guide/', 'pen'],
+];
+
+function homeHero() {
+  const tabs = HOME_TABS.map(([k, label, ph], i) => `<button type="button" class="bh-htab${i ? '' : ' on'}" data-bh-htab="${k}" data-ph="${ph}" role="tab" aria-selected="${i ? 'false' : 'true'}">${label}</button>`).join('');
+  const icons = HOME_ICONS.map(([label, href, ic]) => `<a href="${href}"><span class="ic">${icon(ic, 22)}</span>${label}</a>`).join('');
+  return `<section class="bh-hero" aria-label="사업자 조회">
+  <div class="bh-wrap">
+    <h1 class="bh-sr">비즈헬프 — 사업자 조회와 사업자 실무 도구</h1>
+    <div class="bh-htabs" role="tablist">${tabs}</div>
+    <form class="bh-hsearch" action="/lookup/" method="get" role="search" data-bh-home-search>
+      <span class="b" aria-hidden="true">B</span>
+      <input name="q" autocomplete="off" placeholder="사업자등록번호 10자리" aria-label="검색어" />
+      <button type="submit" aria-label="조회">${icon('search', 24)}</button>
+    </form>
+    <p class="bh-hint bh-hhint" data-bh-home-hint></p>
+    <nav class="bh-hicons" aria-label="바로가기">${icons}<button type="button" data-bh-open><span class="ic">${icon('grid', 22)}</span>전체</button></nav>
+  </div>
+</section>`;
+}
+
+function newsCard() {
+  const sorted = [...allArticles].sort((x, y) => (y.publishDate || '').localeCompare(x.publishDate || ''));
+  const thumbs = (list, href, img) => list.slice(0, 2).map((g) => `<a class="th" href="${href(g)}"><img src="${img(g)}" alt="" width="230" height="130" loading="lazy" decoding="async" /><span>${g.title}</span></a>`).join('');
+  const rows = (list, href) => list.slice(2, 7).map((g) => `<li><a href="${href(g)}"><span class="t">${g.title}</span></a></li>`).join('');
+  const aHref = (a) => `/${a.category}/${a.slug}/`;
+  const aImg = (a) => getArticleThumbnail(a).replace('.webp', '-card.webp');
+  const gHref = (g) => `/guide/${g.slug}/`;
+  const gImg = (g) => `/m/img/guide/${g.slug}.webp`;
+  return `<section class="bh-card bh-news" style="--mo:2">
+        <div class="bh-card-h"><span class="bh-ci">${icon('news', 17)}</span><h2>오늘의 사업자 소식</h2></div>
+        <div class="bh-tabs" role="tablist">
+          <button type="button" class="bh-tab on" data-bh-tab="news">사업자 뉴스</button>
+          <button type="button" class="bh-tab" data-bh-tab="guide">실무 가이드</button>
+          <button type="button" class="bh-tab" data-bh-tab="blog">세금 블로그</button>
+        </div>
+        <div data-bh-panel="news"><ul class="bh-list" data-bh-news><li><div class="bh-skel"></div></li><li><div class="bh-skel"></div></li><li><div class="bh-skel"></div></li></ul></div>
+        <div data-bh-panel="guide" hidden><div class="bh-nw"><div class="bh-nw-th">${thumbs(sorted, aHref, aImg)}</div><ul class="bh-list">${rows(sorted, aHref)}</ul></div><p class="bh-hint"><a href="/tax/">전체 가이드 보기 →</a></p></div>
+        <div data-bh-panel="blog" hidden><div class="bh-nw"><div class="bh-nw-th">${thumbs(MONEY_GUIDES, gHref, gImg)}</div><ul class="bh-list">${rows(MONEY_GUIDES, gHref)}</ul></div><p class="bh-hint"><a href="/guide/">${MONEY_GUIDES.length}편 전체 보기 →</a></p></div>
+      </section>`;
+}
+
 export function homePage({ latest }) {
   const heroImg = '/assets/images/hero-business-korean.webp';
   const catCards = categories.map((c) => {
     const img = (CATEGORY_IMAGES[c.slug] || heroImg).replace('.webp', '-card.webp');
     return `<a href="/${c.slug}/"><img src="${img}" alt="${c.label} 실무 가이드" width="200" height="125" loading="lazy" decoding="async" /><div><b>${c.label}</b><span>${c.shortDesc}</span></div></a>`;
   }).join('');
-  const body = `<div class="bh-wrap bh-page">
-  <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">비즈헬프 — 사업자 조회와 사업자 실무 가이드</h1>
+  const body = `${homeHero()}
+<div class="bh-wrap bh-page bh-home">
   <div class="bh-cols bh-cols-home">
     <div class="bh-main">
       ${promoBanner(1)}
-      <section class="bh-card" style="--mo:2">
-        <div class="bh-card-h"><span class="bh-ci">${icon('doc', 17)}</span><h2>최신 실무 가이드</h2><a class="bh-more" href="/rss.xml">RSS</a></div>
-        ${guideTabs()}
-      </section>
+      ${newsCard()}
       <section class="bh-card" style="--mo:5">
         <div class="bh-card-h"><span class="bh-ci">${icon('store', 17)}</span><h2>가입 없이 쓰는 사업 도구</h2><a class="bh-more" href="/accounting/">간편회계 ›</a></div>
         <div class="bh-tiles">${MONEY_TOOLS.map(([t, d, h]) => `<a class="bh-tile" href="${h}"><b>${t}</b><span>${d}</span></a>`).join('')}</div>
-      </section>
-      <section class="bh-card" style="--mo:6">
-        <div class="bh-card-h"><span class="bh-ci">${icon('book', 17)}</span><h2>세금, 쉽게 읽어 보세요</h2><a class="bh-more" href="/guide/">${MONEY_GUIDES.length}편 전체 ›</a></div>
-        <div class="bh-feat">${MONEY_GUIDES.slice(0, 4).map((g) => `<a href="/guide/${g.slug}/"><img src="/m/img/guide/${g.slug}.webp" alt="" width="88" height="64" loading="lazy" decoding="async" /><span><span class="bh-badge cat">${g.category}</span><b>${g.title}</b><p>${g.desc}</p></span></a>`).join('')}</div>
-      </section>
-      <section class="bh-card" style="--mo:6">
-        <div class="bh-card-h"><span class="bh-ci">${icon('route', 17)}</span><h2>처음 하는 사업, 순서대로</h2></div>
-        <div class="bh-steps">${STEPS.map(([t, d, h]) => `<a class="bh-step" href="${h}"><b>${t}</b><span>${d}</span></a>`).join('')}</div>
       </section>
       <section class="bh-card" style="--mo:6">
         <div class="bh-card-h"><span class="bh-ci">${icon('calc', 17)}</span><h2>사업자 실무 계산기</h2><a class="bh-more" href="${TOOLS_URL}">30개 전체 ›</a></div>
@@ -528,10 +577,6 @@ export function homePage({ latest }) {
       <section class="bh-card" style="--mo:7">
         <div class="bh-card-h"><span class="bh-ci">${icon('grid', 17)}</span><h2>분야별 실무 가이드</h2></div>
         <div class="bh-cats">${catCards}</div>
-      </section>
-      <section class="bh-card" style="--mo:7">
-        <div class="bh-card-h"><span class="bh-ci">${icon('news', 17)}</span><h2 data-bh-news-title>사업자 소식</h2></div>
-        <ul class="bh-list" data-bh-news><li><div class="bh-skel"></div></li><li><div class="bh-skel"></div></li><li><div class="bh-skel"></div></li></ul>
       </section>
     </div>
     <aside class="bh-side">
@@ -564,10 +609,11 @@ export function bizPage() {
           <button class="bh-btn accent">조회하기</button>
         </form>
         <p class="bh-hint" data-bh-recent></p>
-        <p style="margin:12px 0 0;font-weight:600" data-bh-x="summary"></p>
+        <p style="margin:12px 0 0;font-weight:600"><span data-bh-x="sumname"></span><span data-bh-x="summary"></span></p>
       </section>
       <section class="bh-card" data-bh-nts hidden></section>
       <div data-bh-extra hidden>
+        ${card('사업자 정보', 'info', 'id')}
         ${card('세금계산서, 받아도 될까요', 'invoice', 'calc')}
         ${card('다음 신고 일정', 'sched', 'doc')}
         <section class="bh-card" data-bh-nps hidden></section>
@@ -587,6 +633,32 @@ export function bizPage() {
 }
 
 // ---------- 사업자 조회 · 일괄 조회 · 오늘의 지표 (화면은 /js/portal.js 가 채움) ----------
+export function searchPage() {
+  const body = `<div class="bh-wrap bh-page"><div class="bh-cols">
+    <div class="bh-main">
+      <section class="bh-card">
+        <h1 class="bh-title" data-bh-search-title>사업자 찾기</h1>
+        <form class="bh-inrow" action="/search/" method="get" data-bh-name-search>
+          <select class="bh-inp" name="by" aria-label="검색 기준" style="flex:0 0 130px"><option value="name">상호명</option><option value="ceo">법인 대표자</option></select>
+          <input class="bh-inp" name="q" placeholder="상호 앞부분  예) 비즈헬프" aria-label="검색어" />
+          <button class="bh-btn accent">찾기</button>
+        </form>
+        <p class="bh-hint">상호는 앞부분이 같은 곳을 찾습니다. 대표자 이름 검색은 법인만 됩니다(개인사업자 대표자는 가려서 보관합니다).</p>
+      </section>
+      <section class="bh-card" data-bh-search-out hidden></section>
+      <p class="bh-hint">자료: 공정거래위원회 통신판매사업자 공개 자료(매주 갱신). 온라인 판매를 신고한 사업자만 들어 있어 모든 사업자가 나오지는 않습니다.</p>
+    </div>
+    <aside class="bh-side">${lookupCard()}${aiCard()}</aside>
+  </div></div>`;
+  return layout({
+    title: `사업자 찾기 — 상호명·대표자 검색 | ${site.name}`,
+    description: '상호명이나 법인 대표자 이름으로 사업자등록번호와 영업 상태를 찾으세요.',
+    path: '/search/',
+    body,
+    robots: 'noindex, follow',
+  });
+}
+
 export function lookupPage() {
   const body = `<div class="bh-wrap bh-page"><div class="bh-cols">
     <div class="bh-main">

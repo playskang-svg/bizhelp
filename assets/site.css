@@ -1662,3 +1662,39 @@ textarea.bh-inp { min-height: 170px; resize: vertical; font-size: 15px; font-var
   .bh-big { font-size: 24px; }
   .bh-title { font-size: 20px; }
 }
+
+/* ===== 홈 히어로 (2026-11-09): 검색 탭 + 큰 검색창 + 바로가기 타일 / 흰 바탕 + 강조색 하나 ===== */
+:root { --bh-bg: #f5f6f8; --bh-line: #e6e8ec; --bh-soft: #eef0f3; --bh-tint: #fafbfc; --accent: #c2410c; --accent-soft: #fff1e8; }
+.bh-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.bh-hero { background: #fff; border-bottom: 1px solid var(--bh-line); padding: 40px 0 34px; text-align: center; }
+.bh-htabs { display: flex; justify-content: center; gap: 4px; flex-wrap: wrap; margin-bottom: 16px; }
+.bh-htab { border: 0; background: transparent; font: inherit; font-size: 16px; color: var(--ink-soft); padding: 8px 16px; border-radius: 999px; cursor: pointer; }
+.bh-htab:hover { color: var(--ink); }
+.bh-htab.on { background: var(--ink); color: #fff; font-weight: 700; }
+.bh-hsearch { max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: 12px; height: 62px; padding: 0 10px 0 24px; border: 2px solid var(--accent); border-radius: 999px; background: #fff; box-shadow: 0 6px 20px rgba(194, 65, 12, .08); }
+.bh-hsearch .b { font-weight: 900; color: var(--accent); font-size: 18px; }
+.bh-hsearch input { flex: 1; min-width: 0; border: 0; outline: 0; font: inherit; font-size: 18px; color: var(--ink); background: transparent; }
+.bh-hsearch button { border: 0; background: transparent; color: var(--accent); width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; }
+.bh-hsearch button:hover { background: var(--accent-soft); }
+.bh-hsearch:focus-within { box-shadow: 0 0 0 4px var(--accent-soft); }
+.bh-hhint { min-height: 1.4em; margin: 10px 0 0; }
+.bh-hicons { display: flex; justify-content: center; flex-wrap: wrap; gap: 14px 6px; margin-top: 26px; }
+.bh-hicons a, .bh-hicons button { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 84px; font: inherit; font-size: 13.5px; font-weight: 500; color: var(--ink); background: none; border: 0; padding: 0; cursor: pointer; }
+.bh-hicons .ic { width: 56px; height: 56px; border-radius: 16px; background: #fff; border: 1px solid var(--bh-line); box-shadow: 0 2px 8px rgba(17, 24, 39, .06); display: grid; place-items: center; color: var(--accent); transition: transform .15s, border-color .15s; }
+.bh-hicons a:hover .ic, .bh-hicons button:hover .ic { transform: translateY(-2px); border-color: var(--accent); }
+.bh-home { padding-top: 24px; }
+.bh-nw { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.bh-nw-th { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bh-nw-th .th { display: block; }
+.bh-nw-th img { width: 100%; aspect-ratio: 16 / 9; height: auto; object-fit: cover; border-radius: 10px; display: block; }
+.bh-nw-th span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13.5px; font-weight: 600; line-height: 1.45; margin-top: 6px; }
+@media (max-width: 720px) {
+  .bh-hero { padding: 22px 0 22px; }
+  .bh-htab { font-size: 14.5px; padding: 7px 12px; }
+  .bh-hsearch { height: 52px; padding: 0 6px 0 18px; }
+  .bh-hsearch input { font-size: 16px; }
+  .bh-hicons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 4px; margin-top: 20px; }
+  .bh-hicons a, .bh-hicons button { width: auto; font-size: 12px; }
+  .bh-hicons .ic { width: 50px; height: 50px; border-radius: 14px; }
+  .bh-nw { grid-template-columns: 1fr; }
+}

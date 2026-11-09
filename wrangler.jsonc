@@ -18,6 +18,10 @@
   "ratelimits": [
     { "name": "LIMIT", "namespace_id": "1002", "simple": { "limit": 30, "period": 60 } }
   ],
+  // 사업자 정보(공정위 통신판매사업자 공개 파일 적재, scripts/build-biz-db.mjs). 개인사업자 대표자·주소는 가려서 저장
+  "d1_databases": [
+    { "binding": "BIZDB", "database_name": "bizhelp-biz", "database_id": "fd39231f-463f-408a-878b-c620a44f05cc" }
+  ],
   "observability": {
     "enabled": true
   }

@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bizPage, lookupPage, bulkPage, indicatorsPage } from '../src/templates.mjs';
+import { bizPage, searchPage, lookupPage, bulkPage, indicatorsPage } from '../src/templates.mjs';
 import { site } from '../site.config.mjs';
 import { buildMoney } from './build-money.mjs';
 
@@ -26,7 +26,8 @@ const pages = [
   ['/indicators/', indicatorsPage()],
 ];
 for (const [url, html] of pages) write(path.join(url, 'index.html'), html);
-write('biz/index.html', bizPage()); // noindex 라 sitemap 에는 넣지 않는다
+write('biz/index.html', bizPage());
+write('search/index.html', searchPage()); // noindex 라 sitemap 에는 넣지 않는다
 write('js/portal.js', fs.readFileSync(path.join(root, 'assets/portal.js')));
 
 // 구 money.pinda.kr 기능 (가게 찾기·상권 분석·간편회계·계산기·세금 블로그)
