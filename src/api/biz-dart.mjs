@@ -29,11 +29,14 @@ export async function bizDart({ request, env }) {
       if (!r.length && [...nn].length >= 2) ({ results: r } = await env.BIZDB.prepare('SELECT corp_code, name FROM dart WHERE nname >= ?1 AND nname < ?1 || char(1114111) ORDER BY listed DESC LIMIT 5').bind(nn).all());
       for (const c of r) if (!results.some((x) => x.corp_code === c.corp_code)) results.push(c);
     }
-    let corp = null;
+    let corp = null, problem = '';
     for (const c of results) {
-      const co = await fetchJson(`${API}/company.json?crtfc_key=${key}&corp_code=${c.corp_code}`, {}, 15000).catch(() => null);
+      const co = await fetchJson(`${API}/company.json?crtfc_key=${key}&corp_code=${c.corp_code}`, {}, 15000).catch((e) => { problem = String(e.message).slice(0, 80); return null; });
+      if (co && co.status !== '000') problem = `DART ${co.status} ${co.message || ''}`.slice(0, 80);
       if (co && co.status === '000' && onlyDigits(co.bizr_no) === bno) { corp = { code: c.corp_code, ...co }; break; }
     }
+    // DART 통신 자체가 실패했으면 '공시 대상 아님'으로 오해하지 않도록 오류로 돌려준다 (캐시 안 함)
+    if (!corp && problem) return error(`DART 조회 실패: ${problem}`, 502);
     if (!corp) return json({ ok: true, found: false, reason: 'not-disclosed' }, { maxAge: 3600 });
 
     const thisYear = new Date().getFullYear();
