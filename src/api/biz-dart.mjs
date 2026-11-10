@@ -16,9 +16,15 @@ export async function bizDart({ request, env }) {
   return cached(request, 60 * 60 * 24, async () => {
     const key = encodeURIComponent(env.DART_API_KEY);
     const row = await env.BIZDB.prepare('SELECT name, corp FROM biz WHERE bno = ?').bind(bno).first();
-    if (!row || !row.corp) return json({ ok: true, found: false, reason: row ? 'not-corp' : 'no-name' }, { maxAge: 3600 });
+    const typed = (new URL(request.url).searchParams.get('name') || '').trim().slice(0, 40); // 상호를 직접 입력한 경우
+    if (row && !row.corp) return json({ ok: true, found: false, reason: 'not-corp' }, { maxAge: 3600 });
+    const name = row ? row.name : typed;
+    if (!name) return json({ ok: true, found: false, reason: 'no-name' }, { maxAge: 3600 });
 
-    const { results } = await env.BIZDB.prepare('SELECT corp_code, name FROM dart WHERE nname = ? ORDER BY listed DESC LIMIT 5').bind(normName(row.name)).all();
+    const nn = normName(name);
+    let { results } = await env.BIZDB.prepare('SELECT corp_code, name FROM dart WHERE nname = ? ORDER BY listed DESC LIMIT 5').bind(nn).all();
+    // 정확히 같은 표기가 없으면 앞부분이 같은 법인 몇 곳을 후보로 (사업자번호가 같아야 채택하므로 안전)
+    if (!results.length && [...nn].length >= 2) ({ results } = await env.BIZDB.prepare('SELECT corp_code, name FROM dart WHERE nname >= ?1 AND nname < ?1 || char(1114111) ORDER BY listed DESC LIMIT 5').bind(nn).all());
     let corp = null;
     for (const c of results) {
       const co = await fetchJson(`${API}/company.json?crtfc_key=${key}&corp_code=${c.corp_code}`, {}, 15000).catch(() => null);

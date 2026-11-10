@@ -277,7 +277,13 @@
       const a = Math.abs(v), s = v < 0 ? '-' : '';
       return a >= 1e12 ? `${s}${(a / 1e12).toFixed(2)}조원` : a >= 1e8 ? `${s}${Math.round(a / 1e8).toLocaleString('ko-KR')}억원` : `${s}${Math.round(a / 1e4).toLocaleString('ko-KR')}만원`;
     };
-    api(`/api/biz/dart?b_no=${bno}`).then((j) => {
+    const ask = (msg) => {
+      card.hidden = false;
+      el.innerHTML = `<p class="bh-sub" style="margin:0 0 10px">${msg}</p><form class="bh-inrow" data-bh-fin-form><input class="bh-inp" name="n" placeholder="상호 예) 네이버" aria-label="상호" /><button class="bh-btn accent">경영지표 찾기</button></form>`;
+      $('[data-bh-fin-form]', el).addEventListener('submit', (e) => { e.preventDefault(); const v = e.target.n.value.trim(); if ([...v].length >= 2) { el.innerHTML = skel(3); run(v); } });
+    };
+    const run = (name) => api(`/api/biz/dart?b_no=${bno}${name ? `&name=${encodeURIComponent(name)}` : ''}`).then((j) => {
+      if (j.reason === 'no-name' || (name && !j.found)) { ask(name ? '그 상호로는 이 사업자번호의 공시를 찾지 못했습니다. 표기를 바꿔(영문·줄임말 등) 다시 입력해 보세요. 외부감사 대상 법인만 공시됩니다.' : '상호를 알면 입력해 주세요. 외부감사 대상 법인이면 금융감독원 공시(매출·영업이익 등)를 찾아 드립니다.'); return; }
       if (!j.found || !j.finance) { card.hidden = true; return; }
       const f = j.finance, c = j.corp, yrs = [f.year - 2, f.year - 1, f.year];
       card.hidden = false;
@@ -285,6 +291,7 @@
         <div class="bh-tbl"><table><thead><tr><th></th>${yrs.map((y) => `<th>${y}년</th>`).join('')}</tr></thead><tbody>${f.items.map((it) => `<tr><th>${esc(it.label)}</th>${it.values.map((v) => `<td>${won(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
         <p class="bh-hint">자료: 금융감독원 전자공시(DART) 사업보고서. 외부감사 대상 법인만 공시되며, 단위는 원을 억·조로 줄여 보여 줍니다. 정정공시에 따라 달라질 수 있습니다.</p>`;
     }).catch(() => { card.hidden = true; });
+    run();
   }
   const so = $('[data-bh-search-out]');
   if (so) {
