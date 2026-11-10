@@ -5,6 +5,7 @@ import { site, categories, nav, automationService, serviceBarSlides } from '../s
 import { articleThumbnail, categoryChip, stepDiagram, checklistDiagram, CATEGORY_STYLE } from './lib/graphics.mjs';
 import { sns } from '../data/sns.mjs';
 import { articles as allArticles } from '../data/articles.mjs';
+import { siteGroups, sitesHub } from '../data/sites.mjs';
 import { GUIDES as MONEY_GUIDES } from './money/guides.generated.js';
 
 const LANDING_URL = 'https://m.bizhelp.kr';
@@ -275,6 +276,7 @@ function footer() {
         <li><a href="/about/">소개</a></li>
         <li><a href="/contact/">문의</a></li>
         <li><a href="/lookup/">사업자 조회</a></li>
+        <li><a href="/sites/">사이트 모음</a></li>
         <li><a href="${LANDING_URL}">사업소개페이지 제작</a></li>
         <li><a href="${automationService.url}">${automationService.name}</a></li>
         <li><a href="/privacy/">개인정보처리방침</a></li>
@@ -767,13 +769,30 @@ export function readPage() {
   });
 }
 
+export function sitesPage() {
+  const card = (g) => `<section class="bh-card"><div class="bh-card-h"><span class="bh-ci">${icon('grid', 17)}</span><h2><a href="${g.root}" target="_blank" rel="noopener">${g.title}</a></h2></div>
+        <p class="bh-sub">${g.badge} · ${g.desc}</p>
+        <div class="bh-tiles">${g.items.map(([t, host, h, d]) => `<a class="bh-tile" href="${h}" target="_blank" rel="noopener"><b>${t}</b><span>${d}</span><span>${host} ↗</span></a>`).join('')}</div></section>`;
+  const body = `<div class="bh-wrap bh-page"><div class="bh-main">
+      <section class="bh-card"><div class="bh-card-h"><h1>비즈헬프 사이트 모음</h1></div><p class="bh-sub">비즈헬프와 함께 운영하는 사이트를 한곳에 모았습니다. 전체 목록은 <a href="${sitesHub.url}" target="_blank" rel="noopener">${sitesHub.url.replace('https://', '').replace(/\/$/, '')}</a>에서도 볼 수 있습니다.</p></section>
+      ${siteGroups.map(card).join('')}
+    </div></div>`;
+  return layout({
+    title: `사이트 모음 | ${site.name}`,
+    description: '비즈헬프와 팁스피디아·애드블스·놀러가 등 함께 운영하는 사이트를 한눈에 모아 볼 수 있는 페이지입니다.',
+    path: '/sites/',
+    body,
+    jsonLd: [breadcrumbLd([{ name: '홈', path: '/' }, { name: '사이트 모음', path: '/sites/' }])],
+  });
+}
+
 export function menuPage() {
   const groups = [
     ['사업자 조회·지표', 'id', [['사업자 조회', '사업자번호·상호명·대표자로 찾기', '/lookup/'], ['오늘의 지표', '환율·유가·기준금리', '/indicators/']]],
     ['무료 사업 도구', 'store', [['우리 동네 가게 찾기', '내 주변 업종·가게 조회', '/local/'], ['골목상권 분석', '동네 상권 한눈에', '/insights/'], ['간편회계시스템', '가입 없이 쓰는 장부', '/accounting/'], ['부가세 계산', '매출·매입 부가세', '/tools/vat/'], ['급여·3.3% 계산', '실수령액 계산', '/tools/payroll/'], ['세금계산서 계산', '공급가액·세액', '/tools/bill/'], ['세금 블로그', '세금 실무 글', '/guide/'], ['실무 계산기 30개', '퇴직·건강·생활 도구', TOOLS_URL]]],
     ['분야별 실무 가이드', 'news', categories.map((c) => [c.label, c.shortDesc, `/${c.slug}/`])],
     ['서비스', 'page', [['사업소개페이지 제작', '검색에 잡히는 우리 가게 홈페이지', LANDING_URL], [`${automationService.name}·AI 상담`, '사무 업무 대행', automationService.url]]],
-    ['안내', 'grid', [['소개', '비즈헬프는', '/about/'], ['문의', '문의 방법', '/contact/'], ['개인정보처리방침', '', '/privacy/'], ['이용약관', '', '/terms/']]],
+    ['안내', 'grid', [['사이트 모음', '함께 운영하는 사이트', '/sites/'], ['소개', '비즈헬프는', '/about/'], ['문의', '문의 방법', '/contact/'], ['개인정보처리방침', '', '/privacy/'], ['이용약관', '', '/terms/']]],
   ];
   const card = ([title, ic, items]) => `<section class="bh-card"><div class="bh-card-h"><span class="bh-ci">${icon(ic, 17)}</span><h2>${title}</h2></div>
         <div class="bh-tiles">${items.map(([t, d, h]) => `<a class="bh-tile" href="${h}"${h.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}><b>${t}</b>${d ? `<span>${d}</span>` : ''}</a>`).join('')}</div></section>`;
