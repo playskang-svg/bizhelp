@@ -6,7 +6,6 @@ import { json, error, fetchJson, cached, onlyDigits } from './util.mjs';
 
 const BASES = [
   'https://apis.data.go.kr/B552015/NpsBplcInfoInqireServiceV2',
-  'https://apis.data.go.kr/B552015/NpsBplcInfoInqireService',
 ];
 const PENSION_RATE = 0.095; // 연금보험료율: 2026년 9.5% (2025년까지 9%, 이후 매년 0.5%p 인상 → 해마다 조정)
 
@@ -29,7 +28,7 @@ export async function bizNps({ request, env }) {
       try {
         const q = `serviceKey=${key}&bzowr_rgst_no=${bno.slice(0, 6)}&numOfRows=50&pageNo=1&_type=json`
           + (name ? `&wkpl_nm=${encodeURIComponent(name)}` : '');
-        const r = await fetchJson(`${base}/getBassInfoSearch${sfx}?${q}`);
+        const r = await fetchJson(`${base}/getBassInfoSearch${sfx}?${q}`, {}, 25000); // 공공데이터 서버가 느려 기본 8초로는 자주 끊김
         const items = toArray(r?.response?.body?.items?.item);
         // 가장 최근 자료월만 사용
         const latest = items.reduce((m, it) => (String(it.dataCrtYm) > m ? String(it.dataCrtYm) : m), '');
@@ -38,7 +37,7 @@ export async function bizNps({ request, env }) {
         const workplaces = await Promise.all(picks.map(async (it) => {
           let d = {};
           try {
-            const dr = await fetchJson(`${base}/getDetailInfoSearch${sfx}?serviceKey=${key}&seq=${it.seq}&_type=json`);
+            const dr = await fetchJson(`${base}/getDetailInfoSearch${sfx}?serviceKey=${key}&seq=${it.seq}&_type=json`, {}, 25000);
             d = toArray(dr?.response?.body?.items?.item)[0] || {};
           } catch { /* 상세 실패 시 기본정보만 */ }
           const members = Number(d.jnngpCnt) || 0;
