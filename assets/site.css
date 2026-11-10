@@ -1718,3 +1718,4 @@ textarea.bh-inp { min-height: 170px; resize: vertical; font-size: 15px; font-var
 .bh-read-act .bh-btn { padding: 7px 12px; font-size: 13px; }
 .bh-read-frame { display: block; width: 100%; height: calc(100dvh - 190px); min-height: 480px; border: 1px solid var(--bh-line); border-top: 0; background: #fff; border-radius: 0 0 var(--bh-r) var(--bh-r); }
 @media (max-width: 720px) { .bh-read-t { flex-basis: 100%; order: 3; } .bh-read-frame { height: calc(100dvh - 230px); } }
+.bh-tbl td { text-align: right; } .bh-tbl thead th:not(:first-child) { text-align: right; }

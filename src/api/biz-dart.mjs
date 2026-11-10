@@ -1,0 +1,46 @@
+// GET /api/biz/dart?b_no=1234567890 — 금융감독원 DART 공시 기반 경영지표(매출·영업이익·순이익·자산·부채·자본, 최근 3개 사업연도)
+// 외부감사 대상 법인만 나온다. 사업자번호→법인코드는 D1 `dart`(DART 법인 목록)를 상호로 찾은 뒤,
+// DART 회사정보의 사업자번호(bizr_no)가 같은 법인만 채택해 동명이인이 섞이지 않게 한다.
+import { json, error, fetchJson, cached, onlyDigits } from './util.mjs';
+
+const API = 'https://opendart.fss.or.kr/api';
+const normName = (s) => String(s || '').replace(/주식회사|유한회사|유한책임회사|합자회사|합명회사|\(주\)|\(유\)|㈜|\s+/g, '').toLowerCase();
+const KEYS = [['매출액', ['매출액', '수익(매출액)', '영업수익']], ['영업이익', ['영업이익']], ['당기순이익', ['당기순이익', '당기순이익(손실)']], ['자산총계', ['자산총계']], ['부채총계', ['부채총계']], ['자본총계', ['자본총계']]];
+const num = (s) => { const n = Number(String(s || '').replace(/[,\s]/g, '')); return Number.isFinite(n) && String(s || '').trim() !== '' ? n : null; };
+
+export async function bizDart({ request, env }) {
+  const bno = onlyDigits(new URL(request.url).searchParams.get('b_no'));
+  if (bno.length !== 10) return error('사업자등록번호 10자리를 입력하세요');
+  if (!env.DART_API_KEY || !env.BIZDB) return error('경영지표 연결을 준비하고 있습니다.', 503);
+
+  return cached(request, 60 * 60 * 24, async () => {
+    const key = encodeURIComponent(env.DART_API_KEY);
+    const row = await env.BIZDB.prepare('SELECT name, corp FROM biz WHERE bno = ?').bind(bno).first();
+    if (!row || !row.corp) return json({ ok: true, found: false, reason: row ? 'not-corp' : 'no-name' }, { maxAge: 3600 });
+
+    const { results } = await env.BIZDB.prepare('SELECT corp_code, name FROM dart WHERE nname = ? ORDER BY listed DESC LIMIT 5').bind(normName(row.name)).all();
+    let corp = null;
+    for (const c of results) {
+      const co = await fetchJson(`${API}/company.json?crtfc_key=${key}&corp_code=${c.corp_code}`, {}, 15000).catch(() => null);
+      if (co && co.status === '000' && onlyDigits(co.bizr_no) === bno) { corp = { code: c.corp_code, ...co }; break; }
+    }
+    if (!corp) return json({ ok: true, found: false, reason: 'not-disclosed' }, { maxAge: 3600 });
+
+    const thisYear = new Date().getFullYear();
+    let fin = null;
+    for (const year of [thisYear - 1, thisYear - 2]) {
+      const r = await fetchJson(`${API}/fnlttSinglAcnt.json?crtfc_key=${key}&corp_code=${corp.code}&bsns_year=${year}&reprt_code=11011`, {}, 15000).catch(() => null);
+      if (r && r.status === '000' && r.list?.length) { fin = { year, list: r.list }; break; }
+    }
+    const base = { name: corp.corp_name, ceo: corp.ceo_nm, established: corp.est_dt, market: { Y: '유가증권', K: '코스닥', N: '코넥스', E: '기타' }[corp.corp_cls] || '', corpCode: corp.code };
+    if (!fin) return json({ ok: true, found: true, corp: base, finance: null }, { maxAge: 3600 });
+
+    const use = fin.list.some((x) => x.fs_div === 'CFS') ? 'CFS' : 'OFS';
+    const rows = fin.list.filter((x) => x.fs_div === use);
+    const items = KEYS.map(([label, names]) => {
+      const x = names.map((n) => rows.find((r) => r.account_nm === n)).find(Boolean);
+      return x ? { label, values: [num(x.bfefrmtrm_amount), num(x.frmtrm_amount), num(x.thstrm_amount)] } : null;
+    }).filter(Boolean);
+    return json({ ok: true, found: true, corp: base, finance: { year: fin.year, basis: use === 'CFS' ? '연결' : '별도', unit: '원', items } }, { maxAge: 3600 });
+  });
+}

@@ -614,6 +614,7 @@ export function bizPage() {
       <section class="bh-card" data-bh-nts hidden></section>
       <div data-bh-extra hidden>
         ${card('사업자 정보', 'info', 'id')}
+        <section class="bh-card" data-bh-fin hidden><div class="bh-card-h"><span class="bh-ci">${icon('chart', 17)}</span><h2>경영지표 <span class="bh-badge">DART 공시</span></h2></div><div data-bh-x="fin"><div class="bh-skel"></div></div></section>
         ${card('세금계산서, 받아도 될까요', 'invoice', 'calc')}
         ${card('다음 신고 일정', 'sched', 'doc')}
         <section class="bh-card" data-bh-nps hidden></section>

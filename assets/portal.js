@@ -268,6 +268,24 @@
         <p class="bh-hint">자료: 공정거래위원회 통신판매사업자 공개 자료(매주 갱신). 통신판매 신고일은 사업자등록일과 다를 수 있습니다. 내용이 다르면 공정위 통신판매사업자 조회에서 확인하세요.</p>`;
     }).catch((e) => { el.innerHTML = `<p class="bh-hint err">${esc(e.message)}</p>`; });
   }
+  // 경영지표: 금감원 DART 공시(외부감사 대상 법인만). 공시 대상이 아니면 카드를 숨긴다
+  function loadFin(bno) {
+    const card = $('[data-bh-fin]'), el = $('[data-bh-x="fin"]');
+    if (!card || !el) return;
+    const won = (v) => {
+      if (v == null) return '-';
+      const a = Math.abs(v), s = v < 0 ? '-' : '';
+      return a >= 1e12 ? `${s}${(a / 1e12).toFixed(2)}조원` : a >= 1e8 ? `${s}${Math.round(a / 1e8).toLocaleString('ko-KR')}억원` : `${s}${Math.round(a / 1e4).toLocaleString('ko-KR')}만원`;
+    };
+    api(`/api/biz/dart?b_no=${bno}`).then((j) => {
+      if (!j.found || !j.finance) { card.hidden = true; return; }
+      const f = j.finance, c = j.corp, yrs = [f.year - 2, f.year - 1, f.year];
+      card.hidden = false;
+      el.innerHTML = `<p class="bh-sub" style="margin:0 0 10px">${esc(c.name)}${c.market ? ` · ${esc(c.market)}` : ''}${c.established ? ` · 설립 ${fmtDate(c.established)}` : ''} · ${esc(f.basis)}재무제표 기준</p>
+        <div class="bh-tbl"><table><thead><tr><th></th>${yrs.map((y) => `<th>${y}년</th>`).join('')}</tr></thead><tbody>${f.items.map((it) => `<tr><th>${esc(it.label)}</th>${it.values.map((v) => `<td>${won(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+        <p class="bh-hint">자료: 금융감독원 전자공시(DART) 사업보고서. 외부감사 대상 법인만 공시되며, 단위는 원을 억·조로 줄여 보여 줍니다. 정정공시에 따라 달라질 수 있습니다.</p>`;
+    }).catch(() => { card.hidden = true; });
+  }
   const so = $('[data-bh-search-out]');
   if (so) {
     const sp = new URLSearchParams(location.search);
@@ -290,7 +308,7 @@
   if (ntsEl && validBizNo(q)) {
     recent.add(q);
     document.title = `${fmtBno(q)} 사업자 휴폐업 조회 | 비즈헬프`;
-    const extra = $('[data-bh-extra]'); if (extra) { extra.hidden = false; loadInfo(q); }
+    const extra = $('[data-bh-extra]'); if (extra) { extra.hidden = false; loadInfo(q); loadFin(q); }
     const help = $('[data-bh-lookup-help]'); if (help) help.hidden = true;
     const npsEl = $('[data-bh-nps]');
     ntsEl.hidden = false; npsEl.hidden = false;
