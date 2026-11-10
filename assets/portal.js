@@ -284,6 +284,7 @@
     };
     const run = (name) => api(`/api/biz/dart?b_no=${bno}${name ? `&name=${encodeURIComponent(name)}` : ''}`).then((j) => {
       if (j.reason === 'no-name' || (name && !j.found)) { ask(name ? '그 상호로는 이 사업자번호의 공시를 찾지 못했습니다. 표기를 바꿔(영문·줄임말 등) 다시 입력해 보세요. 외부감사 대상 법인만 공시됩니다.' : '상호를 알면 입력해 주세요. 외부감사 대상 법인이면 금융감독원 공시(매출·영업이익 등)를 찾아 드립니다.'); return; }
+      if (j.reason === 'not-disclosed' && !name) { ask('이 상호로는 DART 공시를 찾지 못했습니다. DART에 다른 표기(영문 등)로 올라 있다면 입력해 보세요. 외부감사 대상 법인만 공시됩니다.'); return; }
       if (!j.found || !j.finance) { card.hidden = true; return; }
       const f = j.finance, c = j.corp, yrs = [f.year - 2, f.year - 1, f.year];
       card.hidden = false;
