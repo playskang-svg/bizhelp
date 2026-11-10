@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bizPage, searchPage, lookupPage, bulkPage, indicatorsPage, menuPage } from '../src/templates.mjs';
+import { bizPage, searchPage, lookupPage, bulkPage, indicatorsPage, menuPage, readPage } from '../src/templates.mjs';
 import { site } from '../site.config.mjs';
 import { buildMoney } from './build-money.mjs';
 
@@ -28,6 +28,7 @@ const pages = [
 ];
 for (const [url, html] of pages) write(path.join(url, 'index.html'), html);
 write('biz/index.html', bizPage());
+write('read/index.html', readPage()); // noindex
 write('search/index.html', searchPage()); // noindex 라 sitemap 에는 넣지 않는다
 write('js/portal.js', fs.readFileSync(path.join(root, 'assets/portal.js')));
 

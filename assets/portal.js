@@ -132,7 +132,10 @@
     api(key.startsWith('policy:') ? `/api/policy?dept=${key.slice(7)}` : `/api/news?topic=${key}`).then((j) => {
       const withImg = j.items.filter((x) => x.image).slice(0, n);
       const rest = j.items.filter((x) => !withImg.includes(x)).slice(0, box.dataset.stack ? 5 : 8);
-      const go = (x) => `href="${esc(x.link)}" target="_blank" rel="noopener nofollow"`;
+      // 정책브리핑 기사는 우리 틀(/read/) 안에서, 그 밖은 새 창
+      const go = (x) => /^https:\/\/www\.korea\.kr\//.test(x.link)
+        ? `href="/read/?u=${encodeURIComponent(x.link)}&t=${encodeURIComponent(x.title)}"`
+        : `href="${esc(x.link)}" target="_blank" rel="noopener nofollow"`;
       box.innerHTML = `<div class="bh-nw${box.dataset.stack ? ' stack' : ''}"><div class="bh-nw-th">${withImg.map((x) => `<a class="th" ${go(x)}><img src="${esc(x.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'" /><span>${esc(x.title)}</span><small>${esc(x.source)}${x.date ? ' · ' + esc(x.date) : ''}</small></a>`).join('')}</div>
         <ul class="bh-list">${rest.map((x) => `<li><a ${go(x)}><span class="t">${esc(x.title)}</span><span class="d">${esc(x.source)}</span></a></li>`).join('')}</ul></div>${key.startsWith('policy:') ? '<p class="bh-hint">출처: 정책브리핑(korea.kr). 사진·글의 권리는 원 게시처에 있습니다.</p>' : ''}`;
     }).catch(() => {
@@ -144,6 +147,34 @@
       } else card.hidden = true;
     });
   });
+
+  // ---------- 기사 읽기 (/read/?u=원문&t=제목) ----------
+  const rd = $('[data-bh-read]');
+  if (rd) {
+    const sp = new URLSearchParams(location.search);
+    let u = ''; try { const x = new URL(sp.get('u') || ''); if (x.protocol === 'https:' && /(^|\.)korea\.kr$/.test(x.hostname)) u = x.href; } catch (e) { /* 잘못된 주소 */ }
+    const title = (sp.get('t') || '').slice(0, 120) || '기사 읽기';
+    const frame = $('[data-bh-read-frame]', rd), origin = $('[data-bh-read-origin]', rd);
+    if (!u) {
+      frame.remove(); $('[data-bh-read-note]', rd).textContent = '열 수 없는 주소입니다. 정책브리핑(korea.kr) 기사만 이곳에서 열 수 있습니다.'; origin.remove();
+    } else {
+      frame.src = u; origin.href = u;
+      $('[data-bh-read-title]', rd).textContent = title;
+      document.title = `${title} | 비즈헬프`;
+    }
+    const here = location.href, enc = encodeURIComponent;
+    $('[data-bh-share="fb"]', rd).href = `https://www.facebook.com/sharer/sharer.php?u=${enc(here)}`;
+    $('[data-bh-share="x"]', rd).href = `https://twitter.com/intent/tweet?url=${enc(here)}&text=${enc(title)}`;
+    const nb = $('[data-bh-share="native"]', rd); if (!navigator.share) nb.remove();
+    else nb.addEventListener('click', () => navigator.share({ title, url: here }).catch(() => {}));
+    const cp = $('[data-bh-share="copy"]', rd);
+    cp.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(here); cp.textContent = '복사했습니다'; } catch (e) { prompt('링크를 복사하세요', here); }
+      setTimeout(() => { cp.textContent = '링크 복사'; }, 1800);
+    });
+    const back = $('[data-bh-read-back]', rd);
+    back.addEventListener('click', (e) => { if (history.length > 1 && document.referrer.startsWith(location.origin)) { e.preventDefault(); history.back(); } });
+  }
 
   // ---------- 사업자 소식 ----------
   const newsEl = $('[data-bh-news]');

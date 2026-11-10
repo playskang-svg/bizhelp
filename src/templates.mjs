@@ -739,6 +739,32 @@ export function indicatorsPage() {
   });
 }
 
+// 기사 읽기: 헤더·푸터는 우리 것, 가운데에 정책브리핑 원문을 iframe 으로 보여 준다 (주소는 ?u=, 제목은 ?t=)
+export function readPage() {
+  const body = `<div class="bh-wrap bh-read" data-bh-read>
+    <div class="bh-read-bar">
+      <a class="bh-read-back" href="/" data-bh-read-back>‹ 돌아가기</a>
+      <b class="bh-read-t" data-bh-read-title>기사 읽기</b>
+      <div class="bh-read-act">
+        <button type="button" class="bh-btn" data-bh-share="native">공유</button>
+        <button type="button" class="bh-btn" data-bh-share="copy">링크 복사</button>
+        <a class="bh-btn" data-bh-share="fb" target="_blank" rel="noopener">페이스북</a>
+        <a class="bh-btn" data-bh-share="x" target="_blank" rel="noopener">X</a>
+        <a class="bh-btn" data-bh-read-origin target="_blank" rel="noopener nofollow">원문 새 창</a>
+      </div>
+    </div>
+    <iframe class="bh-read-frame" title="기사 원문" data-bh-read-frame referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms"></iframe>
+    <p class="bh-hint" data-bh-read-note>원문은 정책브리핑(korea.kr)에서 가져와 보여 드립니다. 글·사진의 권리는 원 게시처에 있습니다. 화면이 비어 있으면 위의 '원문 새 창'을 눌러 주세요.</p>
+  </div>`;
+  return layout({
+    title: `기사 읽기 | ${site.name}`,
+    description: '정책브리핑 정책 뉴스를 비즈헬프 안에서 읽고 공유하세요.',
+    path: '/read/',
+    body,
+    robots: 'noindex, follow',
+  });
+}
+
 export function menuPage() {
   const groups = [
     ['사업자 조회·지표', 'id', [['사업자 조회', '사업자번호·상호명·대표자로 찾기', '/lookup/'], ['오늘의 지표', '환율·유가·기준금리', '/indicators/']]],

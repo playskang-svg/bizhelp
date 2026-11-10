@@ -1708,3 +1708,13 @@ textarea.bh-inp { min-height: 170px; resize: vertical; font-size: 15px; font-var
 .bh-nw > *, .bh-nw-th > * { min-width: 0; }
 .bh-nw-th { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .bh-nw .bh-list .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* 기사 읽기 (/read/): 위 막대 + 원문 iframe, 화면 높이에 맞춤 */
+.bh-read { padding-top: 14px; padding-bottom: 20px; }
+.bh-read-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: #fff; border: 1px solid var(--bh-line); border-radius: var(--bh-r) var(--bh-r) 0 0; padding: 10px 14px; }
+.bh-read-back { font-size: 14px; color: var(--ink-soft); white-space: nowrap; }
+.bh-read-t { flex: 1 1 200px; min-width: 0; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bh-read-act { display: flex; gap: 6px; flex-wrap: wrap; }
+.bh-read-act .bh-btn { padding: 7px 12px; font-size: 13px; }
+.bh-read-frame { display: block; width: 100%; height: calc(100dvh - 190px); min-height: 480px; border: 1px solid var(--bh-line); border-top: 0; background: #fff; border-radius: 0 0 var(--bh-r) var(--bh-r); }
+@media (max-width: 720px) { .bh-read-t { flex-basis: 100%; order: 3; } .bh-read-frame { height: calc(100dvh - 230px); } }
