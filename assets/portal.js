@@ -55,9 +55,21 @@
   $$('form[data-bh-search]').forEach((f) => {
     const i = f.querySelector('input');
     if (q && (pm || location.pathname === '/lookup/')) i.value = fmtBno(q);
-    i.addEventListener('input', () => { i.value = fmtBno(digits(i.value).slice(0, 10)); });
+    const sel = f.querySelector('select[name="by"]'); // 있으면 사업자번호·상호명·대표자 중 고른다
+    const byNum = () => !sel || sel.value === 'bno';
+    if (sel) sel.addEventListener('change', () => {
+      i.value = ''; i.inputMode = byNum() ? 'numeric' : 'text';
+      i.placeholder = sel.value === 'bno' ? '사업자등록번호 10자리' : sel.value === 'name' ? '상호 앞부분  예) 비즈헬프' : '법인 대표자 이름'; i.focus();
+    });
+    i.addEventListener('input', () => { if (byNum()) i.value = fmtBno(digits(i.value).slice(0, 10)); });
     f.addEventListener('submit', (e) => {
       e.preventDefault();
+      if (!byNum()) {
+        const v = i.value.trim();
+        if ([...v].length < 2) { i.value = ''; i.placeholder = '두 글자 이상 입력해 주세요'; i.focus(); return; }
+        location.href = `/search/?by=${sel.value}&q=${encodeURIComponent(v)}`;
+        return;
+      }
       const d = digits(i.value);
       if (!validBizNo(d)) {
         const hint = f.parentElement.querySelector('.bh-hint');

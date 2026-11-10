@@ -603,9 +603,10 @@ export function bizPage() {
   const body = `<div class="bh-wrap bh-page"><div class="bh-cols">
     <div class="bh-main">
       <section class="bh-card" data-bh-lookup-form>
-        <h1 class="bh-title">사업자등록번호 상세 조회</h1>
+        <h1 class="bh-title">사업자 상세 조회</h1>
         <form class="bh-inrow" action="/lookup/" method="get" data-bh-search>
-          <input class="bh-inp" name="b_no" inputmode="numeric" placeholder="사업자등록번호 10자리" aria-label="사업자등록번호" />
+          <select class="bh-inp" name="by" aria-label="검색 기준" style="flex:0 0 120px"><option value="bno">사업자번호</option><option value="name">상호명</option><option value="ceo">법인 대표자</option></select>
+          <input class="bh-inp" name="b_no" inputmode="numeric" placeholder="사업자등록번호 10자리" aria-label="검색어" />
           <button class="bh-btn accent">조회하기</button>
         </form>
         <p class="bh-hint" data-bh-recent></p>
