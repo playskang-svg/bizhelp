@@ -375,7 +375,10 @@
               </div></div>`).join('') + '<p class="bh-hint">국민연금은 사업자번호 앞 6자리만 공개하므로 다른 사업장이 섞일 수 있습니다. 급여는 연금 고지액÷가입자÷보험료율로 계산한 추정치이며, 기준소득월액 상한 때문에 고액 급여 사업장은 낮게 나옵니다.</p>') + filter;
         const f = $('[data-bh-nps-form]', npsEl);
         f.addEventListener('submit', (e) => { e.preventDefault(); loadNps(f.querySelector('input').value.trim()); });
-      }).catch((e) => { npsEl.innerHTML = head(false) + `<p class="bh-hint err">${esc(e.message)}</p>`; });
+      }).catch((e) => {
+        npsEl.innerHTML = head(false) + `<p class="bh-hint err">${esc(e.message)}</p><button type="button" class="bh-btn ghost" data-bh-nps-retry>다시 시도</button>`;
+        $('[data-bh-nps-retry]', npsEl).addEventListener('click', () => loadNps(name));
+      });
     };
     loadNps('');
   } else if (ntsEl && q) {

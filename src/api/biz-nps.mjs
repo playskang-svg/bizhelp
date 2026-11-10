@@ -28,7 +28,11 @@ export async function bizNps({ request, env }) {
       try {
         const q = `serviceKey=${key}&bzowr_rgst_no=${bno.slice(0, 6)}&numOfRows=50&pageNo=1&_type=json`
           + (name ? `&wkpl_nm=${encodeURIComponent(name)}` : '');
-        const r = await fetchJson(`${base}/getBassInfoSearch${sfx}?${q}`, {}, 25000); // 공공데이터 서버가 느려 기본 8초로는 자주 끊김
+        // 공공데이터 게이트웨이가 가끔 SERVICETIMEOUT(05)을 내므로 한 번 더 시도한다
+        let r;
+        for (let attempt = 0; ; attempt++) {
+          try { r = await fetchJson(`${base}/getBassInfoSearch${sfx}?${q}`, {}, 20000); break; } catch (e) { if (attempt >= 1) throw e; }
+        }
         const items = toArray(r?.response?.body?.items?.item);
         // 가장 최근 자료월만 사용
         const latest = items.reduce((m, it) => (String(it.dataCrtYm) > m ? String(it.dataCrtYm) : m), '');
@@ -60,7 +64,9 @@ export async function bizNps({ request, env }) {
         errs.push(`${base.split("/").pop()}: ${String(e.message).replace(/\s+/g, " ").slice(0, 160)}`);
       }
     }
-    return error(`국민연금 조회 실패: ${errs.join(" / ")}`, 502);
+    // 서버 응답 원문은 화면에 내보내지 않고 Worker 로그에만 남긴다
+    console.error('nps failed', errs.join(' / '));
+    return error('국민연금 서버가 지금 응답하지 않아 직원 수를 불러오지 못했습니다. 잠시 후 다시 조회해 주세요.', 502);
   });
 }
 
