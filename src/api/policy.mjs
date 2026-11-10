@@ -8,6 +8,9 @@ export const POLICY_DEPTS = {
   mss: 'A00032', // 중소벤처기업부
   moel: 'A00001', // 고용노동부
   moef: 'A00041', // 재정경제부
+  mohw: 'A00012', // 보건복지부
+  motie: 'A00015', // 산업통상부
+  data: 'A00038', // 국가데이터처
 };
 const BASE = 'https://www.korea.kr';
 

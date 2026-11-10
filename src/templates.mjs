@@ -580,11 +580,11 @@ export function homePage({ latest }) {
       </div>
       <div class="bh-two" style="--mo:2">
         ${newsBox('policy:moef', '세제·경제 정책', 'calc')}
-        ${newsBox('labor', '인건비·노무 소식', 'wallet')}
+        ${newsBox('policy:mohw', '복지·4대보험 소식', 'wallet')}
       </div>
       <div class="bh-two" style="--mo:2">
-        ${newsBox('support', '지원사업 소식', 'coin')}
-        ${newsBox('market', '자영업 현황', 'store')}
+        ${newsBox('policy:motie', '산업·유통 정책', 'coin')}
+        ${newsBox('policy:data', '통계로 보는 경제', 'store')}
       </div>
       <section class="bh-card" style="--mo:5">
         <div class="bh-card-h"><span class="bh-ci">${icon('store', 17)}</span><h2>가입 없이 쓰는 사업 도구</h2><a class="bh-more" href="/accounting/">간편회계 ›</a></div>

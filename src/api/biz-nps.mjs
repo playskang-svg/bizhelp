@@ -23,7 +23,7 @@ export async function bizNps({ request, env }) {
 
   return cached(request, 60 * 60 * 24, async () => {
     const key = encodeURIComponent(env.DATA_GO_KEY);
-    let lastErr;
+    const errs = [];
     for (const base of BASES) {
       const sfx = base.endsWith('V2') ? 'V2' : '';
       try {
@@ -58,10 +58,10 @@ export async function bizNps({ request, env }) {
         }));
         return json({ ok: true, demo: false, workplaces }, { maxAge: 3600 });
       } catch (e) {
-        lastErr = e;
+        errs.push(`${base.split("/").pop()}: ${String(e.message).replace(/\s+/g, " ").slice(0, 160)}`);
       }
     }
-    return error(`국민연금 조회 실패: ${lastErr?.message}`, 502);
+    return error(`국민연금 조회 실패: ${errs.join(" / ")}`, 502);
   });
 }
 
