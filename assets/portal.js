@@ -57,10 +57,16 @@
     if (q && (pm || location.pathname === '/lookup/')) i.value = fmtBno(q);
     const sel = f.querySelector('select[name="by"]'); // 있으면 사업자번호·상호명·대표자 중 고른다
     const byNum = () => !sel || sel.value === 'bno';
-    if (sel) sel.addEventListener('change', () => {
-      i.value = ''; i.inputMode = byNum() ? 'numeric' : 'text';
-      i.placeholder = sel.value === 'bno' ? '사업자등록번호 10자리' : sel.value === 'name' ? '상호 앞부분  예) 비즈헬프' : '법인 대표자 이름'; i.focus();
-    });
+    const sync = () => {
+      i.inputMode = byNum() ? 'numeric' : 'text';
+      i.placeholder = sel.value === 'bno' ? '사업자등록번호 10자리' : sel.value === 'name' ? '상호 앞부분  예) 비즈헬프' : '법인 대표자 이름';
+    };
+    if (sel) {
+      sel.addEventListener('change', () => { i.value = ''; sync(); i.focus(); });
+      // 뒤로 가기·이동 때 브라우저가 선택 상자 값만 되살리므로 열릴 때도 문구를 맞춘다
+      sync();
+      addEventListener('pageshow', sync);
+    }
     i.addEventListener('input', () => { if (byNum()) i.value = fmtBno(digits(i.value).slice(0, 10)); });
     f.addEventListener('submit', (e) => {
       e.preventDefault();
