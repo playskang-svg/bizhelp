@@ -8,6 +8,7 @@ import { articles as allArticles } from '../data/articles.mjs';
 import { siteGroups, sitesHub } from '../data/sites.mjs';
 import { GUIDES as MONEY_GUIDES } from './money/guides.generated.js';
 import { forms as FORMS } from '../data/forms.mjs';
+import { NEWSPIC_CATS } from '../data/newspic.mjs';
 
 const LANDING_URL = 'https://m.bizhelp.kr';
 const TOOLS_URL = 'https://tools.tipspedia.kr/';
@@ -543,6 +544,7 @@ function newsCard() {
         <div class="bh-card-h"><span class="bh-ci">${icon('news', 17)}</span><h2>오늘의 사업자 소식</h2><a class="bh-more" href="/news/">더보기 ›</a></div>
         <div class="bh-tabs" role="tablist">
           <button type="button" class="bh-tab on" data-bh-tab="policy:all">정책 뉴스</button>
+          <button type="button" class="bh-tab" data-bh-tab="pic">경제·이슈</button>
           <button type="button" class="bh-tab" data-bh-tab="biz">사업자 뉴스</button>
           <button type="button" class="bh-tab" data-bh-tab="tax">세금</button>
           <button type="button" class="bh-tab" data-bh-tab="support">지원사업</button>
@@ -550,7 +552,7 @@ function newsCard() {
           <button type="button" class="bh-tab" data-bh-tab="guide">실무 가이드</button>
           <button type="button" class="bh-tab" data-bh-tab="blog">세금 블로그</button>
         </div>
-        ${['policy:all', 'biz', 'tax', 'support', 'startup'].map((k, i) => `<div data-bh-panel="${k}"${i ? ' hidden' : ''} data-bh-newsbox="${k}" data-n="4" data-fill="${k.startsWith('policy:') ? 'biz' : 'policy:all'}"><div class="bh-skel"></div><div class="bh-skel"></div><div class="bh-skel"></div></div>`).join('')}
+        ${['policy:all', 'pic', 'biz', 'tax', 'support', 'startup'].map((k, i) => `<div data-bh-panel="${k}"${i ? ' hidden' : ''} data-bh-newsbox="${k}" data-n="4" data-fill="${k.startsWith('policy:') ? 'biz' : 'policy:all'}"><div class="bh-skel"></div><div class="bh-skel"></div><div class="bh-skel"></div></div>`).join('')}
         <div data-bh-panel="guide" hidden><div class="bh-nw"><div class="bh-nw-th">${thumbs(sorted, aHref, aImg)}</div><ul class="bh-list">${rows(sorted, aHref)}</ul></div><p class="bh-hint"><a href="/tax/">전체 가이드 보기 →</a></p></div>
         <div data-bh-panel="blog" hidden><div class="bh-nw"><div class="bh-nw-th">${thumbs(MONEY_GUIDES, gHref, gImg)}</div><ul class="bh-list">${rows(MONEY_GUIDES, gHref)}</ul></div><p class="bh-hint"><a href="/guide/">${MONEY_GUIDES.length}편 전체 보기 →</a></p></div>
       </section>`;
@@ -767,16 +769,16 @@ export function indicatorsPage() {
 // 사업자 뉴스 모아 보기 (/news/): 분류별 네이버 뉴스를 portal.js 가 불러와 카드로 채운다. 제목을 누르면 언론사 원문으로 간다.
 const NEWS_CATS = [['support', '지원금'], ['startup', '창업'], ['tax', '세금'], ['market', '폐업']];
 export function newsPage() {
-  const tabs = [['all', '전체'], ...NEWS_CATS].map(([k, l], i) => `<button type="button" class="bh-tab${i ? '' : ' on'}" data-bh-nc="${k}">${l}</button>`).join('');
-  const stats = NEWS_CATS.map(([k, l]) => `<button type="button" class="bh-nstat" data-bh-nc="${k}"><span class="l">${l}</span><span class="bar"><i data-bh-nbar="${k}"></i></span><b data-bh-ncount="${k}">-</b></button>`).join('');
+  const tabs = [['all', '전체'], ...NEWS_CATS, ...NEWSPIC_CATS].map(([k, l], i) => `<button type="button" class="bh-tab${i ? '' : ' on'}" data-bh-nc="${k}">${l}</button>`).join('');
+  const stats = [...NEWS_CATS, ...NEWSPIC_CATS].map(([k, l]) =>`<button type="button" class="bh-nstat" data-bh-nc="${k}"><span class="l">${l}</span><span class="bar"><i data-bh-nbar="${k}"></i></span><b data-bh-ncount="${k}">-</b></button>`).join('');
   const body = `<div class="bh-wrap bh-page"><div class="bh-cols">
     <div class="bh-main">
-      <section class="bh-card" data-bh-newspage="${NEWS_CATS.map(([k]) => k).join(',')}">
+      <section class="bh-card" data-bh-newspage="${NEWS_CATS.map(([k]) => k).join(',')}" data-bh-newspic="${NEWSPIC_CATS.map(([k]) => k).join(',')}">
         <div class="bh-card-h"><span class="bh-ci">${icon('news', 17)}</span><h1>사업자 뉴스</h1></div>
         <p class="bh-sub">지원금·창업·세금·폐업 소식을 언론사 기사에서 모았습니다. 제목을 누르면 그 언론사 기사로 갑니다.</p>
         <div class="bh-tabs" role="tablist">${tabs}</div>
         <div class="bh-ngrid" data-bh-ngrid><div class="bh-skel"></div><div class="bh-skel"></div><div class="bh-skel"></div></div>
-        <p class="bh-hint">기사 제목·링크만 보여 주며, 사진·글의 권리는 각 언론사에 있습니다.</p>
+        <p class="bh-hint">기사 제목·링크만 보여 주며, 사진·글의 권리는 각 언론사에 있습니다. 경제·이슈 기사는 뉴스픽 파트너스 제휴 링크로, 이용자가 읽으면 비즈헬프가 일정 수수료를 받을 수 있습니다.</p>
       </section>
     </div>
     <aside class="bh-side">

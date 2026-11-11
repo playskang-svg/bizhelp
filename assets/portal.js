@@ -183,12 +183,18 @@
     }).catch(() => { cm.hidden = true; });
   }
 
+  // 뉴스픽 파트너스 제휴 기사 (data/newspic.mjs → /newspic.json, psaksg 계정 링크). 실패하면 빈 목록
+  let picPromise;
+  const loadNewspic = () => (picPromise = picPromise || fetch('/newspic.json').then((r) => (r.ok ? r.json() : [])).catch(() => []));
+
   // ---------- 주제별 뉴스 상자 (홈): 썸네일 n개 + 제목 목록, 원문 언론사로 이동 ----------
-  $$('[data-bh-newsbox]').forEach((box) => {
+  // 'pic' 상자는 뉴스픽 경제·이슈 기사만, 다른 상자는 목록 사이에 뉴스픽 기사 2건을 상자마다 다르게 끼운다
+  $$('[data-bh-newsbox]').forEach((box, bi) => {
     const n = +box.dataset.n || 2;
     const key = box.dataset.bhNewsbox;
-    const src = (k) => api(k.startsWith('policy:') ? `/api/policy?dept=${k.slice(7)}` : `/api/news?topic=${k}`);
-    src(key).then(async (j) => {
+    const src = (k) => (k === 'pic' ? loadNewspic().then((items) => { if (!items.length) throw new Error('none'); return { items }; })
+      : api(k.startsWith('policy:') ? `/api/policy?dept=${k.slice(7)}` : `/api/news?topic=${k}`));
+    Promise.all([src(key), key === 'pic' ? [] : loadNewspic()]).then(async ([j, pics]) => {
       const withImg = j.items.filter((x) => x.image).slice(0, n);
       // 사진 기사가 모자라면 data-fill 분류(정책↔사업자 뉴스)에서 사진 있는 기사를 끌어와 빈칸을 채운다
       if (withImg.length < n && box.dataset.fill) {
@@ -196,13 +202,20 @@
         const seen = new Set(j.items.map((x) => x.title));
         withImg.push(...more.filter((x) => x.image && !seen.has(x.title)).slice(0, n - withImg.length));
       }
-      const rest = j.items.filter((x) => !withImg.includes(x)).slice(0, box.dataset.stack ? 5 : 8);
-      // 정책브리핑 기사는 우리 틀(/read/) 안에서, 그 밖은 새 창
+      const max = box.dataset.stack ? 5 : 8;
+      const rest = j.items.filter((x) => !withImg.includes(x)).slice(0, max);
+      if (pics.length) {
+        const two = [pics[(bi * 2) % pics.length], pics[(bi * 2 + 1) % pics.length]];
+        rest.splice(1, 0, two[0]); rest.splice(4, 0, two[1]); rest.length = Math.min(rest.length, max);
+      }
+      // 정책브리핑 기사는 우리 틀(/read/) 안에서, 뉴스픽 제휴 기사는 sponsored, 그 밖은 새 창
       const go = (x) => /^https:\/\/www\.korea\.kr\//.test(x.link)
         ? `href="/read/?u=${encodeURIComponent(x.link)}&t=${encodeURIComponent(x.title)}"`
-        : `href="${esc(x.link)}" target="_blank" rel="noopener nofollow"`;
+        : `href="${esc(x.link)}" target="_blank" rel="noopener ${x.partner ? 'sponsored' : 'nofollow'}"`;
+      const tag = (x) => (x.partner ? `<span class="bh-badge">${x.cat === 'econ' ? '경제' : '이슈'}</span> ` : '');
+      const hasPic = key === 'pic' || rest.some((x) => x.partner);
       box.innerHTML = `<div class="bh-nw${box.dataset.stack ? ' stack' : ''}"><div class="bh-nw-th">${withImg.map((x) => `<a class="th" ${go(x)}><img src="${esc(x.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'" /><span>${esc(x.title)}</span><small>${esc(x.source)}${x.date ? ' · ' + esc(x.date) : ''}</small></a>`).join('')}</div>
-        <ul class="bh-list">${rest.map((x) => `<li><a ${go(x)}><span class="t">${esc(x.title)}</span><span class="d">${esc(x.source)}</span></a></li>`).join('')}</ul></div>${key.startsWith('policy:') ? '<p class="bh-hint">출처: 정책브리핑(korea.kr). 사진·글의 권리는 원 게시처에 있습니다.</p>' : ''}`;
+        <ul class="bh-list">${rest.map((x) => `<li><a ${go(x)}><span class="t">${tag(x)}${esc(x.title)}</span><span class="d">${esc(x.source)}</span></a></li>`).join('')}</ul></div>${key.startsWith('policy:') ? '<p class="bh-hint">출처: 정책브리핑(korea.kr). 사진·글의 권리는 원 게시처에 있습니다.</p>' : ''}${hasPic ? '<p class="bh-hint">경제·이슈 표시 기사는 뉴스픽 파트너스 제휴 링크이며, 읽으면 비즈헬프가 일정 수수료를 받을 수 있습니다.</p>' : ''}`;
     }).catch(() => {
       const card = box.closest('.bh-card');
       if (box.dataset.bhPanel) { // 탭 안이면 그 탭만 빼고 다음 탭을 연다
@@ -224,27 +237,32 @@
     const show = (k) => {
       $$('[data-bh-nc]').forEach((x) => x.classList.toggle('on', x.dataset.bhNc === k && x.classList.contains('bh-tab')));
       const list = k === 'all' ? all : all.filter((x) => x.cat === k);
-      grid.innerHTML = list.map((x) => `<a class="bh-ncard" href="${esc(x.link)}" target="_blank" rel="noopener nofollow">
+      grid.innerHTML = list.map((x) => `<a class="bh-ncard" href="${esc(x.link)}" target="_blank" rel="noopener ${x.partner ? 'sponsored' : 'nofollow'}">
         <span class="im">${x.image ? `<img src="${esc(x.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${esc(x.source)}'))" />` : esc(x.source)}</span>
         <span class="c">${esc(label(x.cat))}</span><b>${esc(x.title)}</b><small>${esc(x.source)}</small></a>`).join('') || '<p class="bh-hint">기사가 없습니다.</p>';
       if (k !== 'all' || location.search.includes('c=')) history.replaceState(null, '', k === 'all' ? location.pathname : `?c=${k}`);
     };
     $$('[data-bh-nc]').forEach((b) => b.addEventListener('click', () => show(b.dataset.bhNc)));
-    Promise.allSettled(cats.map((k) => api(`/api/news?topic=${k}${q}`))).then((rs) => {
+    const picCats = (np.dataset.bhNewspic || '').split(',').filter(Boolean);
+    Promise.allSettled([...cats.map((k) => api(`/api/news?topic=${k}${q}`)), loadNewspic()]).then((rs) => {
       const seen = new Set();
-      rs.forEach((r, i) => {
+      rs.slice(0, cats.length).forEach((r, i) => {
         const items = r.status === 'fulfilled' ? r.value.items : [];
         // 같은 기사가 여러 분류에 걸리면 앞 분류에만 둔다
         items.forEach((x) => { if (!seen.has(x.title)) { seen.add(x.title); all.push(Object.assign({ cat: cats[i] }, x)); } });
       });
+      all.sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
+      // 뉴스픽 경제·이슈 기사는 날짜순 대신 두 칸마다 하나씩 끼워 넣는다
+      const pics = rs[cats.length].status === 'fulfilled' ? rs[cats.length].value : [];
+      pics.forEach((x, i) => all.splice(Math.min(1 + i * 3, all.length), 0, x));
+      cats.push(...picCats.filter((k) => pics.some((x) => x.cat === k)));
       if (!all.length) {
         const r = rs.find((x) => x.status === 'rejected');
         grid.innerHTML = `<p class="bh-hint">${esc(r ? r.reason.message : '기사가 없습니다.')}</p>`;
         $('[data-bh-nstats]').hidden = true;
         return;
       }
-      all.sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
-      const max = Math.max(...cats.map((k) => all.filter((x) => x.cat === k).length), 1);
+      const max =Math.max(...cats.map((k) => all.filter((x) => x.cat === k).length), 1);
       cats.forEach((k) => {
         const n = all.filter((x) => x.cat === k).length;
         $(`[data-bh-ncount="${k}"]`).textContent = n;
@@ -288,9 +306,12 @@
   const newsEl = $('[data-bh-news]');
   if (newsEl) {
     const rel = (s) => { const d = new Date(s); if (isNaN(d)) return ''; const m = Math.round((Date.now() - d) / 60000); return m < 60 ? `${Math.max(m, 1)}분 전` : m < 1440 ? `${Math.round(m / 60)}시간 전` : `${d.getMonth() + 1}.${d.getDate()}`; };
-    api('/api/news').then((j) => {
+    Promise.all([api('/api/news'), loadNewspic()]).then(([j, pics]) => {
       if (j.demo) $('[data-bh-news-title]').insertAdjacentHTML('beforeend', demo(true));
-      newsEl.innerHTML = j.items.slice(0, 8).map((n) => `<li><a href="${esc(n.link)}" target="_blank" rel="noopener nofollow"><span class="t">${esc(n.title)}</span><span class="d">${rel(n.pubDate)}</span></a></li>`).join('') || '<li class="bh-hint">소식이 없습니다</li>';
+      // 사업자 소식 6건 사이에 뉴스픽 경제·이슈 기사 3건을 하나 걸러 끼운다
+      const list = j.items.slice(0, 6);
+      pics.slice(0, 3).forEach((x, i) => list.splice(Math.min(1 + i * 3, list.length), 0, x));
+      newsEl.innerHTML = list.map((n) => `<li><a href="${esc(n.link)}" target="_blank" rel="noopener ${n.partner ? 'sponsored' : 'nofollow'}"><span class="t">${n.partner ? `<span class="bh-badge">${n.cat === 'econ' ? '경제' : '이슈'}</span> ` : ''}${esc(n.title)}</span><span class="d">${rel(n.pubDate)}</span></a></li>`).join('') || '<li class="bh-hint">소식이 없습니다</li>';
     }).catch(() => {
       // 뉴스 키가 없으면: 홈 소식 카드는 뉴스 탭만 빼고 다음 탭을 연다, 다른 곳은 카드째 숨긴다
       const card = newsEl.closest('.bh-card'), tab = $('[data-bh-tab="news"]', card), next = tab && tab.nextElementSibling;

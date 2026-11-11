@@ -35,6 +35,9 @@ write('biz/index.html', bizPage());
 write('read/index.html', readPage()); // noindex
 write('search/index.html', searchPage()); // noindex 라 sitemap 에는 넣지 않는다
 write('js/portal.js', fs.readFileSync(path.join(root, 'assets/portal.js')));
+// 뉴스픽 제휴 기사 (홈 소식·/news/ 에 섞는다)
+const { newspic } = await import('../data/newspic.mjs');
+write('newspic.json', JSON.stringify(newspic));
 
 // 구 money.pinda.kr 기능 (가게 찾기·상권 분석·간편회계·계산기·세금 블로그)
 const money = await buildMoney({ root, dist });
