@@ -140,7 +140,7 @@
   $$('[data-bh-newsbox]').forEach((box) => {
     const n = +box.dataset.n || 2;
     const key = box.dataset.bhNewsbox;
-    const src = (k) => api(k.startsWith('policy:') ? `/api/policy?dept=${k.slice(7)}` : `/api/news?topic=${k}`);
+    const src = (k) => api(k.startsWith('policy:') ? `/api/policy?dept=${k.slice(7)}` : `/api/news?topic=${k}&v=2`);
     src(key).then(async (j) => {
       const withImg = j.items.filter((x) => x.image).slice(0, n);
       // 사진 기사가 모자라면 data-fill 분류(정책↔사업자 뉴스)에서 사진 있는 기사를 끌어와 빈칸을 채운다
@@ -180,7 +180,7 @@
       if (k !== 'all' || location.search.includes('c=')) history.replaceState(null, '', k === 'all' ? location.pathname : `?c=${k}`);
     };
     $$('[data-bh-nc]').forEach((b) => b.addEventListener('click', () => show(b.dataset.bhNc)));
-    Promise.allSettled(cats.map((k) => api(`/api/news?topic=${k}${q}`))).then((rs) => {
+    Promise.allSettled(cats.map((k) => api(`/api/news?topic=${k}&v=2${q}`))).then((rs) => {
       const seen = new Set();
       rs.forEach((r, i) => {
         const items = r.status === 'fulfilled' ? r.value.items : [];
@@ -258,7 +258,7 @@
   const newsEl = $('[data-bh-news]');
   if (newsEl) {
     const rel = (s) => { const d = new Date(s); if (isNaN(d)) return ''; const m = Math.round((Date.now() - d) / 60000); return m < 60 ? `${Math.max(m, 1)}분 전` : m < 1440 ? `${Math.round(m / 60)}시간 전` : `${d.getMonth() + 1}.${d.getDate()}`; };
-    api('/api/news').then((j) => {
+    api('/api/news?v=2').then((j) => {
       if (j.demo) $('[data-bh-news-title]').insertAdjacentHTML('beforeend', demo(true));
       newsEl.innerHTML = j.items.slice(0, 8).map((n) => `<li><a href="${readHref(n)}"><span class="t">${esc(n.title)}</span><span class="d">${rel(n.pubDate)}</span></a></li>`).join('') || '<li class="bh-hint">소식이 없습니다</li>';
     }).catch(() => {
