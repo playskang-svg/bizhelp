@@ -4,8 +4,8 @@ import { site } from '../../site.config.mjs';
 import { forms, FORM_CATS, OFFICIAL } from '../../data/forms.mjs';
 import { previewHtml, fileExt } from './render.mjs';
 
-// 사용자의 영수증 앱(저장소 playskang-svg/receipt). 지금은 Vercel 배포 주소 — bizhelp.kr 안으로 옮기면 여기만 바꾼다
-const RECEIPT_APP = 'https://receipt-kappa.vercel.app/';
+// 영수증 정리 도우미(저장소 playskang-svg/receipt). scripts/sync-receipt-app.mjs 가 /receipt/ 로 빌드해 넣는다
+const RECEIPT_APP = '/receipt/';
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const catOf = (slug) => FORM_CATS.find((c) => c.slug === slug);
 export const fileUrl = (f) => `/forms/files/${f.slug}.${fileExt(f)}`;
@@ -49,7 +49,7 @@ export function formsIndexPage() {
     <section class="bh-card">
       <div class="bh-card-h"><span class="bh-ci">${icon('swap', 17)}</span><h2>서식과 함께 쓰는 도구</h2></div>
       <div class="bh-tiles">
-        <a class="bh-tile" href="${RECEIPT_APP}" target="_blank" rel="noopener"><b>영수증 정리 도우미 ↗</b><span>영수증 사진을 올려 찾기·정렬하고 A4에 자동 배치해 PDF로 받기</span></a>
+        <a class="bh-tile" href="${RECEIPT_APP}"><b>영수증 정리 도우미</b><span>영수증 사진을 올려 찾기·정렬하고 A4에 자동 배치해 PDF로 받기</span></a>
         <a class="bh-tile" href="/convert/receipts/"><b>영수증 정리기</b><span>영수증 금액을 모아 계정과목별 합계, 엑셀, 증빙 PDF로</span></a>
         <a class="bh-tile" href="/convert/image-to-pdf/"><b>이미지를 PDF로</b><span>서명한 서식을 찍은 사진을 제출용 PDF로</span></a>
         <a class="bh-tile" href="/convert/pdf-merge/"><b>PDF 합치기</b><span>계약서·사업자등록증·통장 사본을 한 파일로</span></a>

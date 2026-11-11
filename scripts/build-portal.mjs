@@ -46,6 +46,12 @@ for (const url of buildForms({ dist })) pages.push([url]);
 // 파일 변환 도구 + 영수증 정리기 (브라우저 안에서만 처리)
 for (const url of buildConvert({ root, dist })) pages.push([url]);
 
+// 영수증 정리 도우미 (별도 React 앱, scripts/sync-receipt-app.mjs 로 apps/receipt/ 에 빌드해 둔 결과)
+if (fs.existsSync(path.join(root, 'apps/receipt/index.html'))) {
+  fs.cpSync(path.join(root, 'apps/receipt'), path.join(dist, 'receipt'), { recursive: true });
+  pages.push(['/receipt/']);
+}
+
 // sitemap 에 새 페이지 추가 (이미 있으면 건너뜀)
 const smPath = path.join(dist, 'sitemap.xml');
 if (fs.existsSync(smPath)) {

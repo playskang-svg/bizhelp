@@ -843,7 +843,7 @@ export function sitesPage() {
 export function menuPage() {
   const groups = [
     ['사업자 조회·지표', 'id', [['사업자 조회', '사업자번호·상호명·대표자로 찾기', '/lookup/'], ['실시간 환율', '환율·유가·기준금리', '/indicators/']]],
-    ['무료 사업 도구', 'store', [['우리 동네 가게 찾기', '내 주변 업종·가게 조회', '/local/'], ['골목상권 분석', '동네 상권 한눈에', '/insights/'], ['간편회계시스템', '가입 없이 쓰는 장부', '/accounting/'], ['부가세 계산', '매출·매입 부가세', '/tools/vat/'], ['급여·3.3% 계산', '실수령액 계산', '/tools/payroll/'], ['세금계산서 계산', '공급가액·세액', '/tools/bill/'], ['서식 자료실', `계약서·근로계약서 등 무료 서식 ${FORMS.length}종`, '/forms/'], ['파일 변환 도구', '이미지→PDF·PDF 합치기·HEIC', '/convert/'], ['영수증 정리기', '계정과목별 합계·증빙 PDF', '/convert/receipts/'], ['세금 블로그', '세금 실무 글', '/guide/'], ['실무 계산기 30개', '퇴직·건강·생활 도구', TOOLS_URL]]],
+    ['무료 사업 도구', 'store', [['우리 동네 가게 찾기', '내 주변 업종·가게 조회', '/local/'], ['골목상권 분석', '동네 상권 한눈에', '/insights/'], ['간편회계시스템', '가입 없이 쓰는 장부', '/accounting/'], ['부가세 계산', '매출·매입 부가세', '/tools/vat/'], ['급여·3.3% 계산', '실수령액 계산', '/tools/payroll/'], ['세금계산서 계산', '공급가액·세액', '/tools/bill/'], ['서식 자료실', `계약서·근로계약서 등 무료 서식 ${FORMS.length}종`, '/forms/'], ['파일 변환 도구', '이미지→PDF·PDF 합치기·HEIC', '/convert/'], ['영수증 정리기', '계정과목별 합계·증빙 PDF', '/convert/receipts/'], ['영수증 정리 도우미', '영수증 사진 A4 자동 배치·PDF', '/receipt/'], ['세금 블로그', '세금 실무 글', '/guide/'], ['실무 계산기 30개', '퇴직·건강·생활 도구', TOOLS_URL]]],
     ['분야별 실무 가이드', 'news', categories.map((c) => [c.label, c.shortDesc, `/${c.slug}/`])],
     ['서비스', 'page', [['사업소개페이지 제작', '검색에 잡히는 우리 가게 홈페이지', LANDING_URL], [`${automationService.name}·AI 상담`, '사무 업무 대행', automationService.url]]],
     ['안내', 'grid', [['사이트 모음', '함께 운영하는 사이트', '/sites/'], ['소개', '비즈헬프는', '/about/'], ['문의', '문의 방법', '/contact/'], ['개인정보처리방침', '', '/privacy/'], ['이용약관', '', '/terms/']]],

@@ -136,7 +136,7 @@ export function convertIndexPage() {
         <li>정부지원금·대출 신청서에 사업자등록증, 통장 사본, 신분증 사본을 PDF 한 파일로 내야 할 때 → <a href="/convert/image-to-pdf/">이미지를 PDF로</a>, <a href="/convert/pdf-merge/">PDF 합치기</a></li>
         <li>홈택스·정부24 첨부가 용량 제한에 걸릴 때 → <a href="/convert/image-compress/">이미지 용량 줄이기</a></li>
         <li>아이폰으로 찍은 사진이 PC에서 안 열릴 때 → <a href="/convert/image-format/">이미지 형식 바꾸기</a></li>
-        <li>한 달 치 영수증을 세무사에게 보내기 전에 → <a href="/convert/receipts/">영수증 정리기</a></li>
+        <li>한 달 치 영수증을 세무사에게 보내기 전에 → <a href="/convert/receipts/">영수증 정리기</a>(금액·계정과목 합계), <a href="/receipt/">영수증 정리 도우미</a>(사진을 A4에 자동 배치해 PDF로)</li>
       </ul>
     </section>
   </div></div>`;
