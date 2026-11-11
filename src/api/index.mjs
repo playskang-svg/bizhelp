@@ -9,6 +9,7 @@ import { bizDart } from './biz-dart.mjs';
 import { indicators } from './indicators.mjs';
 import { news } from './news.mjs';
 import { policy } from './policy.mjs';
+import { read } from './read.mjs';
 
 const ROUTES = {
   'GET /api/biz/status': bizStatus,
@@ -20,6 +21,7 @@ const ROUTES = {
   'GET /api/indicators': indicators,
   'GET /api/news': news,
   'GET /api/policy': policy,
+  'GET /api/read': read,
 };
 
 export async function handleApi(request, env, ctx) {

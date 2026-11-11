@@ -37,6 +37,14 @@ const ICON_PATHS = {
   wallet: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h13a2 2 0 0 1 0 4H3"/><path d="M6 6V5a2 2 0 0 1 2-2h8"/>',
   receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
   pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>',
+  share: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.5M8.2 13.2l7.6 4.5"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  fb: '<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/>',
+  x: '<path d="M4 4l16 16M20 4 4 20"/>',
+  ext: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  shrink: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+  back: '<path d="M15 6l-6 6 6 6"/>',
 };
 const icon = (name, size = 20) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
@@ -288,14 +296,17 @@ function footer() {
 </footer>`;
 }
 
-export function layout({ title, description, path, body, ogImage, preloadImage, jsonLd, robots, extraHead }) {
+// 기사 읽기 화면용 한 줄 푸터
+const slimFooter = () => `<footer class="bh-slim-ft"><div class="bh-wrap">© 2026 ${site.name} · <a href="/about/">소개</a> · <a href="/privacy/">개인정보처리방침</a> · <a href="/terms/">이용약관</a></div></footer>`;
+
+export function layout({ title, description, path, body, ogImage, preloadImage, jsonLd, robots, extraHead, bodyClass = '', slim = false }) {
   return `<!doctype html>
 <html lang="${site.locale}">
 ${head({ title, description, path, ogImage, preloadImage, jsonLd, robots, extraHead })}
-<body class="bh">
+<body class="bh${bodyClass ? ` ${bodyClass}` : ''}">
 ${header(path)}
 ${body}
-${footer()}
+${slim ? slimFooter() : footer()}
 <script src="/js/portal.js" defer></script>
 </body>
 </html>`;
@@ -778,27 +789,46 @@ export function newsPage() {
 
 // 기사 읽기: 헤더·푸터는 우리 것, 가운데에 정책브리핑 원문을 iframe 으로 보여 준다 (주소는 ?u=, 제목은 ?t=)
 export function readPage() {
+  // 기사 원문을 액자(iframe)로 보여 주고, 공유는 이 화면 주소로 → 받은 사람도 비즈헬프로 들어온다.
+  // 넓게 보기를 누르면 헤더·띠를 접고 액자를 화면 가득 펼친다(다시 누르면 원래대로).
+  const ib = (attr, ic, label, tag = 'button') => tag === 'a'
+    ? `<a class="bh-ib" ${attr} target="_blank" rel="noopener" title="${label}" aria-label="${label}">${icon(ic, 18)}</a>`
+    : `<button type="button" class="bh-ib" ${attr} title="${label}" aria-label="${label}">${icon(ic, 18)}</button>`;
   const body = `<div class="bh-wrap bh-read" data-bh-read>
     <div class="bh-read-bar">
-      <a class="bh-read-back" href="/" data-bh-read-back>‹ 돌아가기</a>
-      <b class="bh-read-t" data-bh-read-title>기사 읽기</b>
+      <a class="bh-ib" href="/" data-bh-read-back title="돌아가기" aria-label="돌아가기">${icon('back', 20)}</a>
+      <div class="bh-read-tt"><b class="bh-read-t" data-bh-read-title>기사 읽기</b><small data-bh-read-src></small></div>
       <div class="bh-read-act">
-        <button type="button" class="bh-btn" data-bh-share="native">공유</button>
-        <button type="button" class="bh-btn" data-bh-share="copy">링크 복사</button>
-        <a class="bh-btn" data-bh-share="fb" target="_blank" rel="noopener">페이스북</a>
-        <a class="bh-btn" data-bh-share="x" target="_blank" rel="noopener">X</a>
-        <a class="bh-btn" data-bh-read-origin target="_blank" rel="noopener nofollow">원문 새 창</a>
+        ${ib('data-bh-share="native"', 'share', '공유')}
+        ${ib('data-bh-share="copy"', 'link', '링크 복사')}
+        ${ib('data-bh-share="fb"', 'fb', '페이스북에 공유', 'a')}
+        ${ib('data-bh-share="x"', 'x', 'X에 공유', 'a')}
+        <a class="bh-ib" data-bh-read-origin target="_blank" rel="noopener nofollow" title="원문 새 창" aria-label="원문 새 창">${icon('ext', 18)}</a>
+        <button type="button" class="bh-ib" data-bh-read-wide title="넓게 보기" aria-label="넓게 보기" aria-pressed="false"><span class="i-on">${icon('expand', 18)}</span><span class="i-off">${icon('shrink', 18)}</span></button>
       </div>
     </div>
+    <div class="bh-read-copied" data-bh-read-copied hidden>링크를 복사했습니다</div>
     <iframe class="bh-read-frame" title="기사 원문" data-bh-read-frame referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms"></iframe>
-    <p class="bh-hint" data-bh-read-note>원문은 정책브리핑(korea.kr)에서 가져와 보여 드립니다. 글·사진의 권리는 원 게시처에 있습니다. 화면이 비어 있으면 위의 '원문 새 창'을 눌러 주세요.</p>
+    <div class="bh-read-blocked" data-bh-read-blocked hidden>
+      <img data-bh-og="image" alt="" referrerpolicy="no-referrer" hidden />
+      <div class="bh-read-pv">
+        <small data-bh-read-host></small>
+        <h2 data-bh-og="title"></h2>
+        <p data-bh-og="desc"></p>
+        <a class="bh-btn accent" data-bh-read-go target="_blank" rel="noopener nofollow">원문 이어 읽기 ${icon('ext', 16)}</a>
+        <p class="bh-hint">이 언론사는 다른 사이트 안에서 기사 보기를 막아 두어 요약만 보여 드립니다. 공유 버튼은 그대로 쓸 수 있습니다.</p>
+      </div>
+    </div>
+    <p class="bh-hint bh-read-note" data-bh-read-note>글·사진의 권리는 원 게시처에 있습니다. 화면이 비어 있으면 ${icon('ext', 13)} 원문 새 창을 눌러 주세요.</p>
   </div>`;
   return layout({
     title: `기사 읽기 | ${site.name}`,
-    description: '정책브리핑 정책 뉴스를 비즈헬프 안에서 읽고 공유하세요.',
+    description: '사업자 뉴스와 정책브리핑 기사를 비즈헬프 안에서 읽고 공유하세요.',
     path: '/read/',
     body,
     robots: 'noindex, follow',
+    bodyClass: 'bh-reading',
+    slim: true,
   });
 }
 

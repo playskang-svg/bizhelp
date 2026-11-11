@@ -8,6 +8,8 @@
   const digits = (s) => String(s == null ? '' : s).replace(/\D/g, '');
   const fmtBno = (n) => { n = digits(n); return n.length === 10 ? `${n.slice(0, 3)}-${n.slice(3, 5)}-${n.slice(5)}` : n; };
   const fmtDate = (d) => (d && d.length >= 8 ? `${d.slice(0, 4)}.${d.slice(4, 6)}.${d.slice(6, 8)}` : d && d.length === 6 ? `${d.slice(0, 4)}.${d.slice(4, 6)}` : '-');
+  // 기사 링크는 모두 우리 읽기 화면(/read/)으로. s 는 뉴스 API 가 붙인 서명(정책브리핑 기사는 없음)
+  const readHref = (x) => esc(`/read/?u=${encodeURIComponent(x.link)}&t=${encodeURIComponent(x.title)}${x.s ? `&s=${encodeURIComponent(x.s)}` : ''}${x.source ? `&src=${encodeURIComponent(x.source)}` : ''}`);
   const won = (n) => (n == null || isNaN(n) ? '-' : Math.round(n).toLocaleString('ko-KR'));
   const man = (n) => (n == null || isNaN(n) ? '-' : Math.round(n / 10000).toLocaleString('ko-KR'));
   const skel = (n) => Array.from({ length: n || 4 }, () => '<div class="bh-skel"></div>').join('');
@@ -148,10 +150,7 @@
         withImg.push(...more.filter((x) => x.image && !seen.has(x.title)).slice(0, n - withImg.length));
       }
       const rest = j.items.filter((x) => !withImg.includes(x)).slice(0, box.dataset.stack ? 5 : 8);
-      // 정책브리핑 기사는 우리 틀(/read/) 안에서, 그 밖은 새 창
-      const go = (x) => /^https:\/\/www\.korea\.kr\//.test(x.link)
-        ? `href="/read/?u=${encodeURIComponent(x.link)}&t=${encodeURIComponent(x.title)}"`
-        : `href="${esc(x.link)}" target="_blank" rel="noopener nofollow"`;
+      const go = (x) => `href="${readHref(x)}"`; // 모든 기사는 우리 틀(/read/) 안에서
       box.innerHTML = `<div class="bh-nw${box.dataset.stack ? ' stack' : ''}"><div class="bh-nw-th">${withImg.map((x) => `<a class="th" ${go(x)}><img src="${esc(x.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'" /><span>${esc(x.title)}</span><small>${esc(x.source)}${x.date ? ' · ' + esc(x.date) : ''}</small></a>`).join('')}</div>
         <ul class="bh-list">${rest.map((x) => `<li><a ${go(x)}><span class="t">${esc(x.title)}</span><span class="d">${esc(x.source)}</span></a></li>`).join('')}</ul></div>${key.startsWith('policy:') ? '<p class="bh-hint">출처: 정책브리핑(korea.kr). 사진·글의 권리는 원 게시처에 있습니다.</p>' : ''}`;
     }).catch(() => {
@@ -175,7 +174,7 @@
     const show = (k) => {
       $$('[data-bh-nc]').forEach((x) => x.classList.toggle('on', x.dataset.bhNc === k && x.classList.contains('bh-tab')));
       const list = k === 'all' ? all : all.filter((x) => x.cat === k);
-      grid.innerHTML = list.map((x) => `<a class="bh-ncard" href="${esc(x.link)}" target="_blank" rel="noopener nofollow">
+      grid.innerHTML = list.map((x) => `<a class="bh-ncard" href="${readHref(x)}">
         <span class="im">${x.image ? `<img src="${esc(x.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${esc(x.source)}'))" />` : esc(x.source)}</span>
         <span class="c">${esc(label(x.cat))}</span><b>${esc(x.title)}</b><small>${esc(x.source)}</small></a>`).join('') || '<p class="bh-hint">기사가 없습니다.</p>';
       if (k !== 'all' || location.search.includes('c=')) history.replaceState(null, '', k === 'all' ? location.pathname : `?c=${k}`);
@@ -208,29 +207,49 @@
   }
 
   // ---------- 기사 읽기 (/read/?u=원문&t=제목) ----------
+  // 원문 확인(/api/read)이 액자 허용이면 iframe, 막혀 있으면 '원문 기사 열기' 버튼. 공유는 이 화면 주소.
   const rd = $('[data-bh-read]');
   if (rd) {
     const sp = new URLSearchParams(location.search);
-    let u = ''; try { const x = new URL(sp.get('u') || ''); if (x.protocol === 'https:' && /(^|\.)korea\.kr$/.test(x.hostname)) u = x.href; } catch (e) { /* 잘못된 주소 */ }
+    const u = sp.get('u') || '';
     const title = (sp.get('t') || '').slice(0, 120) || '기사 읽기';
-    const frame = $('[data-bh-read-frame]', rd), origin = $('[data-bh-read-origin]', rd);
-    if (!u) {
-      frame.remove(); $('[data-bh-read-note]', rd).textContent = '열 수 없는 주소입니다. 정책브리핑(korea.kr) 기사만 이곳에서 열 수 있습니다.'; origin.remove();
-    } else {
-      frame.src = u; origin.href = u;
-      $('[data-bh-read-title]', rd).textContent = title;
-      document.title = `${title} | 비즈헬프`;
-    }
+    const frame = $('[data-bh-read-frame]', rd), origin = $('[data-bh-read-origin]', rd), blocked = $('[data-bh-read-blocked]', rd);
+    $('[data-bh-read-title]', rd).textContent = title;
+    document.title = `${title} | 비즈헬프`;
+    const fail = (msg) => { frame.remove(); origin.remove(); blocked.hidden = false; blocked.innerHTML = `<p>${esc(msg)}</p><a class="bh-btn" href="/news/">사업자 뉴스 보기</a>`; };
+    api(`/api/read?u=${encodeURIComponent(u)}&s=${encodeURIComponent(sp.get('s') || '')}`).then((j) => {
+      $('[data-bh-read-src]', rd).textContent = sp.get('src') || j.host;
+      origin.href = u;
+      if (j.frame) { frame.src = u; return; }
+      // 액자가 막힌 언론사: 그 언론사가 공유용으로 공개한 제목·요약·대표사진 미리보기 + 원문 버튼
+      frame.remove();
+      blocked.hidden = false;
+      const og = j.og || {};
+      $('[data-bh-read-host]', rd).textContent = sp.get('src') || j.host;
+      $('[data-bh-og="title"]', rd).textContent = og.title || title;
+      $('[data-bh-og="desc"]', rd).textContent = og.desc || '';
+      if (og.image) { const im = $('[data-bh-og="image"]', rd); im.src = og.image; im.hidden = false; im.onerror = () => { im.hidden = true; }; }
+      $('[data-bh-read-go]', rd).href = u;
+    }).catch((e) => fail(e.message));
     const here = location.href, enc = encodeURIComponent;
     $('[data-bh-share="fb"]', rd).href = `https://www.facebook.com/sharer/sharer.php?u=${enc(here)}`;
     $('[data-bh-share="x"]', rd).href = `https://twitter.com/intent/tweet?url=${enc(here)}&text=${enc(title)}`;
     const nb = $('[data-bh-share="native"]', rd); if (!navigator.share) nb.remove();
     else nb.addEventListener('click', () => navigator.share({ title, url: here }).catch(() => {}));
-    const cp = $('[data-bh-share="copy"]', rd);
+    const cp = $('[data-bh-share="copy"]', rd), done = $('[data-bh-read-copied]', rd);
     cp.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(here); cp.textContent = '복사했습니다'; } catch (e) { prompt('링크를 복사하세요', here); }
-      setTimeout(() => { cp.textContent = '링크 복사'; }, 1800);
+      try { await navigator.clipboard.writeText(here); done.hidden = false; setTimeout(() => { done.hidden = true; }, 1800); } catch (e) { prompt('링크를 복사하세요', here); }
     });
+    // 넓게 보기: 헤더·띠를 접고 액자를 화면 가득. 이 사람이 고른 상태는 다음 기사에도 이어진다
+    const wb = $('[data-bh-read-wide]', rd);
+    const wide = (on) => {
+      document.body.classList.toggle('bh-read-wide', on);
+      wb.setAttribute('aria-pressed', String(on)); wb.title = on ? '원래 크기로' : '넓게 보기'; wb.setAttribute('aria-label', wb.title);
+      try { localStorage.setItem('bh-read-wide', on ? '1' : ''); } catch (e) { /* 저장 불가 환경 */ }
+    };
+    let w0 = false; try { w0 = localStorage.getItem('bh-read-wide') === '1'; } catch (e) { /* 저장 불가 환경 */ }
+    wide(w0);
+    wb.addEventListener('click', () => wide(!document.body.classList.contains('bh-read-wide')));
     const back = $('[data-bh-read-back]', rd);
     back.addEventListener('click', (e) => { if (history.length > 1 && document.referrer.startsWith(location.origin)) { e.preventDefault(); history.back(); } });
   }
@@ -241,7 +260,7 @@
     const rel = (s) => { const d = new Date(s); if (isNaN(d)) return ''; const m = Math.round((Date.now() - d) / 60000); return m < 60 ? `${Math.max(m, 1)}분 전` : m < 1440 ? `${Math.round(m / 60)}시간 전` : `${d.getMonth() + 1}.${d.getDate()}`; };
     api('/api/news').then((j) => {
       if (j.demo) $('[data-bh-news-title]').insertAdjacentHTML('beforeend', demo(true));
-      newsEl.innerHTML = j.items.slice(0, 8).map((n) => `<li><a href="${esc(n.link)}" target="_blank" rel="noopener nofollow"><span class="t">${esc(n.title)}</span><span class="d">${rel(n.pubDate)}</span></a></li>`).join('') || '<li class="bh-hint">소식이 없습니다</li>';
+      newsEl.innerHTML = j.items.slice(0, 8).map((n) => `<li><a href="${readHref(n)}"><span class="t">${esc(n.title)}</span><span class="d">${rel(n.pubDate)}</span></a></li>`).join('') || '<li class="bh-hint">소식이 없습니다</li>';
     }).catch(() => {
       // 뉴스 키가 없으면: 홈 소식 카드는 뉴스 탭만 빼고 다음 탭을 연다, 다른 곳은 카드째 숨긴다
       const card = newsEl.closest('.bh-card'), tab = $('[data-bh-tab="news"]', card), next = tab && tab.nextElementSibling;

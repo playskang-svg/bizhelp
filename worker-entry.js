@@ -18,6 +18,17 @@ export default {
       u.pathname = '/biz/';
       return site.fetch(new Request(u, request), env, ctx);
     }
+    // 기사 읽기 화면을 공유하면 카톡·페이스북 미리보기에 기사 제목이 나오도록 제목 메타를 바꿔 준다
+    if (pathname === '/read/') {
+      const t = (new URL(request.url).searchParams.get('t') || '').slice(0, 120).trim();
+      const res = await site.fetch(request, env, ctx);
+      if (!t || !res.ok) return res;
+      const full = `${t} | 비즈헬프`;
+      return new HTMLRewriter()
+        .on('title', { element(e) { e.setInnerContent(full); } })
+        .on('meta[property="og:title"], meta[name="twitter:title"]', { element(e) { e.setAttribute('content', full); } })
+        .transform(res);
+    }
     return site.fetch(request, env, ctx);
   },
 };
