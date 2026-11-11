@@ -52,72 +52,63 @@
   const q = pm ? pm[1] : digits(new URLSearchParams(location.search).get('b_no'));
   // 예전 주소 /lookup/?b_no=… 는 상세 페이지로 보낸다
   if (!pm && location.pathname === '/lookup/' && validBizNo(q)) location.replace(`/biz/${q}`);
-  $$('form[data-bh-search]').forEach((f) => {
-    const i = f.querySelector('input');
-    if (q && (pm || location.pathname === '/lookup/')) i.value = fmtBno(q);
-    const sel = f.querySelector('select[name="by"]'); // 있으면 사업자번호·상호명·대표자 중 고른다
-    const byNum = () => !sel || sel.value === 'bno';
-    const sync = () => {
-      i.inputMode = byNum() ? 'numeric' : 'text';
-      i.placeholder = sel.value === 'bno' ? '사업자등록번호 10자리' : sel.value === 'name' ? '상호 앞부분  예) 비즈헬프' : '법인 대표자 이름';
+  // 모든 검색창 공통: data-by 가 bno|name|ceo 면 탭(data-bh-by)으로 고르고, auto 면 입력을 보고 정한다.
+  // 탭이 있어도 사업자번호 탭에 글자를 치면 상호명으로, 상호명·대표자 탭에 숫자를 치면 사업자번호로 알아서 바꾼다.
+  const FIND_PH = { bno: '사업자등록번호 10자리', name: '상호 앞부분  예) 비즈헬프', ceo: '법인 대표자 이름' };
+  const hasText = (v) => /[^\d\s-]/.test(v);
+  const sp0 = new URLSearchParams(location.search);
+  $$('form[data-bh-find]').forEach((f) => {
+    const i = f.querySelector('input'), box = f.parentElement;
+    const tabs = $$('[data-bh-by]', box);
+    const auto = f.dataset.by === 'auto';
+    // 안내 줄: 탭 상자는 전용 줄, 사이드바는 아래 안내 줄, 헤더는 입력칸 자리표시
+    const hint = $('[data-bh-find-hint]', box) || (f.classList.contains('bh-search') ? null : $('.bh-hint', box));
+    const say = (m, err) => {
+      if (hint) { hint.textContent = m; hint.classList.toggle('err', !!err); } else if (m) { i.value = ''; i.placeholder = m; }
+      if (err) i.focus();
     };
-    if (sel) {
-      sel.addEventListener('change', () => { i.value = ''; sync(); i.focus(); });
-      // 뒤로 가기·이동 때 브라우저가 선택 상자 값만 되살리므로 열릴 때도 문구를 맞춘다
-      sync();
-      addEventListener('pageshow', sync);
-    }
-    i.addEventListener('input', () => { if (byNum()) i.value = fmtBno(digits(i.value).slice(0, 10)); });
+    const setBy = (by, why) => {
+      f.dataset.by = by;
+      tabs.forEach((t) => { const on = t.dataset.bhBy === by; t.classList.toggle('on', on); t.setAttribute('aria-selected', String(on)); });
+      i.inputMode = by === 'bno' ? 'numeric' : 'text';
+      i.placeholder = FIND_PH[by];
+      if (hint && $('[data-bh-find-hint]', box)) say(why || '');
+    };
+    tabs.forEach((t) => t.addEventListener('click', () => { i.value = ''; setBy(t.dataset.bhBy); i.focus(); }));
+    // 열릴 때: 주소의 번호·검색어를 칸에 채우고 탭을 맞춘다 (뒤로 가기 때도 탭과 문구가 어긋나지 않게)
+    const fill = !auto || f.classList.contains('bh-search'); // 사이드바 칸은 비워 둔다
+    if (!fill) { /* 사이드바: 채우지 않음 */ } else if (location.pathname === '/search/' && sp0.get('q')) {
+      if (!auto) setBy(sp0.get('by') === 'ceo' ? 'ceo' : 'name');
+      i.value = sp0.get('q');
+    } else if (q && (pm || location.pathname === '/lookup/')) {
+      if (!auto) setBy('bno');
+      i.value = fmtBno(q);
+    } else if (!auto) setBy(f.dataset.by);
+    i.addEventListener('input', () => {
+      if (!auto) {
+        if (f.dataset.by === 'bno' && hasText(i.value)) setBy('name', '글자를 입력해서 상호명 검색으로 바꿨습니다.');
+        else if (f.dataset.by !== 'bno' && /^[\d\s-]{3,}$/.test(i.value)) setBy('bno', '숫자를 입력해서 사업자번호 검색으로 바꿨습니다.');
+      }
+      if (f.dataset.by === 'bno') i.value = fmtBno(digits(i.value).slice(0, 10));
+    });
     f.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (!byNum()) {
-        const v = i.value.trim();
-        if ([...v].length < 2) { i.value = ''; i.placeholder = '두 글자 이상 입력해 주세요'; i.focus(); return; }
-        location.href = `/search/?by=${sel.value}&q=${encodeURIComponent(v)}`;
+      const v = i.value.trim(), d = digits(v);
+      const by = auto ? (hasText(v) || !d ? 'name' : 'bno') : f.dataset.by;
+      if (by === 'bno') {
+        if (d.length !== 10) return say('사업자등록번호는 숫자 10자리입니다.', true);
+        if (!validBizNo(d)) return say('유효하지 않은 번호입니다. 다시 확인해 주세요.', true);
+        location.href = `/biz/${d}`;
         return;
       }
-      const d = digits(i.value);
-      if (!validBizNo(d)) {
-        const hint = f.parentElement.querySelector('.bh-hint');
-        const msg = d.length !== 10 ? '사업자등록번호는 숫자 10자리입니다.' : '유효하지 않은 번호입니다. 다시 확인해 주세요.';
-        if (hint && !f.classList.contains('bh-search')) { hint.className = 'bh-hint err'; hint.textContent = msg; } else { i.value = ''; i.placeholder = msg; }
-        i.focus();
-        return;
-      }
-      location.href = `/biz/${d}`;
+      if ([...v].length < 2) return say(auto ? '사업자번호 10자리나 상호를 두 글자 이상 입력해 주세요.' : '두 글자 이상 입력해 주세요.', true);
+      location.href = `/search/?by=${by}&q=${encodeURIComponent(v)}`;
     });
   });
   $$('[data-bh-recent]').forEach((el) => {
     const rc = recent.get();
     if (rc.length) el.innerHTML = '최근 조회: ' + rc.map((b) => `<a href="/biz/${b}">${fmtBno(b)}</a>`).join(' · ');
   });
-
-  // ---------- 홈 히어로: 검색 탭(사업자번호·상호명·대표자) ----------
-  const hs = $('[data-bh-home-search]');
-  if (hs) {
-    const inp = hs.querySelector('input'), hint = $('[data-bh-home-hint]');
-    let by = 'bno';
-    $$('[data-bh-htab]').forEach((t) => t.addEventListener('click', () => {
-      by = t.dataset.bhHtab;
-      $$('[data-bh-htab]').forEach((x) => { x.classList.toggle('on', x === t); x.setAttribute('aria-selected', String(x === t)); });
-      inp.placeholder = t.dataset.ph; inp.value = ''; inp.inputMode = by === 'bno' ? 'numeric' : 'text'; hint.textContent = ''; inp.focus();
-    }));
-    inp.addEventListener('input', () => { if (by === 'bno') inp.value = fmtBno(digits(inp.value).slice(0, 10)); });
-    hs.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const v = inp.value.trim();
-      const fail = (m) => { hint.className = 'bh-hint bh-hhint err'; hint.textContent = m; inp.focus(); };
-      if (by === 'bno') {
-        const d = digits(v);
-        if (d.length !== 10) return fail('사업자등록번호는 숫자 10자리입니다.');
-        if (!validBizNo(d)) return fail('유효하지 않은 번호입니다. 다시 확인해 주세요.');
-        location.href = `/biz/${d}`;
-      } else {
-        if (v.length < 2) return fail('두 글자 이상 입력해 주세요.');
-        location.href = `/search/?by=${by}&q=${encodeURIComponent(v)}`;
-      }
-    });
-  }
 
   // ---------- 홈: 가이드 탭 ----------
   $$('[data-bh-tab]').forEach((t) => t.addEventListener('click', () => {
@@ -366,8 +357,6 @@
   if (so) {
     const sp = new URLSearchParams(location.search);
     const by = sp.get('by') === 'ceo' ? 'ceo' : 'name', sq = (sp.get('q') || '').trim();
-    const f = $('[data-bh-name-search]');
-    f.by.value = by; f.q.value = sq;
     if ([...sq].length >= 2) {
       so.hidden = false; so.innerHTML = skel(5);
       api(`/api/biz/search?by=${by}&q=${encodeURIComponent(sq)}`).then((j) => {

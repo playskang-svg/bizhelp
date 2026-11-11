@@ -239,8 +239,8 @@ function header(activePath) {
   return `<header class="bh-hd">
   <div class="bh-wrap bh-hd-bar">
     <a href="/" class="bh-brand" aria-label="비즈헬프 홈">비즈<span>헬프</span></a>
-    ${home ? '<span class="bh-hide-m"></span>' : `<form class="bh-search" action="/lookup/" method="get" role="search" data-bh-search>
-      <input name="b_no" inputmode="numeric" autocomplete="off" placeholder="사업자등록번호로 휴·폐업 조회" aria-label="사업자등록번호" />
+    ${home ? '<span class="bh-hide-m"></span>' : `<form class="bh-search" action="/lookup/" method="get" role="search" data-bh-find data-by="auto">
+      <input name="b_no" autocomplete="off" placeholder="사업자번호 또는 상호명으로 조회" aria-label="사업자번호 또는 상호명" />
       <button type="submit" aria-label="조회">${icon('search', 20)}</button>
     </form>`}
     <div class="bh-hd-right">
@@ -425,11 +425,11 @@ const aiCard = () => `<section class="bh-card" style="--mo:9">
 const lookupCard = () => `<section class="bh-card bh-lookup-card" style="--mo:8">
       <div class="bh-card-h"><span class="bh-ci">${icon('id', 17)}</span><h2>사업자 조회</h2></div>
       <p class="bh-sub">거래처가 휴업·폐업했는지 국세청 기준으로 바로 확인합니다.</p>
-      <form class="bh-inrow" action="/lookup/" method="get" data-bh-search>
-        <input class="bh-inp" name="b_no" inputmode="numeric" placeholder="000-00-00000" aria-label="사업자등록번호" />
+      <form class="bh-inrow" action="/lookup/" method="get" data-bh-find data-by="auto">
+        <input class="bh-inp" name="b_no" autocomplete="off" placeholder="사업자번호 또는 상호명" aria-label="사업자번호 또는 상호명" />
         <button class="bh-btn">조회</button>
       </form>
-      <p class="bh-hint" data-bh-recent>하이픈(-) 없이 입력해도 됩니다.</p>
+      <p class="bh-hint" data-bh-recent>번호는 하이픈 없이, 상호는 앞부분만 입력해도 됩니다.</p>
     </section>`;
 
 const indicatorCard = () => `<section class="bh-card" style="--mo:3">
@@ -480,9 +480,21 @@ function guideTabs() {
 // 홈 히어로: 검색 탭 + 큰 검색창 + 바로가기 (비즈당 화면 구성 참고, 문구·아이콘은 자체)
 const HOME_TABS = [
   ['bno', '사업자번호', '사업자등록번호 10자리'],
-  ['name', '상호명', '상호 일부  예) 비즈헬프'],
+  ['name', '상호명', '상호 앞부분  예) 비즈헬프'],
   ['ceo', '대표자', '법인 대표자 이름'],
 ];
+// 검색 탭 버튼 (홈·조회·상세·검색 결과 공통). 입력 내용에 맞춰 portal.js 가 탭을 자동으로 바꾼다
+const findTabs = (by, cls = '') => `<div class="bh-htabs${cls}" role="tablist">${HOME_TABS.map(([k, label]) => `<button type="button" class="bh-htab${k === by ? ' on' : ''}" data-bh-by="${k}" role="tab" aria-selected="${k === by}">${label}</button>`).join('')}</div>`;
+// 카드 안 검색 상자: 탭 + 입력칸 + 버튼 + 안내 한 줄
+function findBox(by = 'bno', btn = '조회하기') {
+  const ph = HOME_TABS.find(([k]) => k === by)[2];
+  return `${findTabs(by, ' bh-htabs-l')}
+        <form class="bh-inrow" action="/search/" method="get" role="search" data-bh-find data-by="${by}">
+          <input class="bh-inp" name="q" autocomplete="off"${by === 'bno' ? ' inputmode="numeric"' : ''} placeholder="${ph}" aria-label="검색어" />
+          <button class="bh-btn accent">${btn}</button>
+        </form>
+        <p class="bh-hint" data-bh-find-hint></p>`;
+}
 const HOME_ICONS = [
   ['사업자조회', '/lookup/', 'id'],
   ['세무서', 'https://www.nts.go.kr/nts/ad/cmmn/selectAdList.do?mi=40016', 'doc'],
@@ -497,18 +509,17 @@ const HOME_ICONS = [
 ];
 
 function homeHero() {
-  const tabs = HOME_TABS.map(([k, label, ph], i) => `<button type="button" class="bh-htab${i ? '' : ' on'}" data-bh-htab="${k}" data-ph="${ph}" role="tab" aria-selected="${i ? 'false' : 'true'}">${label}</button>`).join('');
   const icons = HOME_ICONS.map(([label, href, ic]) => `<a href="${href}"><span class="ic">${icon(ic, 22)}</span>${label}</a>`).join('');
   return `<section class="bh-hero" aria-label="사업자 조회">
   <div class="bh-wrap">
     <h1 class="bh-sr">비즈헬프 — 사업자 조회와 사업자 실무 도구</h1>
-    <div class="bh-htabs" role="tablist">${tabs}</div>
-    <form class="bh-hsearch" action="/lookup/" method="get" role="search" data-bh-home-search>
+    ${findTabs('bno')}
+    <form class="bh-hsearch" action="/search/" method="get" role="search" data-bh-find data-by="bno">
       <span class="b" aria-hidden="true">B</span>
-      <input name="q" autocomplete="off" placeholder="사업자등록번호 10자리" aria-label="검색어" />
+      <input name="q" autocomplete="off" inputmode="numeric" placeholder="사업자등록번호 10자리" aria-label="검색어" />
       <button type="submit" aria-label="조회">${icon('search', 24)}</button>
     </form>
-    <p class="bh-hint bh-hhint" data-bh-home-hint></p>
+    <p class="bh-hint bh-hhint" data-bh-find-hint></p>
     <nav class="bh-hicons" aria-label="바로가기">${icons}<a href="/menu/"><span class="ic">${icon('grid', 22)}</span>전체</a></nav>
   </div>
 </section>`;
@@ -606,11 +617,7 @@ export function bizPage() {
     <div class="bh-main">
       <section class="bh-card" data-bh-lookup-form>
         <h1 class="bh-title">사업자 상세 조회</h1>
-        <form class="bh-inrow" action="/lookup/" method="get" data-bh-search>
-          <select class="bh-inp" name="by" aria-label="검색 기준" style="flex:0 0 120px"><option value="bno">사업자번호</option><option value="name">상호명</option><option value="ceo">법인 대표자</option></select>
-          <input class="bh-inp" name="b_no" inputmode="numeric" placeholder="사업자등록번호 10자리" aria-label="검색어" />
-          <button class="bh-btn accent">조회하기</button>
-        </form>
+        ${findBox('bno')}
         <p class="bh-hint" data-bh-recent></p>
         <p style="margin:12px 0 0;font-weight:600"><span data-bh-x="sumname"></span><span data-bh-x="summary"></span></p>
       </section>
@@ -642,11 +649,7 @@ export function searchPage() {
     <div class="bh-main">
       <section class="bh-card">
         <h1 class="bh-title" data-bh-search-title>사업자 찾기</h1>
-        <form class="bh-inrow" action="/search/" method="get" data-bh-name-search>
-          <select class="bh-inp" name="by" aria-label="검색 기준" style="flex:0 0 130px"><option value="name">상호명</option><option value="ceo">법인 대표자</option></select>
-          <input class="bh-inp" name="q" placeholder="상호 앞부분  예) 비즈헬프" aria-label="검색어" />
-          <button class="bh-btn accent">찾기</button>
-        </form>
+        ${findBox('name', '찾기')}
         <p class="bh-hint">상호는 앞부분이 같은 곳을 찾습니다. 대표자 이름 검색은 법인만 됩니다(개인사업자 대표자는 가려서 보관합니다).</p>
       </section>
       <section class="bh-card" data-bh-search-out hidden></section>
@@ -669,10 +672,7 @@ export function lookupPage() {
       <section class="bh-card" data-bh-lookup-form>
         <h1 class="bh-title">사업자등록번호 조회 · 휴폐업 확인</h1>
         <p class="bh-sub" style="margin:0 0 16px">국세청에 등록된 계속·휴업·폐업 상태와 과세유형, 국민연금 기준 직원 수를 무료로 확인합니다.</p>
-        <form class="bh-inrow" action="/lookup/" method="get" data-bh-search>
-          <input class="bh-inp" name="b_no" inputmode="numeric" placeholder="사업자등록번호 10자리" aria-label="사업자등록번호" />
-          <button class="bh-btn accent">조회하기</button>
-        </form>
+        ${findBox('bno')}
         <p class="bh-hint" data-bh-recent>하이픈(-) 없이 입력해도 됩니다.</p>
       </section>
       <section class="bh-card" data-bh-nts hidden></section>
