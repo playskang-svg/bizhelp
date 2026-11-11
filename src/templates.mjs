@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { site, categories, nav, automationService, serviceBarSlides } from '../site.config.mjs';
@@ -69,6 +70,8 @@ const QUICK_MENU = [
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rawCss = fs.readFileSync(path.resolve(__dirname, '../assets/site.css'), 'utf8');
+// portal.js 는 브라우저가 1년 캐시하므로 내용이 바뀔 때마다 주소(?v=)도 바뀌게 한다
+const PORTAL_V = createHash('sha1').update(fs.readFileSync(path.resolve(__dirname, '../assets/portal.js'))).digest('hex').slice(0, 8);
 // 글별 SNS 공유 카드(scripts/build-og.mjs 생성) — 없으면 대표 사진으로 대체
 const ogCards = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../data/og.json'), 'utf8'));
 const snsCard = Object.fromEntries(sns.map((s) => [s.slug, s.card]));
@@ -307,7 +310,7 @@ ${head({ title, description, path, ogImage, preloadImage, jsonLd, robots, extraH
 ${header(path)}
 ${body}
 ${slim ? slimFooter() : footer()}
-<script src="/js/portal.js" defer></script>
+<script src="/js/portal.js?v=${PORTAL_V}" defer></script>
 </body>
 </html>`;
 }
