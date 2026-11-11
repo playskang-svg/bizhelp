@@ -4,13 +4,23 @@
 //   ['kv', ['라벨', '라벨|기본값'], {wide, tall}], ['grid', ['열:폭', '금액:12#'], 빈 줄 수 | 행 배열], ['sign', ['갑','을'], 'biz'|'person'|'simple']
 //   sheet: { top: ['라벨'], cols: ['열:폭', '금액:12#', '합계:12#=C{r}*D{r}'], rows: 줄 수 | 행 배열, total: true|[열], notes: [] }
 
+// 분류 순서는 사업의 흐름(창업 → 돈 관리 → 사람 → 거래 → 일상 업무)을 따른다
 export const FORM_CATS = [
-  { slug: 'hr', label: '인사·노무', desc: '채용부터 퇴사까지 직원 관리에 쓰는 서식' },
-  { slug: 'contract', label: '계약·거래', desc: '견적·발주·계약과 거래를 증명하는 서식' },
-  { slug: 'tax', label: '세무·회계', desc: '지출·입금·세금계산서와 장부 정리 서식' },
-  { slug: 'work', label: '업무·보고', desc: '사내 공문·보고서·관리대장 서식' },
-  { slug: 'startup', label: '창업·폐업·임대', desc: '개업·폐업 준비와 상가 임대차 서식' },
+  { slug: 'startup', label: '창업·임대·폐업', desc: '사업 계획, 상가 임대차, 개업과 폐업 준비' },
+  { slug: 'tax', label: '세무·장부', desc: '부가세·원천세 정리, 장부와 지출 증빙' },
+  { slug: 'hr', label: '직원·노무', desc: '채용 → 근무 → 급여 → 퇴사 순서로 쓰는 서식' },
+  { slug: 'contract', label: '거래·계약', desc: '견적·발주에서 납품·검수·분쟁까지' },
+  { slug: 'work', label: '사내 문서·관리', desc: '보고서·회의록·공문과 재고·고객 관리' },
 ];
+
+// 분류 안 순서: 실제로 쓰는 차례대로 (아래 목록에 없는 서식이 있으면 빌드가 멈춘다)
+const ORDER = {
+  startup: ['simple-business-plan', 'startup-funding-plan', 'lease-checklist', 'opening-checklist', 'monthly-pnl', 'lease-termination-notice', 'restoration-confirmation', 'closing-checklist'],
+  tax: ['vat-sales-purchase', 'withholding-33-ledger', 'tax-invoice-request', 'cash-book', 'accounts-receivable-ledger', 'card-expense-report', 'expense-resolution', 'deposit-slip', 'receipt', 'payment-confirmation'],
+  hr: ['job-description', 'interview-evaluation', 'labor-contract', 'fixed-term-contract', 'part-time-contract', 'employee-privacy-consent', 'guarantee-of-identity', 'employee-register', 'attendance-record', 'wage-ledger', 'payslip', 'annual-leave-ledger', 'leave-request', 'duty-assignment', 'performance-review', 'appointment-letter', 'written-apology', 'employment-certificate', 'career-certificate', 'recommendation-letter', 'severance-calculator', 'resignation'],
+  contract: ['quotation', 'purchase-order', 'supply-contract', 'freelance-service-contract', 'nda', 'mou', 'transaction-statement', 'delivery-confirmation', 'inspection-confirmation', 'transaction-fact-confirmation', 'security-pledge', 'power-of-attorney', 'seal-use-notice', 'loan-agreement', 'cash-custody-receipt', 'pledge-memo', 'settlement-agreement', 'certified-letter'],
+  work: ['work-log', 'weekly-report', 'meeting-minutes', 'draft-proposal', 'official-letter', 'cooperation-request', 'business-trip-report', 'daily-work-report', 'inventory-sheet', 'customer-ledger', 'customer-privacy-consent', 'emergency-contacts', 'handover', 'explanation-letter', 'business-proposal', 'obituary-notice'],
+};
 
 // 정부가 정한 원본 서식은 다시 만들지 않고 받는 곳을 알려 준다
 export const OFFICIAL = {
@@ -27,7 +37,7 @@ export const OFFICIAL = {
 const D = ['date'];
 const BIZ2 = ['sign', ['갑', '을']];
 
-export const forms = [
+const ALL = [
   // ───────────── 인사·노무 ─────────────
   {
     slug: 'resignation',
@@ -1372,3 +1382,10 @@ export const forms = [
     },
   },
 ];
+
+export const forms = FORM_CATS.flatMap((c) => ORDER[c.slug].map((slug) => {
+  const f = ALL.find((x) => x.slug === slug && x.cat === c.slug);
+  if (!f) throw new Error(`서식 순서표에 있는데 서식이 없음: ${c.slug}/${slug}`);
+  return f;
+}));
+if (forms.length !== ALL.length) throw new Error(`순서표에 빠진 서식: ${ALL.filter((x) => !forms.includes(x)).map((x) => x.slug).join(', ')}`);

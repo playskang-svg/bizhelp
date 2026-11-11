@@ -27,3 +27,12 @@ test('급여명세서 실지급액 수식이 지급 합계 − 공제 합계를 
   assert.match(ws, /<c r="C22"[^>]*><f>SUM\(C16:C21\)<\/f>/);
   assert.match(ws, /<c r="C23"[^>]*><f>C15-C22<\/f>/);
 });
+
+test('모든 서식의 미리보기와 파일 맨 아래에 출처 bizhelp.kr', () => {
+  for (const f of forms) {
+    assert.ok(previewHtml(f).includes('출처: bizhelp.kr'), f.slug);
+    const parts = unzip(fileBuffer(f));
+    const main = parts['word/document.xml'] || parts['xl/worksheets/sheet1.xml'];
+    assert.ok(main.includes('출처: bizhelp.kr'), f.slug);
+  }
+});

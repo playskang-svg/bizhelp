@@ -1,7 +1,8 @@
 // 자료실 서식 데이터(data/forms.mjs) → 공통 형태 → HTML 미리보기 / .docx / .xlsx
 import { docx, xlsx } from './ooxml.mjs';
 
-export const FILE_FOOTER = '비즈헬프(bizhelp.kr) 무료 서식 · 일반 견본이므로 상황에 맞게 고쳐 쓰세요.';
+// 미리보기·인쇄(PDF)·내려받은 파일 맨 아래에 모두 들어간다
+export const FILE_FOOTER = '출처: bizhelp.kr (비즈헬프 무료 서식) · 일반 견본이므로 상황에 맞게 고쳐 쓰세요.';
 const BLANK_DATE = '20　　년　　월　　일';
 const SIGN_PRESETS = {
   biz: ['상호 또는 성명', '사업자등록번호(생년월일)', '주소', '대표자*'],
