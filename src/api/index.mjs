@@ -1,5 +1,5 @@
 // bizhelp.kr /api/* 라우터 — worker-entry.js 에서 호출
-// 비밀키(Cloudflare Workers 시크릿): DATA_GO_KEY, ECOS_API_KEY, OPINET_API_KEY, NAVER_CLIENT_ID, NAVER_CLIENT_SECRET
+// 비밀키(Cloudflare Workers 시크릿): DATA_GO_KEY, ECOS_API_KEY, OPINET_API_KEY, NAVER_CLIENT_ID, NAVER_CLIENT_SECRET (뉴스 키가 없으면 구글 뉴스 RSS)
 // 키가 없으면 각 API가 샘플 데이터(demo: true)를 돌려준다. 요청 내용은 저장·로그하지 않는다.
 import { error } from './util.mjs';
 import { bizStatus } from './biz-status.mjs';

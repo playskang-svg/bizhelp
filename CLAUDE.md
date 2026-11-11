@@ -44,7 +44,7 @@ npm run indexnow -- --days 2    # 최근 변경 URL IndexNow 제출 (배포 후)
 | `DATA_GO_KEY` | 공공데이터포털 — 국세청 사업자 상태조회 + 국민연금 가입 사업장 내역 (money.pinda.kr과 같은 키) |
 | `ECOS_API_KEY` | 한국은행 ECOS 환율·기준금리 |
 | `OPINET_API_KEY` | 오피넷 유가 |
-| `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` | 네이버 뉴스 검색 |
+| `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` | 네이버 뉴스 검색(사진 포함). 키가 없거나 실패하면 구글 뉴스 RSS(사진 없음)로 대신한다. 네이버 앱에 '검색' API가 켜져 있어야 한다(2026-11 기준 새 앱에는 신규 추가 불가) |
 
 money.pinda.kr 은 이 사이트로 301 리다이렉트한다(그쪽 worker 의 `MOVED` 표). 간편회계 앱(`money.pinda.kr/app`)만 남겨 두었다 — 자료가 그 도메인의 브라우저 저장소에 있어 이용자가 백업 파일로 옮겨야 하기 때문이다. 링크프라이스 배너(바로빌·한국정보인증·NICE)는 money.pinda.kr 로 등록돼 있어 뺐다. bizhelp.kr 을 링크프라이스에 등록한 뒤 `src/money/affiliate.js`에 다시 넣는다.
 
