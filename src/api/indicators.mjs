@@ -67,6 +67,8 @@ async function getBaseRate(key) {
 async function getOil(key) {
   const r = await fetchJson(`https://www.opinet.co.kr/api/avgAllPrice.do?out=json&code=${key}`);
   const list = r?.RESULT?.OIL || [];
+  // 승인 전 키 등은 빈 목록이 온다 — 조용히 버리지 말고 원인을 남긴다
+  if (!list.length) throw new Error(`빈 응답: ${JSON.stringify(r).slice(0, 120)}`);
   const pick = (cd, label) => {
     const o = list.find((x) => x.PRODCD === cd);
     return { key: cd, label, unit: '원/L', value: Number(o?.PRICE), diff: Number(o?.DIFF) || 0, date: o?.TRADE_DT };
