@@ -7,6 +7,7 @@ import { bizPage, searchPage, lookupPage, bulkPage, indicatorsPage, newsPage, me
 import { site } from '../site.config.mjs';
 import { buildMoney } from './build-money.mjs';
 import { buildForms } from './build-forms.mjs';
+import { buildConvert } from './build-convert.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -41,6 +42,9 @@ for (const url of money.indexable) pages.push([url]);
 
 // 서식 자료실 (목록 + 서식별 상세 + .docx/.xlsx 파일)
 for (const url of buildForms({ dist })) pages.push([url]);
+
+// 파일 변환 도구 + 영수증 정리기 (브라우저 안에서만 처리)
+for (const url of buildConvert({ root, dist })) pages.push([url]);
 
 // sitemap 에 새 페이지 추가 (이미 있으면 건너뜀)
 const smPath = path.join(dist, 'sitemap.xml');

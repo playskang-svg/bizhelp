@@ -44,6 +44,14 @@ export function formsIndexPage() {
       <div class="bh-tabs bh-ftabs" role="tablist">${tabs}</div>
       <p class="bh-hint" data-bh-fempty hidden>찾는 서식이 없습니다. 다른 낱말로 찾아보거나 <a href="/contact/">문의</a>로 필요한 서식을 알려 주세요.</p>
     </section>
+    <section class="bh-card">
+      <div class="bh-card-h"><span class="bh-ci">${icon('swap', 17)}</span><h2>서식과 함께 쓰는 도구</h2></div>
+      <div class="bh-tiles">
+        <a class="bh-tile" href="/convert/receipts/"><b>영수증 정리기</b><span>영수증 사진·금액을 모아 계정과목별 합계, 엑셀, 증빙 PDF로</span></a>
+        <a class="bh-tile" href="/convert/image-to-pdf/"><b>이미지를 PDF로</b><span>서명한 서식을 찍은 사진을 제출용 PDF로</span></a>
+        <a class="bh-tile" href="/convert/pdf-merge/"><b>PDF 합치기</b><span>계약서·사업자등록증·통장 사본을 한 파일로</span></a>
+      </div>
+    </section>
     ${sections}
     <section class="bh-card" id="official">
       <div class="bh-card-h"><span class="bh-ci">${icon('doc', 17)}</span><h2>정부 원본 서식은 여기서</h2></div>
