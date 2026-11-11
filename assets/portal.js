@@ -348,32 +348,50 @@
     set('sched', up.length ? up.map(([dt, t, s]) => `<div class="bh-dd"><span class="n">D-${Math.round((dt - today) / 86400000)}</span><span class="t">${t}<br /><span class="d">${dt.getFullYear()}.${dt.getMonth() + 1}.${dt.getDate()} · ${s}</span></span></div>`).join('') + '<p class="bh-hint">법정 기한 기준이며 주말이면 다음 영업일까지입니다. 업종·규모에 따라 달라질 수 있습니다.</p>' : '<p class="bh-hint">신고 일정이 없는 상태입니다.</p>');
   }
 
-  // ---------- 사업자 정보(공정위 통신판매 공개 자료) · 상호/대표자 찾기 ----------
+  // ---------- 사업자 정보(공정위 통신판매 · 근로복지공단 고용산재 · 금융위 기업기본정보) · 상호/대표자 찾기 ----------
   const stateCls = (s) => (s === '정상영업' ? 'active' : /휴업/.test(s || '') ? 'suspended' : 'closed');
+  const isCorpBno = (b) => { const m = Number(String(b).slice(3, 5)); return m >= 81 && m <= 88; };
+  // 세 자료를 한 표로: 법인 기업기본정보(c) > 통신판매(x) > 고용산재(s) 순으로 앞선 값을 쓴다
+  function renderInfo(el, bno, x, s, c) {
+    const name = (c && c.name) || (x && x.name) || (s && s.name);
+    if (!name) {
+      el.innerHTML = '<p>공개 자료에서 상호·대표자 정보를 찾지 못했습니다.</p><p class="bh-hint">통신판매업 신고, 고용·산재보험 가입(직원 고용), 금융위원회 기업기본정보(법인) 중 어디에도 없는 사업자입니다. 국세청 등록 상태는 위에서 확인할 수 있습니다.</p>';
+      return;
+    }
+    const corp = c ? true : x ? !!x.corp : s ? !!s.corp : isCorpBno(bno);
+    const ceo = (c && c.ceo) || (x && x.ceo) || '';
+    const addr = (c && c.address) || (x && x.addr) || (s && s.addr) || '';
+    document.title = `${name} 사업자등록번호 ${fmtBno(bno)} | 비즈헬프`;
+    const h1 = $('[data-bh-lookup-form] h1'); if (h1) h1.textContent = `${name} 사업자 정보`;
+    const sum = $('[data-bh-x="sumname"]'); if (sum) sum.innerHTML = `${esc(name)}${ceo ? ` (대표 ${esc(ceo)})` : ''}. `;
+    const row = (k, v) => (v ? `<dt>${k}</dt><dd>${v}</dd>` : '');
+    const src = [c && '금융위원회 기업기본정보', x && '공정거래위원회 통신판매사업자 공개 자료(매주 갱신)', s && '근로복지공단 고용·산재보험 가입 사업장(연 1회 갱신)'].filter(Boolean);
+    el.innerHTML = `<dl class="bh-kv">
+        ${row('상호', esc(name) + (c && c.nameEn ? ` <span class="bh-hint">${esc(c.nameEn)}</span>` : ''))}
+        ${row('대표자', ceo ? esc(ceo) + (corp ? '' : ' <span class="bh-badge">개인정보 보호로 일부 가림</span>') : '')}
+        ${row('구분', corp ? `법인${c && c.kind ? ` · ${esc(c.kind)}` : ''}${c && c.market ? ` · ${esc(c.market)}` : ''}${c && c.sme ? ' · 중소기업' : ''}` : '개인')}
+        ${row('법인등록번호', c && c.crno ? esc(c.crno.replace(/^(\d{6})(\d{7})$/, '$1-$2')) : '')}
+        ${row('설립일', c && c.established ? fmtDate(c.established) : '')}
+        ${row('사업장 주소', addr ? esc(addr) + (corp ? '' : ' <span class="bh-hint">(읍·면·동까지)</span>') : '')}
+        ${row('업종', esc((c && c.industry) || (s && s.ind) || ''))}
+        ${row('주요 사업', c && c.mainBiz ? esc(c.mainBiz) : '')}
+        ${row('직원 수', c && c.employees ? `${c.employees.toLocaleString('ko-KR')}명 <span class="bh-hint">(금융위 기업정보)</span>` : '')}
+        ${row('상시근로자', s && s.workers ? `${s.workers.toLocaleString('ko-KR')}명 <span class="bh-hint">(고용·산재보험${s.sites > 1 ? `, 사업장 ${s.sites}곳 합계` : ''})</span>` : '')}
+        ${row('고용·산재보험', s ? `${s.active ? '가입 중' : '소멸'}${s.est ? ` · 성립 ${fmtDate(s.est)}` : ''}` : '')}
+        ${row('홈페이지', c && c.homepage ? `<a href="${esc(c.homepage)}" target="_blank" rel="noopener nofollow">${esc(c.homepage.replace(/^https?:\/\//, ''))}</a>` : '')}
+        ${x ? row('통신판매 신고', `${fmtDate(x.reported)} · ${esc(x.office || '')}`) + row('통신판매 상태', `<span class="bh-st ${stateCls(x.state)}">${esc(x.state || '-')}</span>`) + row('판매 방식', esc(x.sale || '')) + row('취급 품목', esc(x.items || '')) : ''}
+      </dl>
+      <p class="bh-hint">자료: ${src.join(', ')}. 자료마다 갱신 시점이 달라 현재와 다를 수 있습니다.</p>`;
+  }
   function loadInfo(bno) {
     const el = $('[data-bh-x="info"]');
     if (!el) return;
     api(`/api/biz/info?b_no=${bno}`).then((j) => {
-      if (!j.found) {
-        el.innerHTML = '<p>공개 자료에서 상호·대표자 정보를 찾지 못했습니다.</p><p class="bh-hint">지금은 온라인 판매(통신판매업)를 신고한 사업자만 상호·대표자·주소가 나옵니다. 국세청 등록 상태는 위에서 확인할 수 있습니다.</p>';
-        return;
-      }
-      const x = j.info;
-      document.title = `${x.name} 사업자등록번호 ${fmtBno(bno)} | 비즈헬프`;
-      const h1 = $('[data-bh-lookup-form] h1'); if (h1) h1.textContent = `${x.name} 사업자 정보`;
-      const sum = $('[data-bh-x="sumname"]');
-      if (sum) sum.innerHTML = (`${esc(x.name)}${x.ceo ? ` (대표 ${esc(x.ceo)})` : ''}. `);
-      el.innerHTML = `<dl class="bh-kv">
-          <dt>상호</dt><dd>${esc(x.name)}</dd>
-          <dt>대표자</dt><dd>${esc(x.ceo || '-')}${x.corp ? '' : ' <span class="bh-badge">개인정보 보호로 일부 가림</span>'}</dd>
-          <dt>구분</dt><dd>${x.corp ? '법인' : '개인'}</dd>
-          <dt>사업장 주소</dt><dd>${esc(x.addr || '-')}${x.corp ? '' : ' <span class="bh-hint">(읍·면·동까지)</span>'}</dd>
-          <dt>통신판매 신고</dt><dd>${fmtDate(x.reported)} · ${esc(x.office || '')}</dd>
-          <dt>통신판매 상태</dt><dd><span class="bh-st ${stateCls(x.state)}">${esc(x.state || '-')}</span></dd>
-          ${x.sale ? `<dt>판매 방식</dt><dd>${esc(x.sale)}</dd>` : ''}
-          ${x.items ? `<dt>취급 품목</dt><dd>${esc(x.items)}</dd>` : ''}
-        </dl>
-        <p class="bh-hint">자료: 공정거래위원회 통신판매사업자 공개 자료(매주 갱신). 통신판매 신고일은 사업자등록일과 다를 수 있습니다. 내용이 다르면 공정위 통신판매사업자 조회에서 확인하세요.</p>`;
+      const x = j.found ? j.info : null, s = j.ins || null;
+      renderInfo(el, bno, x, s, null);
+      if (!isCorpBno(bno)) return;
+      // 법인이면 금융위 기업기본정보로 대표자·설립일·직원 수 등을 더한다 (상호로 찾고 사업자번호로 확인)
+      api(`/api/biz/corp?b_no=${bno}`).then((k) => { if (k.found) renderInfo(el, bno, x, s, k.corp); }).catch(() => {});
     }).catch((e) => { el.innerHTML = `<p class="bh-hint err">${esc(e.message)}</p>`; });
   }
   // 경영지표: 금감원 DART 공시(외부감사 대상 법인만). 공시 대상이 아니면 카드를 숨긴다
@@ -444,7 +462,7 @@
           ${r.invoiceAppliedAt ? `<dt>세금계산서 적용일</dt><dd>${fmtDate(r.invoiceAppliedAt)}</dd>` : ''}
           <dt>단위과세 전환</dt><dd>${r.unitTax ? '예' : '아니오'}</dd>
         </dl>
-        <p class="bh-hint">국세청 실시간 조회 결과입니다. 상호·대표자·매출은 국세청 상태조회에서 제공되지 않습니다.</p>`;
+        <p class="bh-hint">국세청 실시간 조회 결과입니다. 상호·대표자는 아래 사업자 정보에, 매출은 금융감독원 공시 대상 법인만 경영지표에 나옵니다.</p>`;
       fillExtra(r);
     }).catch((e) => {
       ntsEl.innerHTML = `<div class="bh-card-h">${ic}<h2>국세청 등록 상태</h2></div><p class="bh-hint err">${esc(e.message)}</p>`;

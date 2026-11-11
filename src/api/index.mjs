@@ -6,6 +6,7 @@ import { bizStatus } from './biz-status.mjs';
 import { bizNps } from './biz-nps.mjs';
 import { bizInfo, bizSearch } from './biz-info.mjs';
 import { bizDart } from './biz-dart.mjs';
+import { bizCorp } from './biz-corp.mjs';
 import { indicators } from './indicators.mjs';
 import { news } from './news.mjs';
 import { policy } from './policy.mjs';
@@ -17,6 +18,7 @@ const ROUTES = {
   'GET /api/biz/nps': bizNps,
   'GET /api/biz/info': bizInfo,
   'GET /api/biz/dart': bizDart,
+  'GET /api/biz/corp': bizCorp,
   'GET /api/biz/search': bizSearch,
   'GET /api/indicators': indicators,
   'GET /api/basket': basket,

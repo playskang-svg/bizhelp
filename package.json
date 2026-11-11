@@ -11,7 +11,7 @@
     "serve": "node scripts/serve.mjs",
     "indexnow": "node scripts/indexnow-submit.mjs",
     "sns": "node scripts/sns-post.mjs",
-    "test": "node --test tests/money/calc.test.mjs tests/money/store.test.mjs tests/news.test.mjs tests/forms.test.mjs tests/convert.test.mjs tests/market.test.mjs"
+    "test": "node --test tests/money/calc.test.mjs tests/money/store.test.mjs tests/news.test.mjs tests/forms.test.mjs tests/convert.test.mjs tests/market.test.mjs tests/biz-sources.test.mjs"
   },
   "devDependencies": {
     "sharp": "^0.35.5",
