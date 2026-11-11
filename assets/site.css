@@ -1845,3 +1845,29 @@ textarea.bh-inp { min-height: 170px; resize: vertical; font-size: 15px; font-var
 .bh-rc-sum td { text-align: right; font-variant-numeric: tabular-nums; }
 @media (max-width: 900px) { .bh-cv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .bh-cv-grid, .bh-rc-sum .g { grid-template-columns: 1fr; } }
+
+/* 장바구니 물가 · 금·원자재 (/indicators/) */
+.bh-bk-h { font-size: 13.5px; margin: 16px 0 8px; color: var(--ink); }
+.bh-bk-h:first-child { margin-top: 0; }
+.bh-bk-bars { display: flex; flex-direction: column; gap: 6px; }
+.bh-bk-row { display: grid; grid-template-columns: 74px 1fr 58px 104px; align-items: center; gap: 8px; font-size: 13px; }
+.bh-bk-row .bar { position: relative; height: 14px; background: var(--bh-soft); border-radius: 4px; }
+.bh-bk-row .bar::after { content: ''; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--bh-faint); }
+.bh-bk-row .bar i { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+.bh-bk-row .bar i.p { left: 50%; background: var(--bh-up); }
+.bh-bk-row .bar i.n { right: 50%; background: var(--bh-down); }
+.bh-bk-row b { text-align: right; font-variant-numeric: tabular-nums; }
+.bh-bk-row .s { font-size: 11.5px; color: var(--bh-faint); }
+.bh-bk-card .up, .bh-bk-row .up, .bh-bk-mv .up, .bh-bk-tbl .up { color: var(--bh-up); }
+.bh-bk-row .down, .bh-bk-mv .down, .bh-bk-tbl .down { color: var(--bh-down); }
+.bh-bk-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.bh-bk-mv { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.bh-bk-mv li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--bh-line); }
+.bh-bk-mv small, .bh-bk-tbl small { color: var(--bh-faint); font-size: 11.5px; margin-left: 4px; }
+.bh-bk-tbl td:first-child { text-align: left; }
+.bh-bk-go { margin-top: 12px; min-height: 40px; font-size: 13.5px; }
+.bh-sise { font-weight: 700; color: var(--accent); }
+.bh-cm-box { position: relative; }
+.bh-cm-box .d { font-size: 11.5px; color: var(--bh-faint); margin-top: 4px; }
+.bh-spark { display: block; width: 100%; height: 30px; margin-top: 6px; color: var(--accent); }
+@media (max-width: 560px) { .bh-bk-row { grid-template-columns: 64px 1fr 52px; } .bh-bk-row .s { display: none; } .bh-bk-two { grid-template-columns: 1fr; } }

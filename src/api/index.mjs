@@ -9,6 +9,7 @@ import { bizDart } from './biz-dart.mjs';
 import { indicators } from './indicators.mjs';
 import { news } from './news.mjs';
 import { policy } from './policy.mjs';
+import { basket, commodities } from './market.mjs';
 
 const ROUTES = {
   'GET /api/biz/status': bizStatus,
@@ -18,6 +19,8 @@ const ROUTES = {
   'GET /api/biz/dart': bizDart,
   'GET /api/biz/search': bizSearch,
   'GET /api/indicators': indicators,
+  'GET /api/basket': basket,
+  'GET /api/commodities': commodities,
   'GET /api/news': news,
   'GET /api/policy': policy,
 };

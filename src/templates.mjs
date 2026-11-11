@@ -741,6 +741,16 @@ export function indicatorsPage() {
         <div class="bh-ind-grid" data-bh-indicators="grid"><div class="bh-skel"></div><div class="bh-skel"></div></div>
         <p class="bh-hint" data-bh-ind-src></p>
       </section>
+      <section class="bh-card" id="basket" data-bh-basket>
+        <div class="bh-card-h"><span class="bh-ci">${icon('store', 17)}</span><h2>장바구니 물가</h2><a class="bh-more bh-sise" href="https://sise.pinda.kr/" target="_blank" rel="noopener">농산물 시세 전체 보기 ↗</a></div>
+        <p class="bh-sub" data-bh-basket-day>KAMIS 소매가격(전국 평균)을 평년과 비교합니다.</p>
+        <div data-bh-basket-body><div class="bh-skel"></div><div class="bh-skel"></div><div class="bh-skel"></div></div>
+      </section>
+      <section class="bh-card" id="commodities" data-bh-commod>
+        <div class="bh-card-h"><span class="bh-ci">${icon('coin', 17)}</span><h2>금·원자재 시세</h2></div>
+        <div data-bh-commod-body><div class="bh-skel"></div><div class="bh-skel"></div></div>
+        <p class="bh-hint" data-bh-commod-src></p>
+      </section>
       ${promoBanner()}
     </div>
     <aside class="bh-side">${lookupCard()}${ddayCard()}</aside>

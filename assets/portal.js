@@ -143,6 +143,46 @@
     }));
   }
 
+  // ---------- 장바구니 물가 (/indicators/): 분류별 평년 대비 막대 + 대표 품목 표 + 많이 오른·내린 품목 ----------
+  const bk = $('[data-bh-basket]');
+  if (bk) {
+    const sign = (v) => (v == null ? '-' : `${v > 0 ? '+' : ''}${v}%`);
+    const cls = (v) => (v == null ? '' : v > 3 ? 'up' : v < -3 ? 'down' : 'flat');
+    api('/api/basket').then((j) => {
+      $('[data-bh-basket-day]', bk).textContent = `${j.day.replace(/-/g, '.')} 조사 · KAMIS 소매가격(전국 평균) ${j.total}개 품목을 평년(최근 5년 같은 날 평균)과 비교했습니다.`;
+      const max = Math.max(10, ...j.cats.map((c) => Math.abs(c.vsAvg || 0)));
+      const bars = j.cats.map((c) => {
+        const w = Math.min(50, (Math.abs(c.vsAvg || 0) / max) * 50);
+        return `<div class="bh-bk-row"><span class="l">${esc(c.name)}</span><span class="bar"><i class="${c.vsAvg >= 0 ? 'p' : 'n'}" style="width:${w}%"></i></span><b class="${cls(c.vsAvg)}">${sign(c.vsAvg)}</b><span class="s">오름 ${c.up} · 내림 ${c.down}</span></div>`;
+      }).join('');
+      const tr = (x) => `<tr><td>${esc(x.name)}<small>${x.kind && x.kind !== x.name ? `${esc(x.kind)} · ` : ""}${esc(x.unit)}</small></td><td>${won(x.price)}원</td><td class="${cls(x.vsAvg)}">${sign(x.vsAvg)}</td><td class="${cls(x.vsYear)}">${sign(x.vsYear)}</td></tr>`;
+      const mv = (list) => list.map((x) => `<li><span>${esc(x.name)} <small>${x.kind !== x.name ? esc(x.kind) : ""}</small></span><b class="${cls(x.vsAvg)}">${sign(x.vsAvg)}</b></li>`).join('');
+      $('[data-bh-basket-body]', bk).innerHTML = `<h3 class="bh-bk-h">분류별 평년 대비 (평균 등락률)</h3><div class="bh-bk-bars">${bars}</div>
+        <div class="bh-bk-two"><div><h3 class="bh-bk-h">평년보다 많이 오른 품목</h3><ul class="bh-bk-mv">${mv(j.risers)}</ul></div><div><h3 class="bh-bk-h">평년보다 싼 품목</h3><ul class="bh-bk-mv">${mv(j.fallers)}</ul></div></div>
+        <h3 class="bh-bk-h">장바구니 대표 품목</h3>
+        <div class="bh-tbl"><table class="bh-bk-tbl"><thead><tr><th>품목</th><th>오늘</th><th>평년 대비</th><th>1년 전 대비</th></tr></thead><tbody>${j.basket.map(tr).join('')}</tbody></table></div>
+        <p class="bh-hint">출처: ${esc(j.source)} · 하루 한 번 오후에 갱신되는 조사값입니다.</p>
+        <a class="bh-btn ghost bh-bk-go" href="https://sise.pinda.kr/" target="_blank" rel="noopener">품목별 시세·추이는 시세핀다에서 ↗</a>`;
+    }).catch(() => { bk.hidden = true; });
+  }
+
+  // ---------- 금·원자재 시세 (/indicators/): 최근 12개월 꺾은선 ----------
+  const cm = $('[data-bh-commod]');
+  if (cm) {
+    const spark = (s) => {
+      if (!s || s.length < 2) return '';
+      const vs = s.map((p) => p.v), lo = Math.min(...vs), hi = Math.max(...vs), r = hi - lo || 1;
+      const pts = s.map((p, i) => `${(i / (s.length - 1)) * 100},${28 - ((p.v - lo) / r) * 26}`).join(' ');
+      return `<svg class="bh-spark" viewBox="0 0 100 30" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
+    };
+    const ym = (t) => (t && t.length === 6 ? `${t.slice(0, 4)}.${t.slice(4)}` : fmtDate(t));
+    const box = (x) => `<div class="bh-ind-box bh-cm-box"><div class="l">${esc(x.label)}</div><div class="v">${esc(num(x.value))}<span class="u">${esc(x.unit)}</span></div>${x.diffPct != null ? `<span class="bh-chg ${x.diffPct > 0 ? 'up' : x.diffPct < 0 ? 'down' : 'flat'}">${x.diffPct > 0 ? '▲' : x.diffPct < 0 ? '▼' : '–'} ${Math.abs(x.diffPct)}%</span>` : ''}${spark(x.series)}<div class="d">${esc(ym(x.date))}${x.date && x.date.length === 6 ? ' 월평균' : ''}</div></div>`;
+    api('/api/commodities').then((j) => {
+      $('[data-bh-commod-body]', cm).innerHTML = `<div class="bh-ind-grid">${[j.krxGold, ...j.items].filter(Boolean).map(box).join('')}</div>`;
+      $('[data-bh-commod-src]', cm).textContent = `${j.sources}. 국제 원자재는 한 달에 한 번 갱신되는 월평균값이며, 은(銀) 시세는 무료 공공 자료가 없어 넣지 않았습니다.`;
+    }).catch(() => { cm.hidden = true; });
+  }
+
   // ---------- 주제별 뉴스 상자 (홈): 썸네일 n개 + 제목 목록, 원문 언론사로 이동 ----------
   $$('[data-bh-newsbox]').forEach((box) => {
     const n = +box.dataset.n || 2;
