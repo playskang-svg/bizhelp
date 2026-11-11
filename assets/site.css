@@ -1772,8 +1772,6 @@ textarea.bh-inp { min-height: 170px; resize: vertical; font-size: 15px; font-var
 }
 .bh-tbl td { text-align: right; } .bh-tbl thead th:not(:first-child) { text-align: right; }
 
-/* 카드 안 검색 탭 (2026-11-11): 홈과 같은 탭을 왼쪽 정렬·작게. 빈 안내 줄은 숨김 */
-.bh-htabs-l { justify-content: flex-start; margin: 4px 0 10px; }
-.bh-htabs-l .bh-htab { font-size: 14.5px; padding: 6px 14px; }
+/* 검색 안내 줄 (2026-11-11): 비어 있으면 숨김 */
 [data-bh-find-hint]:empty { display: none; }
 [data-bh-find-hint] { margin-top: 8px; }

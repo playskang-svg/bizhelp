@@ -377,6 +377,9 @@
     const sp = new URLSearchParams(location.search);
     const by = sp.get('by') === 'ceo' ? 'ceo' : 'name', sq = (sp.get('q') || '').trim();
     if ([...sq].length >= 2) {
+      // 헤더 검색은 글자를 상호로 찾으니, 같은 말로 대표자(또는 상호) 검색을 다시 해 볼 링크를 둔다
+      const alt = by === 'ceo' ? 'name' : 'ceo';
+      $('[data-bh-search-alt]').innerHTML = `<a href="/search/?by=${alt}&q=${encodeURIComponent(sq)}">‘${esc(sq)}’을(를) ${alt === 'ceo' ? '법인 대표자 이름' : '상호'}으로 다시 찾기 →</a>`;
       so.hidden = false; so.innerHTML = skel(5);
       api(`/api/biz/search?by=${by}&q=${encodeURIComponent(sq)}`).then((j) => {
         $('[data-bh-search-title]').textContent = `‘${sq}’ ${by === 'ceo' ? '법인 대표자' : '상호'} 검색 결과`;

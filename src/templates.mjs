@@ -497,18 +497,8 @@ const HOME_TABS = [
   ['name', '상호명', '상호 앞부분  예) 비즈헬프'],
   ['ceo', '대표자', '법인 대표자 이름'],
 ];
-// 검색 탭 버튼 (홈·조회·상세·검색 결과 공통). 입력 내용에 맞춰 portal.js 가 탭을 자동으로 바꾼다
-const findTabs = (by, cls = '') => `<div class="bh-htabs${cls}" role="tablist">${HOME_TABS.map(([k, label]) => `<button type="button" class="bh-htab${k === by ? ' on' : ''}" data-bh-by="${k}" role="tab" aria-selected="${k === by}">${label}</button>`).join('')}</div>`;
-// 카드 안 검색 상자: 탭 + 입력칸 + 버튼 + 안내 한 줄
-function findBox(by = 'bno', btn = '조회하기') {
-  const ph = HOME_TABS.find(([k]) => k === by)[2];
-  return `${findTabs(by, ' bh-htabs-l')}
-        <form class="bh-inrow" action="/search/" method="get" role="search" data-bh-find data-by="${by}">
-          <input class="bh-inp" name="q" autocomplete="off"${by === 'bno' ? ' inputmode="numeric"' : ''} placeholder="${ph}" aria-label="검색어" />
-          <button class="bh-btn accent">${btn}</button>
-        </form>
-        <p class="bh-hint" data-bh-find-hint></p>`;
-}
+// 홈 검색 탭 버튼. 입력 내용에 맞춰 portal.js 가 탭을 자동으로 바꾼다. 다른 페이지는 헤더 검색창 하나로 조회한다
+const findTabs = (by) => `<div class="bh-htabs" role="tablist">${HOME_TABS.map(([k, label]) => `<button type="button" class="bh-htab${k === by ? ' on' : ''}" data-bh-by="${k}" role="tab" aria-selected="${k === by}">${label}</button>`).join('')}</div>`;
 const HOME_ICONS = [
   ['사업자조회', '/lookup/', 'id'],
   ['세무서', 'https://www.nts.go.kr/nts/ad/cmmn/selectAdList.do?mi=40016', 'doc'],
@@ -631,7 +621,6 @@ export function bizPage() {
     <div class="bh-main">
       <section class="bh-card" data-bh-lookup-form>
         <h1 class="bh-title">사업자 상세 조회</h1>
-        ${findBox('bno')}
         <p class="bh-hint" data-bh-recent></p>
         <p style="margin:12px 0 0;font-weight:600"><span data-bh-x="sumname"></span><span data-bh-x="summary"></span></p>
       </section>
@@ -663,7 +652,7 @@ export function searchPage() {
     <div class="bh-main">
       <section class="bh-card">
         <h1 class="bh-title" data-bh-search-title>사업자 찾기</h1>
-        ${findBox('name', '찾기')}
+        <p class="bh-hint" data-bh-search-alt>위쪽 검색창에 상호나 사업자번호를 넣어 찾으세요.</p>
         <p class="bh-hint">상호는 앞부분이 같은 곳을 찾습니다. 대표자 이름 검색은 법인만 됩니다(개인사업자 대표자는 가려서 보관합니다).</p>
       </section>
       <section class="bh-card" data-bh-search-out hidden></section>
@@ -686,8 +675,7 @@ export function lookupPage() {
       <section class="bh-card" data-bh-lookup-form>
         <h1 class="bh-title">사업자등록번호 조회 · 휴폐업 확인</h1>
         <p class="bh-sub" style="margin:0 0 16px">국세청에 등록된 계속·휴업·폐업 상태와 과세유형, 국민연금 기준 직원 수를 무료로 확인합니다.</p>
-        ${findBox('bno')}
-        <p class="bh-hint" data-bh-recent>하이픈(-) 없이 입력해도 됩니다.</p>
+        <p class="bh-hint" data-bh-recent>위쪽 검색창에 사업자번호(하이픈 없이)나 상호를 넣어 조회하세요.</p>
       </section>
       <section class="bh-card" data-bh-nts hidden></section>
       <section class="bh-card" data-bh-nps hidden></section>
