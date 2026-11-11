@@ -10,15 +10,17 @@ const FX = [
 
 export async function indicators({ request, env }) {
   return cached(request, 60 * 30, async () => {
+    const warn = []; // 실패 원인(키 값은 지움). 화면은 쓰지 않고 점검용으로만 응답에 싣는다
+    const note = (k) => (e) => { warn.push(`${k}: ${String(e?.message || e).split(env.ECOS_API_KEY || '\0').join('***').slice(0, 160)}`); return null; };
     const [fx, rate, oil] = await Promise.all([
-      env.ECOS_API_KEY ? getFx(env.ECOS_API_KEY).catch(() => null) : null,
-      env.ECOS_API_KEY ? getBaseRate(env.ECOS_API_KEY).catch(() => null) : null,
-      env.OPINET_API_KEY ? getOil(env.OPINET_API_KEY).catch(() => null) : null,
+      env.ECOS_API_KEY ? getFx(env.ECOS_API_KEY, note) : null,
+      env.ECOS_API_KEY ? getBaseRate(env.ECOS_API_KEY).catch(note('BASE')) : null,
+      env.OPINET_API_KEY ? getOil(env.OPINET_API_KEY).catch(note('OIL')) : null,
     ]);
     // 실제 값만 보여 준다. 하나도 없으면 '준비 중'(화면에서 카드 숨김). ?demo=1 이면 샘플.
     const items = [...(fx || []), ...(oil || []), ...(rate ? [rate] : [])].filter((x) => Number.isFinite(x.value));
     const wantDemo = new URL(request.url).searchParams.has('demo');
-    if (!items.length && !wantDemo) return json({ ok: false, error: '지표 연결을 준비하고 있습니다.' }, { status: 503 });
+    if (!items.length && !wantDemo) return json({ ok: false, error: '지표 연결을 준비하고 있습니다.', warn }, { status: 503 });
     const demo = !items.length;
     if (demo) items.push(...DEMO.fx, ...DEMO.oil, DEMO.rate);
     return json({
@@ -27,20 +29,29 @@ export async function indicators({ request, env }) {
       items,
       sources: '환율·금리: 한국은행 ECOS · 유가: 한국석유공사 오피넷',
       updatedAt: new Date().toISOString(),
+      warn,
     }, { maxAge: 1800 });
   });
 }
 
-async function getFx(key) {
+// 통화별로 하나씩 부른다: ECOS 가 같은 키의 동시 호출을 거절할 때가 있고, 한 통화 실패로 나머지까지 버리지 않기 위해서
+async function getFx(key, note) {
   const end = ymd();
   const start = ymd(new Date(Date.now() - 14 * 86400000));
-  return Promise.all(FX.map(async (f) => {
-    const r = await fetchJson(`https://ecos.bok.or.kr/api/StatisticSearch/${key}/json/kr/1/20/731Y001/D/${start}/${end}/${f.code}`);
-    const rows = r?.StatisticSearch?.row || [];
-    const last = rows.at(-1), prev = rows.at(-2);
-    const v = Number(last?.DATA_VALUE), p = Number(prev?.DATA_VALUE);
-    return { key: f.key, label: f.label, unit: f.unit, value: v, diff: prev ? round(v - p) : 0, date: last?.TIME };
-  }));
+  const out = [];
+  for (const f of FX) {
+    try {
+      const r = await fetchJson(`https://ecos.bok.or.kr/api/StatisticSearch/${key}/json/kr/1/20/731Y001/D/${start}/${end}/${f.code}`);
+      const rows = r?.StatisticSearch?.row || [];
+      if (!rows.length) throw new Error(r?.RESULT?.MESSAGE || '자료 없음');
+      const last = rows.at(-1), prev = rows.at(-2);
+      const v = Number(last.DATA_VALUE), p = Number(prev?.DATA_VALUE);
+      out.push({ key: f.key, label: f.label, unit: f.unit, value: v, diff: prev ? round(v - p) : 0, date: last.TIME });
+    } catch (e) {
+      note(f.key)(e);
+    }
+  }
+  return out;
 }
 
 async function getBaseRate(key) {
