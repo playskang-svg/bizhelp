@@ -528,7 +528,7 @@ function newsCard() {
   const gHref = (g) => `/guide/${g.slug}/`;
   const gImg = (g) => `/m/img/guide/${g.slug}.webp`;
   return `<section class="bh-card bh-news" style="--mo:2">
-        <div class="bh-card-h"><span class="bh-ci">${icon('news', 17)}</span><h2>오늘의 사업자 소식</h2></div>
+        <div class="bh-card-h"><span class="bh-ci">${icon('news', 17)}</span><h2>오늘의 사업자 소식</h2><a class="bh-more" href="/news/">더보기 ›</a></div>
         <div class="bh-tabs" role="tablist">
           <button type="button" class="bh-tab on" data-bh-tab="policy:all">정책 뉴스</button>
           <button type="button" class="bh-tab" data-bh-tab="biz">사업자 뉴스</button>
@@ -740,6 +740,39 @@ export function indicatorsPage() {
     path: '/indicators/',
     body,
     jsonLd: [breadcrumbLd([{ name: '홈', path: '/' }, { name: '오늘의 지표', path: '/indicators/' }])],
+  });
+}
+
+// 사업자 뉴스 모아 보기 (/news/): 분류별 네이버 뉴스를 portal.js 가 불러와 카드로 채운다. 제목을 누르면 언론사 원문으로 간다.
+const NEWS_CATS = [['support', '지원금'], ['startup', '창업'], ['tax', '세금'], ['market', '폐업']];
+export function newsPage() {
+  const tabs = [['all', '전체'], ...NEWS_CATS].map(([k, l], i) => `<button type="button" class="bh-tab${i ? '' : ' on'}" data-bh-nc="${k}">${l}</button>`).join('');
+  const stats = NEWS_CATS.map(([k, l]) => `<button type="button" class="bh-nstat" data-bh-nc="${k}"><span class="l">${l}</span><span class="bar"><i data-bh-nbar="${k}"></i></span><b data-bh-ncount="${k}">-</b></button>`).join('');
+  const body = `<div class="bh-wrap bh-page"><div class="bh-cols">
+    <div class="bh-main">
+      <section class="bh-card" data-bh-newspage="${NEWS_CATS.map(([k]) => k).join(',')}">
+        <div class="bh-card-h"><span class="bh-ci">${icon('news', 17)}</span><h1>사업자 뉴스</h1></div>
+        <p class="bh-sub">지원금·창업·세금·폐업 소식을 언론사 기사에서 모았습니다. 제목을 누르면 그 언론사 기사로 갑니다.</p>
+        <div class="bh-tabs" role="tablist">${tabs}</div>
+        <div class="bh-ngrid" data-bh-ngrid><div class="bh-skel"></div><div class="bh-skel"></div><div class="bh-skel"></div></div>
+        <p class="bh-hint">기사 제목·링크만 보여 주며, 사진·글의 권리는 각 언론사에 있습니다.</p>
+      </section>
+    </div>
+    <aside class="bh-side">
+      <section class="bh-card" data-bh-nstats>
+        <div class="bh-card-h"><h2>분류별 기사</h2><span class="bh-more">모두 <b class="bh-ntotal" data-bh-ntotal>-</b>건</span></div>
+        <div class="bh-nstats">${stats}</div>
+        <p class="bh-hint">지금 모아 둔 기사 · 누르면 그 분류로</p>
+      </section>
+      ${indicatorCard()}${ddayCard()}
+    </aside>
+  </div></div>`;
+  return layout({
+    title: `사업자 뉴스 — 지원금·창업·세금·폐업 소식 | ${site.name}`,
+    description: '소상공인·자영업자에게 필요한 지원금, 창업, 세금 신고, 폐업 관련 최신 기사를 분류별로 모아 봅니다.',
+    path: '/news/',
+    body,
+    jsonLd: [breadcrumbLd([{ name: '홈', path: '/' }, { name: '사업자 뉴스', path: '/news/' }])],
   });
 }
 

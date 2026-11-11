@@ -160,6 +160,49 @@
     });
   });
 
+  // ---------- 사업자 뉴스 모아 보기 (/news/): 분류별로 불러와 카드·분류별 막대를 채운다 ----------
+  const np = $('[data-bh-newspage]');
+  if (np) {
+    const cats = np.dataset.bhNewspage.split(',');
+    const grid = $('[data-bh-ngrid]', np);
+    const q = new URLSearchParams(location.search).has('demo') ? '&demo=1' : '';
+    const label = (k) => { const t = $(`.bh-tab[data-bh-nc="${k}"]`, np); return t ? t.textContent : ''; };
+    let all = [];
+    const show = (k) => {
+      $$('[data-bh-nc]').forEach((x) => x.classList.toggle('on', x.dataset.bhNc === k && x.classList.contains('bh-tab')));
+      const list = k === 'all' ? all : all.filter((x) => x.cat === k);
+      grid.innerHTML = list.map((x) => `<a class="bh-ncard" href="${esc(x.link)}" target="_blank" rel="noopener nofollow">
+        <span class="im">${x.image ? `<img src="${esc(x.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${esc(x.source)}'))" />` : esc(x.source)}</span>
+        <span class="c">${esc(label(x.cat))}</span><b>${esc(x.title)}</b><small>${esc(x.source)}</small></a>`).join('') || '<p class="bh-hint">기사가 없습니다.</p>';
+      if (k !== 'all' || location.search.includes('c=')) history.replaceState(null, '', k === 'all' ? location.pathname : `?c=${k}`);
+    };
+    $$('[data-bh-nc]').forEach((b) => b.addEventListener('click', () => show(b.dataset.bhNc)));
+    Promise.allSettled(cats.map((k) => api(`/api/news?topic=${k}${q}`))).then((rs) => {
+      const seen = new Set();
+      rs.forEach((r, i) => {
+        const items = r.status === 'fulfilled' ? r.value.items : [];
+        // 같은 기사가 여러 분류에 걸리면 앞 분류에만 둔다
+        items.forEach((x) => { if (!seen.has(x.title)) { seen.add(x.title); all.push(Object.assign({ cat: cats[i] }, x)); } });
+      });
+      if (!all.length) {
+        const r = rs.find((x) => x.status === 'rejected');
+        grid.innerHTML = `<p class="bh-hint">${esc(r ? r.reason.message : '기사가 없습니다.')}</p>`;
+        $('[data-bh-nstats]').hidden = true;
+        return;
+      }
+      all.sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate));
+      const max = Math.max(...cats.map((k) => all.filter((x) => x.cat === k).length), 1);
+      cats.forEach((k) => {
+        const n = all.filter((x) => x.cat === k).length;
+        $(`[data-bh-ncount="${k}"]`).textContent = n;
+        $(`[data-bh-nbar="${k}"]`).style.width = `${(n / max) * 100}%`;
+      });
+      $('[data-bh-ntotal]').textContent = all.length;
+      const c = new URLSearchParams(location.search).get('c');
+      show(cats.includes(c) ? c : 'all');
+    });
+  }
+
   // ---------- 기사 읽기 (/read/?u=원문&t=제목) ----------
   const rd = $('[data-bh-read]');
   if (rd) {

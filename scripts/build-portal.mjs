@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bizPage, searchPage, lookupPage, bulkPage, indicatorsPage, menuPage, sitesPage, readPage } from '../src/templates.mjs';
+import { bizPage, searchPage, lookupPage, bulkPage, indicatorsPage, newsPage, menuPage, sitesPage, readPage } from '../src/templates.mjs';
 import { site } from '../site.config.mjs';
 import { buildMoney } from './build-money.mjs';
 
@@ -24,6 +24,7 @@ const pages = [
   ['/lookup/', lookupPage()],
   ['/lookup/bulk/', bulkPage()],
   ['/indicators/', indicatorsPage()],
+  ['/news/', newsPage()],
   ['/menu/', menuPage()],
   ['/sites/', sitesPage()],
 ];
