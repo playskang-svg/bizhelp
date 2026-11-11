@@ -147,8 +147,15 @@
   $$('[data-bh-newsbox]').forEach((box) => {
     const n = +box.dataset.n || 2;
     const key = box.dataset.bhNewsbox;
-    api(key.startsWith('policy:') ? `/api/policy?dept=${key.slice(7)}` : `/api/news?topic=${key}`).then((j) => {
+    const src = (k) => api(k.startsWith('policy:') ? `/api/policy?dept=${k.slice(7)}` : `/api/news?topic=${k}`);
+    src(key).then(async (j) => {
       const withImg = j.items.filter((x) => x.image).slice(0, n);
+      // 사진 기사가 모자라면 data-fill 분류(정책↔사업자 뉴스)에서 사진 있는 기사를 끌어와 빈칸을 채운다
+      if (withImg.length < n && box.dataset.fill) {
+        const more = await src(box.dataset.fill).then((f) => f.items, () => []);
+        const seen = new Set(j.items.map((x) => x.title));
+        withImg.push(...more.filter((x) => x.image && !seen.has(x.title)).slice(0, n - withImg.length));
+      }
       const rest = j.items.filter((x) => !withImg.includes(x)).slice(0, box.dataset.stack ? 5 : 8);
       // 정책브리핑 기사는 우리 틀(/read/) 안에서, 그 밖은 새 창
       const go = (x) => /^https:\/\/www\.korea\.kr\//.test(x.link)

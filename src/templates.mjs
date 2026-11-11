@@ -521,8 +521,9 @@ const newsBox = (topic, title, ic) => `<section class="bh-card">
 
 function newsCard() {
   const sorted = [...allArticles].sort((x, y) => (y.publishDate || '').localeCompare(x.publishDate || ''));
-  const thumbs = (list, href, img) => list.slice(0, 2).map((g) => `<a class="th" href="${href(g)}"><img src="${img(g)}" alt="" width="230" height="130" loading="lazy" decoding="async" /><span>${g.title}</span></a>`).join('');
-  const rows = (list, href) => list.slice(2, 7).map((g) => `<li><a href="${href(g)}"><span class="t">${g.title}</span></a></li>`).join('');
+  // 사진 4개(2×2) + 목록 8줄로 왼쪽·오른쪽 높이를 맞춘다
+  const thumbs = (list, href, img) => list.slice(0, 4).map((g) => `<a class="th" href="${href(g)}"><img src="${img(g)}" alt="" width="230" height="130" loading="lazy" decoding="async" /><span>${g.title}</span></a>`).join('');
+  const rows = (list, href) => list.slice(4, 12).map((g) => `<li><a href="${href(g)}"><span class="t">${g.title}</span></a></li>`).join('');
   const aHref = (a) => `/${a.category}/${a.slug}/`;
   const aImg = (a) => getArticleThumbnail(a).replace('.webp', '-card.webp');
   const gHref = (g) => `/guide/${g.slug}/`;
@@ -538,7 +539,7 @@ function newsCard() {
           <button type="button" class="bh-tab" data-bh-tab="guide">실무 가이드</button>
           <button type="button" class="bh-tab" data-bh-tab="blog">세금 블로그</button>
         </div>
-        ${['policy:all', 'biz', 'tax', 'support', 'startup'].map((k, i) => `<div data-bh-panel="${k}"${i ? ' hidden' : ''} data-bh-newsbox="${k}" data-n="2"><div class="bh-skel"></div><div class="bh-skel"></div><div class="bh-skel"></div></div>`).join('')}
+        ${['policy:all', 'biz', 'tax', 'support', 'startup'].map((k, i) => `<div data-bh-panel="${k}"${i ? ' hidden' : ''} data-bh-newsbox="${k}" data-n="4" data-fill="${k.startsWith('policy:') ? 'biz' : 'policy:all'}"><div class="bh-skel"></div><div class="bh-skel"></div><div class="bh-skel"></div></div>`).join('')}
         <div data-bh-panel="guide" hidden><div class="bh-nw"><div class="bh-nw-th">${thumbs(sorted, aHref, aImg)}</div><ul class="bh-list">${rows(sorted, aHref)}</ul></div><p class="bh-hint"><a href="/tax/">전체 가이드 보기 →</a></p></div>
         <div data-bh-panel="blog" hidden><div class="bh-nw"><div class="bh-nw-th">${thumbs(MONEY_GUIDES, gHref, gImg)}</div><ul class="bh-list">${rows(MONEY_GUIDES, gHref)}</ul></div><p class="bh-hint"><a href="/guide/">${MONEY_GUIDES.length}편 전체 보기 →</a></p></div>
       </section>`;
