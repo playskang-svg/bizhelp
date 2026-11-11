@@ -555,7 +555,6 @@ export function homePage({ latest }) {
 <div class="bh-wrap bh-page bh-home">
   <div class="bh-cols bh-cols-home">
     <div class="bh-main">
-      ${promoBanner(1)}
       ${newsCard()}
       <div class="bh-two" style="--mo:2">
         ${newsBox('policy:mss', '중소벤처기업부 소식', 'store')}
