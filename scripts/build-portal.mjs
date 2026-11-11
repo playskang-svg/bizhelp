@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { bizPage, searchPage, lookupPage, bulkPage, indicatorsPage, newsPage, menuPage, sitesPage, readPage } from '../src/templates.mjs';
 import { site } from '../site.config.mjs';
 import { buildMoney } from './build-money.mjs';
+import { buildForms } from './build-forms.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -37,6 +38,9 @@ write('js/portal.js', fs.readFileSync(path.join(root, 'assets/portal.js')));
 // 구 money.pinda.kr 기능 (가게 찾기·상권 분석·간편회계·계산기·세금 블로그)
 const money = await buildMoney({ root, dist });
 for (const url of money.indexable) pages.push([url]);
+
+// 서식 자료실 (목록 + 서식별 상세 + .docx/.xlsx 파일)
+for (const url of buildForms({ dist })) pages.push([url]);
 
 // sitemap 에 새 페이지 추가 (이미 있으면 건너뜀)
 const smPath = path.join(dist, 'sitemap.xml');

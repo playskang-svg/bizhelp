@@ -7,6 +7,7 @@ import { sns } from '../data/sns.mjs';
 import { articles as allArticles } from '../data/articles.mjs';
 import { siteGroups, sitesHub } from '../data/sites.mjs';
 import { GUIDES as MONEY_GUIDES } from './money/guides.generated.js';
+import { forms as FORMS } from '../data/forms.mjs';
 
 const LANDING_URL = 'https://m.bizhelp.kr';
 const TOOLS_URL = 'https://tools.tipspedia.kr/';
@@ -37,8 +38,11 @@ const ICON_PATHS = {
   wallet: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h13a2 2 0 0 1 0 4H3"/><path d="M6 6V5a2 2 0 0 1 2-2h8"/>',
   receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
   pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5 12 16l2.5-2.5"/>',
+  download: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>',
+  print: '<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="7" rx="2"/><path d="M7 14h10v6H7z"/>',
 };
-const icon = (name, size = 20) =>
+export const icon = (name, size = 20) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
 
 // 바로가기 아이콘 줄 (비즈당식). [키, 라벨, 링크, 아이콘, 강조]
@@ -50,6 +54,7 @@ const QUICK_MENU = [
   ['/tools/vat/', '부가세계산', '/tools/vat/', 'calc'],
   ['/tools/payroll/', '급여·3.3%', '/tools/payroll/', 'wallet'],
   ['/tools/bill/', '세금계산서', '/tools/bill/', 'receipt'],
+  ['/forms/', '서식 자료실', '/forms/', 'folder'],
   ['/register/', '사업자등록', '/register/', 'doc'],
   ['/tax/', '세무회계', '/tax/', 'pen'],
   ['/insurance/', '4대보험', '/insurance/', 'shield'],
@@ -492,6 +497,7 @@ const HOME_ICONS = [
   ['부가세', '/tools/vat/', 'calc'],
   ['급여·3.3%', '/tools/payroll/', 'wallet'],
   ['세금계산서', '/tools/bill/', 'receipt'],
+  ['서식 자료실', '/forms/', 'folder'],
   ['오늘의 지표', '/indicators/', 'chart'],
   ['세금 블로그', '/guide/', 'pen'],
 ];
@@ -822,7 +828,7 @@ export function sitesPage() {
 export function menuPage() {
   const groups = [
     ['사업자 조회·지표', 'id', [['사업자 조회', '사업자번호·상호명·대표자로 찾기', '/lookup/'], ['오늘의 지표', '환율·유가·기준금리', '/indicators/']]],
-    ['무료 사업 도구', 'store', [['우리 동네 가게 찾기', '내 주변 업종·가게 조회', '/local/'], ['골목상권 분석', '동네 상권 한눈에', '/insights/'], ['간편회계시스템', '가입 없이 쓰는 장부', '/accounting/'], ['부가세 계산', '매출·매입 부가세', '/tools/vat/'], ['급여·3.3% 계산', '실수령액 계산', '/tools/payroll/'], ['세금계산서 계산', '공급가액·세액', '/tools/bill/'], ['세금 블로그', '세금 실무 글', '/guide/'], ['실무 계산기 30개', '퇴직·건강·생활 도구', TOOLS_URL]]],
+    ['무료 사업 도구', 'store', [['우리 동네 가게 찾기', '내 주변 업종·가게 조회', '/local/'], ['골목상권 분석', '동네 상권 한눈에', '/insights/'], ['간편회계시스템', '가입 없이 쓰는 장부', '/accounting/'], ['부가세 계산', '매출·매입 부가세', '/tools/vat/'], ['급여·3.3% 계산', '실수령액 계산', '/tools/payroll/'], ['세금계산서 계산', '공급가액·세액', '/tools/bill/'], ['서식 자료실', `계약서·근로계약서 등 무료 서식 ${FORMS.length}종`, '/forms/'], ['세금 블로그', '세금 실무 글', '/guide/'], ['실무 계산기 30개', '퇴직·건강·생활 도구', TOOLS_URL]]],
     ['분야별 실무 가이드', 'news', categories.map((c) => [c.label, c.shortDesc, `/${c.slug}/`])],
     ['서비스', 'page', [['사업소개페이지 제작', '검색에 잡히는 우리 가게 홈페이지', LANDING_URL], [`${automationService.name}·AI 상담`, '사무 업무 대행', automationService.url]]],
     ['안내', 'grid', [['사이트 모음', '함께 운영하는 사이트', '/sites/'], ['소개', '비즈헬프는', '/about/'], ['문의', '문의 방법', '/contact/'], ['개인정보처리방침', '', '/privacy/'], ['이용약관', '', '/terms/']]],

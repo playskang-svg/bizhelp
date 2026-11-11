@@ -474,4 +474,41 @@
       a.click(); URL.revokeObjectURL(a.href);
     });
   }
+
+  // 서식 자료실 목록: 검색어 + 분류 탭으로 카드 거르기
+  const fSearch = $('[data-bh-fsearch]');
+  if (fSearch) {
+    let cat = 'all';
+    const apply = () => {
+      const q = fSearch.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      let shown = 0;
+      $$('[data-bh-form]').forEach((el) => {
+        const ok = (cat === 'all' || el.dataset.c === cat) && q.every((w) => el.dataset.k.includes(w));
+        el.hidden = !ok;
+        if (ok) shown++;
+      });
+      $$('[data-bh-fsec]').forEach((s) => { s.hidden = !$$('[data-bh-form]', s).some((el) => !el.hidden); });
+      $('[data-bh-fempty]').hidden = shown > 0;
+    };
+    fSearch.addEventListener('input', apply);
+    $$('[data-bh-fcat]').forEach((b) => b.addEventListener('click', () => {
+      cat = b.dataset.bhFcat;
+      $$('[data-bh-fcat]').forEach((x) => x.classList.toggle('on', x === b));
+      apply();
+    }));
+  }
+
+  // 서식 상세: 인쇄할 때 서식 종이만 body 바로 아래로 복사해 그것만 찍는다 (Ctrl+P 도 같음)
+  const paper = $('[data-bh-paper] .fp-paper');
+  if (paper) {
+    let root = null;
+    window.addEventListener('beforeprint', () => {
+      root = document.createElement('div');
+      root.className = 'bh-print-root';
+      root.appendChild(paper.cloneNode(true));
+      document.body.appendChild(root);
+    });
+    window.addEventListener('afterprint', () => { if (root) root.remove(); root = null; });
+    $$('[data-bh-print]').forEach((b) => b.addEventListener('click', () => window.print()));
+  }
 })();
