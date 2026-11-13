@@ -93,7 +93,7 @@ export function categoryChip({ category, categoryLabel }) {
 
 /** 글의 섹션 제목을 그대로 세로 절차 다이어그램으로 그린다 — 본문과 다른 내용을 지어내지 않는다.
  *  제목 텍스트는 HTML figcaption 쪽에서 담당하므로 SVG 안에는 넣지 않는다(크롤러가 읽는 텍스트를 이미지 안에 가두지 않기 위함). */
-export function stepDiagram({ steps, accent }) {
+export function stepDiagram({ steps, accent, hrefs = [] }) {
   const items = steps.slice(0, 6).map((s) => wrapLines(s, 22, 2));
   const W = 480;
   const lineH = 19;
@@ -103,10 +103,16 @@ export function stepDiagram({ steps, accent }) {
   items.forEach((lines, i) => {
     const cy = y;
     const tspans = lines.map((l, li) => `<tspan x="54" dy="${li === 0 ? 0 : lineH}">${escapeXml(l)}</tspan>`).join('');
-    blocks.push(
+    const step =
       `<circle cx="27" cy="${cy}" r="15" fill="${accent}"/>` +
-        `<text x="27" y="${cy + 5}" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">${i + 1}</text>` +
-        `<text x="54" y="${cy + 5}" font-size="14.5" font-weight="600" fill="#1c222b">${tspans}</text>`
+      `<text x="27" y="${cy + 5}" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">${i + 1}</text>` +
+      `<text x="54" y="${cy + 5}" font-size="14.5" font-weight="600" fill="#1c222b">${tspans}</text>`;
+    // 단계를 누르면 본문 해당 소제목으로 이동(무반응 클릭 시정, 2026-11-13)
+    const href = hrefs[i];
+    blocks.push(
+      href
+        ? `<a href="${escapeXml(href)}" class="diagram-step"><rect x="0" y="${cy - 17}" width="${W}" height="${(lines.length - 1) * lineH + 34}" fill="transparent"/>${step}</a>`
+        : step
     );
     const blockHeight = lines.length === 1 ? lineH + gap : lines.length * lineH + gap;
     const nextY = y + blockHeight;
@@ -116,7 +122,7 @@ export function stepDiagram({ steps, accent }) {
     y = nextY;
   });
   const H = y + 8;
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="aspect-ratio:${W}/${H};font-family:${FONT}" role="img" aria-label="핵심 절차 다이어그램" class="diagram-svg">
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="aspect-ratio:${W}/${H};font-family:${FONT}" ${hrefs.length ? 'role="navigation" aria-label="본문 목차"' : 'role="img" aria-label="핵심 절차 다이어그램"'} class="diagram-svg">
 ${blocks.join('')}
 </svg>`;
 }

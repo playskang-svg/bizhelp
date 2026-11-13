@@ -126,7 +126,7 @@
       indEls.forEach((el) => {
         el.innerHTML = el.dataset.bhIndicators === 'grid'
           ? j.items.map((x) => `<div class="bh-ind-box"><div class="l">${esc(x.label)}</div><div class="v">${esc(num(x.value, x.key))}<span class="u">${esc(x.unit)}</span></div>${chg(x.diff)}</div>`).join('')
-          : j.items.map((x) => `<div class="bh-ind-r"><span class="l">${esc(x.label)}</span><span class="v">${esc(num(x.value, x.key))}</span><span class="u">${esc(x.unit)}</span>${chg(x.diff)}</div>`).join('');
+          : j.items.map((x) => `<a class="bh-ind-r" href="/indicators/" title="${esc(x.label)} 추이·출처 보기"><span class="l">${esc(x.label)}</span><span class="v">${esc(num(x.value, x.key))}</span><span class="u">${esc(x.unit)}</span>${chg(x.diff)}</a>`).join('');
       });
       $$('[data-bh-ind-src]').forEach((el) => { el.textContent = j.sources; });
       if (j.demo) $$('[data-bh-ind-title]').forEach((el) => el.insertAdjacentHTML('beforeend', demo(true)));

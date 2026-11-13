@@ -182,7 +182,7 @@ function articleLd({ category, article, featuredImg }) {
     image: featuredImg ? [`${site.url}${featuredImg}`] : undefined,
     inLanguage: 'ko-KR',
     datePublished: article.publishDate,
-    dateModified: article.publishDate,
+    dateModified: article.updatedDate || article.publishDate,
     articleSection: category.label,
     author: { '@id': `${site.url}/#organization` },
     publisher: { '@id': `${site.url}/#organization` },
@@ -512,8 +512,29 @@ const HOME_ICONS = [
   ['세금 블로그', '/guide/', 'pen'],
 ];
 
+// 바로가기 도착지 설명(빠른 되돌아가기 시정, 2026-11-13): 누르기 전에 어디로 가는지 알려 준다
+const HOME_ICON_TIPS = {
+  '사업자조회': '사업자번호로 휴·폐업과 과세 유형 조회',
+  '세무서': '국세청 홈페이지의 전국 세무서 주소·전화 목록(외부 사이트)',
+  '가게찾기': '지역·업종별 가게 검색',
+  '상권분석': '동네별 업종 분포와 상권 통계',
+  '간편회계': '가입 없이 쓰는 장부·부가세 정리 도구',
+  '부가세': '매출·매입을 넣어 납부세액 계산',
+  '급여·3.3%': '직원 급여·프리랜서 3.3% 실수령액 계산',
+  '세금계산서': '세금계산서 금액·부가세 계산',
+  '오늘의 지표': '환율·기준금리 오늘 값',
+  '세금 블로그': '사업자 세금 실무 글 모음',
+};
+// 첫 화면에서 바로 답을 보도록 이번 달 사장님 일정 3줄(도착 글을 문장으로 설명). 날짜가 지나면 항목을 바꾼다
+const HOME_NOW = [
+  ['부가세 2기 확정신고', '2027.1.25(월) 마감', '유형별 신고 기간·준비서류 보기', '/tax/vat-filing-period-2027-january/'],
+  ['정책자금 4분기 대리대출', '확인서 12.23까지 유효', '금리 4.72%·한도 비교 보기', '/support/sbiz-loan-2026-q4-guide/'],
+  ['폐업 예정 소상공인', '전직장려수당 12.31까지', '남은 폐업지원 항목 보기', '/support/sbiz-closure-support-2026/'],
+];
+
 function homeHero() {
-  const icons = HOME_ICONS.map(([label, href, ic]) => `<a href="${href}"><span class="ic">${icon(ic, 22)}</span>${label}</a>`).join('');
+  const icons = HOME_ICONS.map(([label, href, ic]) => `<a href="${href}" title="${HOME_ICON_TIPS[label] || label}"${href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}><span class="ic">${icon(ic, 22)}</span>${label}</a>`).join('');
+  const now = HOME_NOW.map(([t, d, go, href]) => `<li><a href="${href}"><b>${t}</b><span class="d">${d}</span><span class="go">${go} →</span></a></li>`).join('');
   return `<section class="bh-hero" aria-label="사업자 조회">
   <div class="bh-wrap">
     <h1 class="bh-sr">비즈헬프 — 사업자 조회와 사업자 실무 도구</h1>
@@ -524,7 +545,8 @@ function homeHero() {
       <button type="submit" aria-label="조회">${icon('search', 24)}</button>
     </form>
     <p class="bh-hint bh-hhint" data-bh-find-hint></p>
-    <nav class="bh-hicons" aria-label="바로가기">${icons}<a href="/menu/"><span class="ic">${icon('grid', 22)}</span>전체</a></nav>
+    <nav class="bh-hicons" aria-label="바로가기">${icons}<a href="/menu/" title="비즈헬프 전체 메뉴"><span class="ic">${icon('grid', 22)}</span>전체</a></nav>
+    <section class="bh-now" aria-label="이번 달 사장님 일정"><h2>이번 달 사장님 일정</h2><ul>${now}</ul></section>
   </div>
 </section>`;
 }
@@ -866,19 +888,37 @@ export function menuPage() {
 export function categoryPage({ category, articles }) {
   const rows = articles.map((a) => articleRow(a, category.slug, category.label)).join('');
   const catImg = CATEGORY_IMAGES[category.slug] || '/assets/images/hero-business-korean.webp';
+  // 허브: 이 분야에서 검색자가 가장 많이 묻는 질문 → 답이 있는 글(순서대로 읽기). site.config.mjs categories[].hubQuestions
+  const bySlug = new Map(articles.map((a) => [a.slug, a]));
+  const hubQs = (category.hubQuestions || []).filter(([, slug]) => bySlug.has(slug));
+  const hubBlock = hubQs.length
+    ? `<section class="cat-hub" aria-labelledby="hub-q">
+      <h2 id="hub-q">${category.label}, 이 질문부터 확인하세요</h2>
+      <ol class="cat-hub-list">${hubQs.map(([q, slug]) => `<li><a href="/${category.slug}/${slug}/"><span class="q">${escapeHtml(q)}</span><span class="to">${escapeHtml(bySlug.get(slug).title)} →</span></a></li>`).join('')}</ol>
+    </section>`
+    : '';
+  const hubLd = hubQs.length
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: `${category.label} 핵심 질문`,
+        itemListElement: hubQs.map(([q, slug], i) => ({ '@type': 'ListItem', position: i + 1, name: q, url: `${site.url}/${category.slug}/${slug}/` })),
+      }
+    : null;
 
   const body = `<div class="wrap">
     <div class="category-banner">
       <div class="category-banner-copy">
         <div class="category-badge">카테고리 실무 가이드</div>
-        <h2>${category.label}</h2>
-        <p>${category.shortDesc}</p>
+        <h1 class="category-h1">${category.hubTitle || category.label}</h1>
+        <p>${category.hubIntro || category.shortDesc}</p>
         <div class="category-meta-info">공식 기관 검증 가이드 · 총 ${articles.length}편</div>
       </div>
       <div class="category-banner-thumb">
         <img src="${catImg}" alt="${category.label} 실무 안내" class="category-banner-img" width="280" height="175" fetchpriority="high" decoding="async" />
       </div>
     </div>
+    ${hubBlock}
     <div class="section-head" style="margin-top:36px;">
       <h2>${category.label} 전체 글</h2>
       <a href="/">전체 카테고리 →</a>
@@ -887,8 +927,8 @@ export function categoryPage({ category, articles }) {
   </div>`;
 
   return layout({
-    title: `${category.label} | ${site.name}`,
-    description: `${category.shortDesc} — ${site.name}`,
+    title: `${category.hubTitle || category.label} | ${site.name}`,
+    description: category.hubIntro ? category.hubIntro.slice(0, 150) : `${category.shortDesc} — ${site.name}`,
     path: `/${category.slug}/`,
     body,
     ogImage: `${site.url}${catImg}`,
@@ -898,6 +938,7 @@ export function categoryPage({ category, articles }) {
         { name: '홈', path: '/' },
         { name: category.label, path: `/${category.slug}/` },
       ]),
+      ...(hubLd ? [hubLd] : []),
     ],
   });
 }
@@ -969,7 +1010,7 @@ export function articlePage({ category, article, related }) {
   const sectionMidIndex = Math.max(1, Math.floor(article.sections.length / 2));
   const sections = article.sections
     .map((s, idx) => {
-      const sectionHtml = `<h2>${s.heading}</h2>\n${s.bodyHtml}`;
+      const sectionHtml = `<h2 id="sec-${idx + 1}">${s.heading}</h2>\n${s.bodyHtml}`;
       if (idx === sectionMidIndex - 1 && inbodyImg) {
         const photoBlock = `<figure class="inbody-photo-figure">
           <img src="${inbodyImg}" alt="${escapeHtml(article.title)} 실무 진행 안내" class="inbody-photo-img" width="800" height="446" loading="lazy" decoding="async" />
@@ -985,8 +1026,20 @@ export function articlePage({ category, article, related }) {
 
   const accent = accentOf(category.slug);
   const stepFigure = article.sections?.length
-    ? stepDiagram({ steps: article.sections.map((s) => s.heading), accent })
+    ? stepDiagram({ steps: article.sections.map((s) => s.heading), accent, hrefs: article.sections.map((_, i) => `#sec-${i + 1}`) })
     : '';
+  // 자주 묻는 질문(선택 필드 faq: [{q,a}]) → 본문 블록 + FAQPage 구조화 데이터
+  const faqList = Array.isArray(article.faq) ? article.faq.filter((f) => f && f.q && f.a) : [];
+  const faqBlock = faqList.length
+    ? `<h2 id="faq">자주 묻는 질문</h2>\n<div class="faq-list">${faqList.map((f) => `<div class="faq-item"><h3>Q. ${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p></div>`).join('')}</div>`
+    : '';
+  const faqLd = faqList.length
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faqList.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+      }
+    : null;
   const checklistBlock = checklistHtml(article.checklist, accent);
   const videoBlock = article.youtube
     ? `<figure class="video-figure">
@@ -1009,6 +1062,7 @@ export function articlePage({ category, article, related }) {
       <p class="summary">${article.summary}</p>
       <div class="article-meta-row">
         <span>발행일 ${fmtDate(article.publishDate)}</span>
+        ${article.updatedDate && article.updatedDate !== article.publishDate ? `<span>수정일 ${fmtDate(article.updatedDate)}</span>` : ''}
         <span>비즈헬프 편집부</span>
       </div>
       ${shareBar(pageUrl, article.title)}
@@ -1023,10 +1077,11 @@ export function articlePage({ category, article, related }) {
       <div class="article-body">
         ${
           stepFigure
-            ? `<figure class="diagram-figure"><figcaption>한눈에 보는 절차</figcaption>${stepFigure}</figure>`
+            ? `<figure class="diagram-figure"><figcaption>한눈에 보는 절차 <span class="diagram-tip">· 누르면 해당 내용으로 이동</span></figcaption>${stepFigure}</figure>`
             : ''
         }
         ${sections}
+        ${faqBlock}
         ${videoBlock}
         <div class="disclaimer">
           <strong>안내</strong>
@@ -1046,6 +1101,7 @@ export function articlePage({ category, article, related }) {
         </div>
       </aside>
     </div>
+    ${CHECK_SCRIPT}
     ${
       related.length
         ? `<div class="section-head"><h2>이어서 볼 글</h2></div><div class="article-list">${relatedRows}</div>`
@@ -1067,9 +1123,26 @@ export function articlePage({ category, article, related }) {
         { name: article.title, path: `/${category.slug}/${article.slug}/` },
       ]),
       articleLd({ category, article, featuredImg }),
+      ...(faqLd ? [faqLd] : []),
     ],
   });
 }
+
+// 체크리스트 항목을 누르면 체크 표시(무반응 클릭 시정, 2026-11-13). 상태는 이 기기에만 저장
+const CHECK_SCRIPT = `<script>
+(function () {
+  var key = 'bh-check:' + location.pathname, saved = {};
+  try { saved = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) {}
+  document.querySelectorAll('.checklist-items li').forEach(function (li, i) {
+    li.setAttribute('role', 'checkbox'); li.tabIndex = 0;
+    var set = function (on) { li.classList.toggle('done', on); li.setAttribute('aria-checked', on ? 'true' : 'false'); };
+    set(!!saved[i]);
+    var flip = function () { saved[i] = !saved[i]; set(saved[i]); try { localStorage.setItem(key, JSON.stringify(saved)); } catch (e) {} };
+    li.addEventListener('click', flip);
+    li.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } });
+  });
+})();
+</script>`;
 
 export function staticPage({ title, description, path, heading, html }) {
   const body = `<div class="wrap"><div class="page">
