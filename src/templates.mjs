@@ -178,12 +178,25 @@ export function breadcrumbLd(items) {
   };
 }
 
+// 메타설명은 120~150자, 첫 문장에 답. 짧게 적힌 metaDescription 은 요약(답 먼저 쓴 첫 문단)으로 대신한다
+export function metaDescOf(a) {
+  const m = String(a.metaDescription || '').trim();
+  if (m.length >= 100) return m;
+  const src = String(a.summary || m).replace(/\s+/g, ' ').trim();
+  const sents = src.match(/[^.!?。]+[.!?。]?/g) || [src];
+  let out = '';
+  for (const x of sents) { const nx = (out + ' ' + x.trim()).trim(); if (nx.length > 155) break; out = nx; }
+  out = out.trim();
+  if (out.length < 80) out = src.length > 150 ? src.slice(0, 148).replace(/\s+\S*$/, '') + '…' : src;
+  return out || m;
+}
+
 function articleLd({ category, article, featuredImg }) {
   return {
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: article.title,
-    description: article.metaDescription,
+    description: metaDescOf(article),
     image: featuredImg ? [`${site.url}${featuredImg}`] : undefined,
     inLanguage: 'ko-KR',
     datePublished: article.publishDate,
@@ -714,13 +727,29 @@ export function lookupPage() {
         </ul>
         <p class="bh-hint">조회 결과는 국세청·국민연금공단 공공데이터 기준 참고 정보이며, 계약 전에는 사업자등록증 원본으로 다시 확인하세요.</p>
       </section>
+      <section class="bh-card">
+        <div class="bh-card-h"><h2>조회 결과는 어떻게 읽나요?</h2></div>
+        <div class="bk-tbl"><table><thead><tr><th>표시</th><th>뜻</th><th>할 일</th></tr></thead><tbody>
+          <tr><td>계속사업자</td><td>국세청에 정상 등록돼 사업 중</td><td>과세유형까지 확인 후 거래</td></tr>
+          <tr><td>휴업자</td><td>휴업 신고 기간 중</td><td>재개 시점 확인, 세금계산서 수취 보류</td></tr>
+          <tr><td>폐업자</td><td>폐업 신고 완료(폐업일 표시)</td><td>폐업일 이후 발행 세금계산서는 매입세액 공제가 안 될 수 있음</td></tr>
+          <tr><td>일반과세자</td><td>세금계산서 발급 가능</td><td>공급가액·부가세를 나눠 받기</td></tr>
+          <tr><td>간이과세자</td><td>직전 연도 공급대가 4,800만원 이상이면 세금계산서 발급 가능, 미만이면 영수증만</td><td>세금계산서를 받을 수 있는지 미리 확인</td></tr>
+        </tbody></table></div>
+        <p class="bh-hint">출처: 국세청 사업자등록정보 상태조회 서비스(공공데이터포털), 부가가치세법 제36조·제61조. 간이과세 기준은 바뀔 수 있으니 국세청 홈택스에서 다시 확인하세요.</p>
+        <div class="faq-list">
+          <div class="faq-item"><h3>Q. 상호로도 찾을 수 있나요?</h3><p>네. 상호 일부를 넣으면 국민연금 가입 사업장 목록에서 비슷한 이름을 찾아 줍니다. 국민연금에 가입하지 않은 1인 사업자는 상호로 나오지 않을 수 있어 사업자번호로 조회하는 것이 가장 정확합니다.</p></div>
+          <div class="faq-item"><h3>Q. 입력한 사업자번호가 저장되나요?</h3><p>서버에 저장하지 않습니다. 최근 조회 목록은 이 브라우저에만 남으며 브라우저 저장소를 지우면 사라집니다.</p></div>
+        </div>
+        <p class="bh-hint">더 알아보기: <a href="/register/business-registration-number-verification-hometax/">사업자등록번호로 확인할 수 있는 정보와 진위 확인 방법</a> · <a href="/tax/tax-invoice-receipt-types-guide/">세금계산서·계산서·현금영수증 차이</a></p>
+      </section>
       ${promoBanner()}
     </div>
     <aside class="bh-side">${indicatorCard()}${aiCard()}</aside>
   </div></div>`;
   return layout({
     title: `사업자등록번호 조회 · 휴폐업 확인 | ${site.name}`,
-    description: '사업자등록번호로 계속·휴업·폐업 상태와 과세유형, 국민연금 기준 직원 수·평균 급여 추정치를 무료로 확인하세요.',
+    description: '사업자등록번호나 상호로 거래처가 계속 사업 중인지, 휴업·폐업했는지와 과세유형(일반·간이)을 국세청 공공데이터로 바로 확인합니다. 국민연금 가입 사업장 기준 직원 수 추정과 확인 방법, 주의점을 함께 안내합니다.',
     path: '/lookup/',
     body,
     jsonLd: [breadcrumbLd([{ name: '홈', path: '/' }, { name: '사업자 조회', path: '/lookup/' }])],
@@ -743,7 +772,7 @@ export function bulkPage() {
   </div></div>`;
   return layout({
     title: `사업자 일괄 조회 (최대 100개) | ${site.name}`,
-    description: '거래처 사업자번호를 한 번에 최대 100개까지 휴·폐업 조회하고 CSV로 저장하세요.',
+    description: '거래처 사업자등록번호를 한 번에 최대 100개까지 넣어 계속·휴업·폐업 상태와 과세유형을 국세청 공공데이터로 조회하고 CSV로 저장합니다. 세금계산서 발행 전 거래처 정리에 씁니다.',
     path: '/lookup/bulk/',
     body,
     jsonLd: [breadcrumbLd([{ name: '홈', path: '/' }, { name: '사업자 조회', path: '/lookup/' }, { name: '일괄 조회', path: '/lookup/bulk/' }])],
@@ -758,13 +787,27 @@ export function indicatorsPage() {
         <div class="bh-ind-grid" data-bh-indicators="grid"><div class="bh-skel"></div><div class="bh-skel"></div></div>
         <p class="bh-hint" data-bh-ind-src></p>
       </section>
+      <section class="bh-card">
+        <div class="bh-card-h"><h2>사장님은 이 지표를 어디에 쓰나요?</h2></div>
+        <div class="bk-tbl"><table><thead><tr><th>지표</th><th>출처·갱신</th><th>활용</th></tr></thead><tbody>
+          <tr><td>환율(달러·엔·유로·위안)</td><td>한국은행 ECOS 매매기준율, 영업일 1회</td><td>수입 원자재·해외 결제 비용, 외화 견적 비교</td></tr>
+          <tr><td>휘발유·경유 전국 평균</td><td>한국석유공사 오피넷, 매일</td><td>배달·화물 차량 유류비 예산</td></tr>
+          <tr><td>기준금리</td><td>한국은행 ECOS, 금융통화위원회 결정 시</td><td>정책자금·대출 금리 변동 예상</td></tr>
+          <tr><td>금(국내 1g)</td><td>한국거래소 금시장(금융위원회 공공데이터), 영업일 다음 날</td><td>금 거래·귀금속 업종 시세 참고</td></tr>
+        </tbody></table></div>
+        <div class="faq-list">
+          <div class="faq-item"><h3>Q. 값 옆의 기준일은 무엇인가요?</h3><p>기관이 그 값을 공시한 날입니다. 환율은 전 영업일, 유가는 당일, 기준금리는 최근 결정 월로 표시되며 주말·공휴일에는 직전 값이 그대로 보입니다.</p></div>
+          <div class="faq-item"><h3>Q. 은행에서 실제로 바꾸는 환율과 같나요?</h3><p>아닙니다. 매매기준율은 기준값이고, 실제 환전·송금 환율에는 은행별 수수료(스프레드)가 붙습니다.</p></div>
+        </div>
+        <p class="bh-hint">함께 보기: <a href="/bank/business-foreign-currency-account-guide/">사업자 해외송금·외화통장</a> · <a href="/support/sbiz-loan-2026-q4-guide/">2026년 4분기 정책자금 금리</a> · <a href="/sise/">농축산물 시세</a></p>
+      </section>
       ${promoBanner()}
     </div>
     <aside class="bh-side">${lookupCard()}${ddayCard()}</aside>
   </div></div>`;
   return layout({
     title: `오늘의 지표 — 환율·유가·기준금리 | ${site.name}`,
-    description: '오늘의 원/달러·엔·유로·위안 환율, 휘발유·경유 전국 평균가, 한국은행 기준금리를 한눈에 확인하세요.',
+    description: '오늘의 원/달러·엔·유로·위안 환율(한국은행), 휘발유·경유 전국 평균가(오피넷), 기준금리를 기준일과 함께 확인합니다. 사장님이 원자재·유류비·대출 금리를 가늠할 때 어떻게 쓰는지와 자주 묻는 질문을 정리했습니다.',
     path: '/indicators/',
     body,
     jsonLd: [breadcrumbLd([{ name: '홈', path: '/' }, { name: '오늘의 지표', path: '/indicators/' }])],
@@ -1034,6 +1077,7 @@ export function menuPage() {
       ${groups.map(card).join('')}
     </div></div>`;
   return layout({
+    robots: 'noindex, follow',
     title: `전체 메뉴 | ${site.name}`,
     description: '사업자 조회, 무료 사업 도구, 분야별 실무 가이드까지 비즈헬프의 모든 메뉴를 한눈에 확인하세요.',
     path: '/menu/',
@@ -1268,7 +1312,7 @@ export function articlePage({ category, article, related }) {
 
   return layout({
     title: `${article.title} | ${site.name}`,
-    description: article.metaDescription,
+    description: metaDescOf(article),
     path: `/${category.slug}/${article.slug}/`,
     body,
     ogImage: `${site.url}${ogCards[article.slug] || featuredImg}`,

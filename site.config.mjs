@@ -4,10 +4,10 @@ export const site = {
   url: 'https://bizhelp.kr',
   title: '비즈헬프 | 사업자를 위한 실무 가이드',
   description:
-    '사업자등록부터 세무회계, 4대보험, 정부지원금, 사업자통장·카드까지. 소상공인·1인사업자가 실제로 부딪히는 절차를 정리합니다.',
+    '사업자등록·부가세·종합소득세·4대보험·정부지원금 절차를 공식 자료와 기준일로 정리하고, 사업자 상태 조회와 세금·주휴수당·퇴직금 계산기를 가입 없이 제공하는 소상공인·1인사업자 실무 사이트입니다.',
   locale: 'ko',
   themeColor: '#16202c',
-  homeLastModified: '2026-10-25',
+  homeLastModified: '2026-11-14',
   indexNowKey: 'c48ab12dc7fdc4861cbdbaf492b41c2d',
   verification: {
     naver: 'ca75b5607ca9a9ed1b88a111e59c786cf9fbb216',

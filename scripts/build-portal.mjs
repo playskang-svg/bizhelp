@@ -45,7 +45,7 @@ for (const url of money.indexable) pages.push([url]);
 
 // sitemap 에 새 페이지 추가 (이미 있으면 건너뜀)
 // 외부 기사 모음·사이트 모음은 noindex 라 사이트맵에서 뺀다
-const NOINDEX = new Set(['/news/', '/sites/']);
+const NOINDEX = new Set(['/news/', '/sites/', '/menu/']);
 const smPath = path.join(dist, 'sitemap.xml');
 if (fs.existsSync(smPath)) {
   let sm = fs.readFileSync(smPath, 'utf8');
