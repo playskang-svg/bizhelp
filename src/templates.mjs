@@ -211,6 +211,7 @@ ${GA_SNIPPET}
 <meta name="naver-site-verification" content="${site.verification.naver}" />
 <meta name="google-site-verification" content="${site.verification.google}" />
 <meta name="google-adsense-account" content="${site.verification.adsense}" />
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${site.verification.adsense}" crossorigin="anonymous"></script>
 <link rel="canonical" href="${url}" />
 <link rel="alternate" type="application/rss+xml" title="${site.name}" href="${site.url}/rss.xml" />
 <meta name="theme-color" content="${site.themeColor}" />
@@ -296,6 +297,7 @@ function footer() {
         <li><a href="${automationService.url}">${automationService.name}</a></li>
         <li><a href="/privacy/">개인정보처리방침</a></li>
         <li><a href="/terms/">이용약관</a></li>
+        <li><a href="/disclaimer/">면책 고지</a></li>
       </ul>
     </div>
   </div>
@@ -569,19 +571,19 @@ function newsCard() {
   const aImg = (a) => getArticleThumbnail(a).replace('.webp', '-card.webp');
   const gHref = (g) => `/guide/${g.slug}/`;
   const gImg = (g) => `/m/img/guide/${g.slug}.webp`;
-  return `<section class="bh-card bh-news" style="--mo:2">
-        <div class="bh-card-h"><span class="bh-ci">${icon('news', 17)}</span><h2>오늘의 사업자 소식</h2><a class="bh-more" href="/news/">더보기 ›</a></div>
+  return `<section class="bh-card bh-news" style="--mo:8">
+        <div class="bh-card-h"><span class="bh-ci">${icon('news', 17)}</span><h2>가이드와 오늘의 사업자 소식</h2><a class="bh-more" href="/news/">소식 더보기 ›</a></div>
         <div class="bh-tabs" role="tablist">
-          <button type="button" class="bh-tab on" data-bh-tab="policy:all">정책 뉴스</button>
+          <button type="button" class="bh-tab on" data-bh-tab="guide">실무 가이드</button>
+          <button type="button" class="bh-tab" data-bh-tab="blog">세금 블로그</button>
+          <button type="button" class="bh-tab" data-bh-tab="policy:all">정책 뉴스</button>
           <button type="button" class="bh-tab" data-bh-tab="biz">사업자 뉴스</button>
           <button type="button" class="bh-tab" data-bh-tab="tax">세금</button>
           <button type="button" class="bh-tab" data-bh-tab="support">지원사업</button>
           <button type="button" class="bh-tab" data-bh-tab="startup">창업</button>
-          <button type="button" class="bh-tab" data-bh-tab="guide">실무 가이드</button>
-          <button type="button" class="bh-tab" data-bh-tab="blog">세금 블로그</button>
         </div>
-        ${['policy:all', 'biz', 'tax', 'support', 'startup'].map((k, i) => `<div data-bh-panel="${k}"${i ? ' hidden' : ''} data-bh-newsbox="${k}" data-n="4" data-fill="${k.startsWith('policy:') ? 'biz' : 'policy:all'}"><div class="bh-skel"></div><div class="bh-skel"></div><div class="bh-skel"></div></div>`).join('')}
-        <div data-bh-panel="guide" hidden><div class="bh-nw"><div class="bh-nw-th">${thumbs(sorted, aHref, aImg)}</div><ul class="bh-list">${rows(sorted, aHref)}</ul></div><p class="bh-hint"><a href="/tax/">전체 가이드 보기 →</a></p></div>
+        ${['policy:all', 'biz', 'tax', 'support', 'startup'].map((k) => `<div data-bh-panel="${k}" hidden data-bh-newsbox="${k}" data-n="4" data-fill="${k.startsWith('policy:') ? 'biz' : 'policy:all'}"><div class="bh-skel"></div><div class="bh-skel"></div><div class="bh-skel"></div></div>`).join('')}
+        <div data-bh-panel="guide"><div class="bh-nw"><div class="bh-nw-th">${thumbs(sorted, aHref, aImg)}</div><ul class="bh-list">${rows(sorted, aHref)}</ul></div><p class="bh-hint"><a href="/tax/">전체 가이드 보기 →</a></p></div>
         <div data-bh-panel="blog" hidden><div class="bh-nw"><div class="bh-nw-th">${thumbs(MONEY_GUIDES, gHref, gImg)}</div><ul class="bh-list">${rows(MONEY_GUIDES, gHref)}</ul></div><p class="bh-hint"><a href="/guide/">${MONEY_GUIDES.length}편 전체 보기 →</a></p></div>
       </section>`;
 }
@@ -596,19 +598,15 @@ export function homePage({ latest }) {
 <div class="bh-wrap bh-page bh-home">
   <div class="bh-cols bh-cols-home">
     <div class="bh-main">
-      ${newsCard()}
-      <div class="bh-two" style="--mo:2">
-        ${newsBox('policy:mss', '중소벤처기업부 소식', 'store')}
-        ${newsBox('policy:moel', '고용노동부 소식', 'wallet')}
-      </div>
-      <div class="bh-two" style="--mo:2">
-        ${newsBox('policy:moef', '세제·경제 정책', 'calc')}
-        ${newsBox('policy:mohw', '복지·4대보험 소식', 'wallet')}
-      </div>
-      <div class="bh-two" style="--mo:2">
-        ${newsBox('policy:motie', '산업·유통 정책', 'coin')}
-        ${newsBox('policy:data', '통계로 보는 경제', 'store')}
-      </div>
+      <section class="bh-card" style="--mo:2">
+        <div class="bh-card-h"><span class="bh-ci">${icon('pen', 17)}</span><h2>새로 쓰거나 고친 실무 가이드</h2><a class="bh-more" href="/register/">전체 ›</a></div>
+        <p class="bh-sub">비즈헬프가 국세청·근로복지공단·중소벤처기업부 등 공식 자료를 확인해 직접 정리한 글입니다. 글마다 출처와 확인 날짜를 적어 둡니다.</p>
+        <div class="article-list">${latest.map((a) => articleRow(a, a.category, categories.find((c) => c.slug === a.category)?.label || '')).join('')}</div>
+      </section>
+      <section class="bh-card" style="--mo:3">
+        <div class="bh-card-h"><span class="bh-ci">${icon('list', 17)}</span><h2>사장님이 가장 많이 묻는 질문</h2></div>
+        <ul class="bh-faqlinks">${categories.flatMap((c) => (c.hubQuestions || []).slice(0, 2).map(([q, slug]) => `<li><a href="/${c.slug}/${slug}/"><span class="cat-label" style="color:${accentOf(c.slug)}">${c.label}</span> ${escapeHtml(q)}</a></li>`)).join('')}</ul>
+      </section>
       <section class="bh-card" style="--mo:5">
         <div class="bh-card-h"><span class="bh-ci">${icon('store', 17)}</span><h2>가입 없이 쓰는 사업 도구</h2><a class="bh-more" href="/accounting/">간편회계 ›</a></div>
         <div class="bh-tiles">${MONEY_TOOLS.map(([t, d, h]) => `<a class="bh-tile" href="${h}"><b>${t}</b><span>${d}</span></a>`).join('')}</div>
@@ -621,6 +619,7 @@ export function homePage({ latest }) {
         <div class="bh-card-h"><span class="bh-ci">${icon('grid', 17)}</span><h2>분야별 실무 가이드</h2></div>
         <div class="bh-cats">${catCards}</div>
       </section>
+      ${newsCard()}
     </div>
     <aside class="bh-side">
       ${lookupCard()}
@@ -796,6 +795,7 @@ export function newsPage() {
     </aside>
   </div></div>`;
   return layout({
+    robots: 'noindex, follow',
     title: `사업자 뉴스 — 지원금·창업·세금·폐업 소식 | ${site.name}`,
     description: '소상공인·자영업자에게 필요한 지원금, 창업, 세금 신고, 폐업 관련 최신 기사를 분류별로 모아 봅니다.',
     path: '/news/',
@@ -858,6 +858,7 @@ export function sitesPage() {
       ${siteGroups.map(card).join('')}
     </div></div>`;
   return layout({
+    robots: 'noindex, follow',
     title: `사이트 모음 | ${site.name}`,
     description: '비즈헬프와 팁스피디아·애드블스·놀러가 등 함께 운영하는 사이트를 한눈에 모아 볼 수 있는 페이지입니다.',
     path: '/sites/',

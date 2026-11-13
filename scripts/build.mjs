@@ -49,7 +49,7 @@ async function build() {
     'about',
     staticPage({
       title: '소개',
-      description: `${site.name} 소개 — 무엇을 다루는 사이트인지, 정보를 어떻게 확인하는지 안내합니다.`,
+      description: `${site.name}는 사업자등록·세무·4대보험·정부지원금 절차를 공식 자료로 확인해 정리하는 사이트입니다. 글을 쓰는 순서, 출처·기준일 원칙, 광고 원칙과 오류 제보 방법을 안내합니다.`,
       path: '/about/',
       heading: '비즈헬프 소개',
       html: `
@@ -64,60 +64,19 @@ async function build() {
       </ul>
       <h2>정보를 다루는 원칙</h2>
       <p>본문의 금액·기한·요율은 작성 시점 기준의 일반적인 안내이며, 법령과 제도는 수시로 바뀔 수 있습니다. 실제 신청·신고 전에는 각 글 하단에 표기한 공식 출처(국세청 홈택스, 정부24, 4대사회보험정보연계센터 등)에서 최신 기준을 다시 확인해 주세요. 이 사이트의 내용은 법률·세무 자문을 대신하지 않습니다.</p>
-      <h2>패밀리 네트워크 및 서브 서비스</h2>
-      <p>비즈헬프는 생활·비즈니스 플랫폼 <strong><a href="https://adbles.com" target="_blank" rel="noopener noreferrer">애드블스(adbles.com)</a></strong> 네트워크의 일원입니다. 실생활과 사업 운영에 필요한 정보를 분야별 전문 서비스와 연결하여 제공합니다.</p>
-      <div class="family-directory">
-        <div class="family-card">
-          <div class="family-card-head">
-            <h3><a href="https://adbles.com" target="_blank" rel="noopener noreferrer">애드블스 (adbles.com) ↗</a></h3>
-            <span class="family-badge">비즈니스 & 도구</span>
-          </div>
-          <p class="family-desc">비즈니스 도구, 세무·퇴직 정보, 실생활 가이드를 제공하는 허브 플랫폼</p>
-          <ul class="subsite-list">
-            <li><a href="https://isatips.adbles.com" target="_blank" rel="noopener noreferrer">이사팁스 (isatips.adbles.com)</a> — 이사 견적 비교, 입주 후 수리 및 인테리어 실무 정보</li>
-            <li><a href="https://vpn.adbles.com" target="_blank" rel="noopener noreferrer">VPN Good Choice (vpn.adbles.com)</a> — 유료 VPN 속도·보안 스펙 비교 및 할인 프로모션</li>
-            <li><a href="https://myreceipt.adbles.com" target="_blank" rel="noopener noreferrer">영수증 도우미 (myreceipt.adbles.com)</a> — 간편 영수증 관리 및 지출 정리 도구</li>
-            <li><a href="https://proshot.adbles.com" target="_blank" rel="noopener noreferrer">ProShot (proshot.adbles.com)</a> — 비즈니스 맞춤 AI 프로필 사진 제작 서비스</li>
-          </ul>
-        </div>
-        <div class="family-card">
-          <div class="family-card-head">
-            <h3><a href="https://tipspedia.kr" target="_blank" rel="noopener noreferrer">팁스피디아 (tipspedia.kr) ↗</a></h3>
-            <span class="family-badge">생활정보 백과</span>
-          </div>
-          <p class="family-desc">일상생활의 지혜와 유용한 정보를 큐레이션하는 생활 꿀팁 뉴스룸</p>
-          <ul class="subsite-list">
-            <li><a href="https://pet.tipspedia.kr" target="_blank" rel="noopener noreferrer">펫피디아 (pet.tipspedia.kr)</a> — 강아지·고양이 품종 백과 및 건강·양육 가이드</li>
-            <li><a href="https://present.tipspedia.kr" target="_blank" rel="noopener noreferrer">선물저널 (present.tipspedia.kr)</a> — 관계·연령·예산·기념일별 맞춤 선물 추천</li>
-            <li><a href="https://travelcoupon.tipspedia.kr" target="_blank" rel="noopener noreferrer">여행할인쿠폰북 (travelcoupon.tipspedia.kr)</a> — 최신 여행 할인코드 및 제휴 프로모션 모음</li>
-            <li><a href="https://notebook.tipspedia.kr" target="_blank" rel="noopener noreferrer">노트북 추천 (notebook.tipspedia.kr)</a> — 사무용·작업용·게이밍 용도별 노트북 구매 가이드</li>
-          </ul>
-        </div>
-        <div class="family-card">
-          <div class="family-card-head">
-            <h3><a href="https://noluga.com" target="_blank" rel="noopener noreferrer">놀러가 (noluga.com) ↗</a></h3>
-            <span class="family-badge">여행 & 로컬</span>
-          </div>
-          <p class="family-desc">여행, 주말 나들이, 로컬 명소 및 여가 정보를 소개하는 여행 가이드</p>
-          <ul class="subsite-list">
-            <li><a href="https://japan.noluga.com" target="_blank" rel="noopener noreferrer">일본 놀러가 (japan.noluga.com)</a> — 일본여행 체크리스트 및 도시별 핵심 여행 가이드</li>
-            <li><a href="https://cheonan.noluga.com" target="_blank" rel="noopener noreferrer">천안 놀러가 (cheonan.noluga.com)</a> — 천안 로컬 숙소와 주말 놀거리 가이드</li>
-            <li><a href="https://chonan-dongnamgu.noluga.com" target="_blank" rel="noopener noreferrer">천안 동남구 놀러가 (chonan-dongnamgu.noluga.com)</a> — 천안 동남구 숙소, 맛집, 카페 명소</li>
-            <li><a href="https://funny.noluga.com" target="_blank" rel="noopener noreferrer">간단한 재미 테스트 (funny.noluga.com)</a> — 심리테스트 및 전생 테스트 모음</li>
-          </ul>
-        </div>
-        <div class="family-card">
-          <div class="family-card-head">
-            <h3><a href="https://bizhelp.kr">비즈헬프 (bizhelp.kr)</a></h3>
-            <span class="family-badge">사업자 실무</span>
-          </div>
-          <p class="family-desc">소상공인·1인사업자를 위한 행정, 세무, 정부지원 실무 가이드</p>
-          <ul class="subsite-list">
-            <li><a href="/">비즈헬프 실무 가이드</a> — 사업자등록, 4대보험, 세무회계, 정책자금 절차 안내</li>
-            <li><a href="https://m.bizhelp.kr" target="_blank" rel="noopener noreferrer">사업소개페이지 제작 (m.bizhelp.kr) ↗</a> — 우리 사업다운 신뢰감 있는 랜딩페이지 맞춤 제작</li>
-          </ul>
-        </div>
-      </div>
+      <h2>누가, 어떻게 만드나요?</h2>
+      <p>비즈헬프는 운영자가 사업 운영에 필요한 행정·세무 절차를 공식 자료로 확인해 정리하는 정보 사이트입니다. 글은 다음 순서로 씁니다.</p>
+      <ol>
+        <li><strong>질문 정하기</strong> — 사장님이 실제로 검색하는 질문(예: "부가세 신고 기간은 언제?")을 먼저 모읍니다.</li>
+        <li><strong>공식 자료 확인</strong> — 국세청·근로복지공단·국민건강보험공단·중소벤처기업부·소상공인시장진흥공단 등 기관의 공지·법령을 확인하고, 글 하단에 출처를 적습니다.</li>
+        <li><strong>숫자와 기한에는 기준일</strong> — 요율·금액·기한은 확인한 날짜와 함께 적고, 제도가 바뀌면 글을 고친 뒤 수정일을 갱신합니다.</li>
+        <li><strong>도구는 설명과 함께</strong> — 계산기·조회 도구는 계산 근거와 사용 예시를 같은 화면에 둡니다.</li>
+      </ol>
+      <h2>광고와 제휴에 대한 원칙</h2>
+      <p>사이트 운영비는 광고로 충당할 수 있습니다. 광고는 본문과 구분해 표시하며, 특정 상품·금융상품을 추천하거나 보증하지 않습니다. 대출·보험 등 민감한 주제는 공식 기관 자료만 근거로 쓰고, 상담·가입을 권유하지 않습니다.</p>
+      <h2>오류 제보와 문의</h2>
+      <p>글에서 틀린 내용이나 바뀐 제도를 발견하면 <a href="/contact/">문의</a> 페이지의 이메일로 알려 주세요. 확인 후 고친 글에는 수정일이 갱신됩니다.</p>
+      <p>함께 운영하는 다른 사이트는 <a href="/sites/">사이트 모음</a>에서 볼 수 있습니다.</p>
       `,
     })
   );
@@ -126,13 +85,16 @@ async function build() {
     'contact',
     staticPage({
       title: '문의',
-      description: `${site.name}에 오탈자·정보 오류 제보나 콘텐츠 제안을 남기는 방법을 안내합니다.`,
+      description: `${site.name}에 정보 오류 제보, 다루었으면 하는 주제 제안, 제휴 문의를 보내는 방법입니다. 이메일로 받으며 확인 후 회신하고, 고친 글에는 수정일을 갱신합니다.`,
       path: '/contact/',
       heading: '문의',
       html: `
       <p>내용 오류 제보, 다루었으면 하는 주제 제안은 아래 메일로 보내주세요.</p>
       <p><strong>이메일:</strong> cosmos0302@kakao.com</p>
       <p>제휴·광고 문의도 같은 주소로 받고 있으며, 검토 후 개별적으로 회신드립니다.</p>
+      <h2>제보할 때 적어 주시면 좋은 것</h2>
+      <ul><li>글 주소(URL)와 틀린 문장</li><li>바뀐 제도나 정확한 내용, 확인한 공식 출처</li></ul>
+      <p>세무·법률 상담은 제공하지 않습니다. 개별 사안은 관할 세무서, 국세상담센터(126), 고용노동부 고객상담센터(1350) 등 공식 창구를 이용해 주세요.</p>
       <h2>사업소개페이지 제작</h2>
       <p>사업과 서비스를 알릴 소개 페이지가 필요하다면 <a href="https://m.bizhelp.kr" target="_blank" rel="noopener noreferrer"><strong>m.bizhelp.kr</strong></a>에서 바로 제작할 수 있습니다.</p>
       `,
@@ -143,7 +105,7 @@ async function build() {
     'privacy',
     staticPage({
       title: '개인정보처리방침',
-      description: `${site.name}의 개인정보처리방침입니다.`,
+      description: `${site.name} 개인정보처리방침: 회원가입 없이 이용하며 문의 메일만 받습니다. 접속 통계(Google 애널리틱스)와 Google 광고 쿠키 사용, 맞춤 광고 해제 방법, 보관 기간을 안내합니다.`,
       path: '/privacy/',
       heading: '개인정보처리방침',
       html: `
@@ -151,7 +113,8 @@ async function build() {
       <h2>1. 수집하는 정보</h2>
       <p>사이트는 회원가입을 받지 않으며, 이용자가 문의 메일을 보내는 경우에만 이메일 주소와 문의 내용이 수집됩니다. 이 정보는 문의 응대 목적으로만 사용하고, 처리가 끝나면 합리적인 기간 내 삭제합니다.</p>
       <h2>2. 자동 수집 정보</h2>
-      <p>서비스 운영을 위해 접속 로그, 방문 페이지, 이용 기기·브라우저 정보 등이 자동으로 수집될 수 있으며, 이는 통계 분석과 서비스 개선 목적으로만 사용됩니다.</p>
+      <p>서비스 운영을 위해 접속 로그, 방문 페이지, 이용 기기·브라우저 정보 등이 자동으로 수집될 수 있으며, 이는 통계 분석과 서비스 개선 목적으로만 사용됩니다. 방문 통계에는 Google 애널리틱스를 사용하며, Google의 데이터 처리 방식은 <a href="https://policies.google.com/privacy" rel="noopener" target="_blank">Google 개인정보처리방침</a>에서 확인할 수 있습니다.</p>
+      <p>사업자등록번호 조회 화면에 입력한 번호는 국세청·국민연금공단 공공데이터 조회에만 쓰고 서버에 저장하지 않습니다. 최근 조회 목록은 이용자의 브라우저에만 남습니다.</p>
       <h2>3. 쿠키 및 제3자 광고</h2>
       <p>사이트는 이용자 경험 개선과 광고 게재를 위해 쿠키를 사용할 수 있습니다. 이용자는 브라우저 설정에서 쿠키 저장을 거부할 수 있으며, 이 경우 일부 기능 이용에 제한이 있을 수 있습니다.</p>
       <p>Google을 포함한 제3자 광고 사업자는 이 사이트와 다른 사이트 방문 기록을 바탕으로 광고를 게재하기 위해 DART 쿠키 등 자체 쿠키를 사용할 수 있습니다. Google의 광고 쿠키 사용에 대해서는 <a href="https://policies.google.com/technologies/ads" rel="noopener" target="_blank">Google 광고 정책 고지</a>에서 확인할 수 있습니다.</p>
@@ -169,7 +132,7 @@ async function build() {
     'terms',
     staticPage({
       title: '이용약관',
-      description: `${site.name} 이용약관입니다.`,
+      description: `${site.name} 이용약관: 사업자 실무 정보와 조회·계산 도구의 이용 조건, 정보의 정확성과 책임 제한, 저작권, 광고 게재 원칙, 약관 변경 고지 방법을 정리했습니다.`,
       path: '/terms/',
       heading: '이용약관',
       html: `
@@ -190,6 +153,28 @@ async function build() {
     })
   );
 
+  await writeHtml(
+    'disclaimer',
+    staticPage({
+      title: '면책 고지',
+      description: `${site.name}의 글과 계산·조회 도구는 일반 정보 제공용이며 세무·법률 자문이 아닙니다. 계산 결과의 한계, 공공데이터 조회 결과의 기준 시점, 외부 링크에 대한 책임 범위를 안내합니다.`,
+      path: '/disclaimer/',
+      heading: '면책 고지',
+      html: `
+      <p>비즈헬프의 글과 도구는 사업자가 절차를 이해하도록 돕는 일반 정보입니다. 세무·노무·법률 자문을 대신하지 않습니다.</p>
+      <h2>글의 정확성</h2>
+      <p>글에 적힌 요율·금액·기한은 각 글에 표시한 기준일의 공식 자료를 따른 것입니다. 법령과 제도는 바뀔 수 있으므로 신고·신청 전에는 글 하단의 공식 출처에서 최신 기준을 확인해 주세요.</p>
+      <h2>계산기 결과</h2>
+      <p>계산기는 입력값과 공개된 기준(요율·공제 등)으로 낸 추정치입니다. 실제 세액·보험료는 개인 사정, 감면·공제 적용 여부, 기관의 결정에 따라 달라질 수 있습니다.</p>
+      <h2>공공데이터 조회 결과</h2>
+      <p>사업자 상태·국민연금 가입 사업장·시세·지표는 국세청, 국민연금공단, 한국은행, 한국석유공사, 한국농수산식품유통공사 등이 공개한 데이터를 조회 시점 그대로 보여 줍니다. 기관 자료의 갱신 시점에 따라 실제와 차이가 날 수 있습니다.</p>
+      <h2>외부 링크</h2>
+      <p>외부 사이트로 연결되는 링크는 이용자 편의를 위한 것이며, 연결된 사이트의 내용과 서비스에 대해서는 책임지지 않습니다.</p>
+      <p>이 고지는 2026년 11월 14일부터 적용됩니다. 문의: cosmos0302@kakao.com</p>
+      `,
+    })
+  );
+
   // 404
   await writeFile(path.join(dist, '404.html'), notFoundPage(), 'utf8');
 
@@ -197,7 +182,7 @@ async function build() {
   const lastmod = sorted[0]?.publishDate || '2026-09-12';
   const urls = [
     { path: '/', lastmod: site.homeLastModified || lastmod },
-    ...['/about/', '/contact/', '/privacy/', '/terms/'].map((path) => ({ path, lastmod })),
+    ...['/about/', '/contact/', '/privacy/', '/terms/', '/disclaimer/'].map((path) => ({ path, lastmod: '2026-11-14' })),
     ...categories.map((category) => ({
       path: `/${category.slug}/`,
       lastmod: sorted.find((article) => article.category === category.slug)?.publishDate || lastmod,

@@ -1856,3 +1856,10 @@ a.bh-ind-r:hover .l { text-decoration: underline; }
 .sz-more { margin: 10px 0 4px; font-size: 14px; }
 .sz-more a { text-decoration: underline; text-underline-offset: 3px; }
 .sz-tips { margin: 0 0 8px; padding-left: 18px; display: grid; gap: 6px; font-size: 14.5px; line-height: 1.6; }
+
+/* 홈: 자주 묻는 질문 링크 */
+.bh-faqlinks { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 18px; }
+.bh-faqlinks a { display: block; padding: 8px 0; border-bottom: 1px solid var(--bh-soft); font-size: 14.5px; line-height: 1.45; }
+.bh-faqlinks a:hover { color: var(--accent); }
+.bh-faqlinks .cat-label { font-size: 12px; font-weight: 700; margin-right: 4px; }
+@media (max-width: 720px) { .bh-faqlinks { grid-template-columns: 1fr; } }
