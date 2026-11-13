@@ -9,6 +9,7 @@ import { articles as allArticles } from '../data/articles.mjs';
 import { siteGroups, sitesHub } from '../data/sites.mjs';
 import { bookGroups, readingOrder, bookFaq, BOOK_SITE, BOOKS_CHECKED } from '../data/books.mjs';
 import { bizTools, TOOLS_CHECKED } from '../data/biz-tools.mjs';
+import { startTools, POPULAR_CODES, START_CHECKED } from '../data/start-tools.mjs';
 import { GUIDES as MONEY_GUIDES } from './money/guides.generated.js';
 
 const LANDING_URL = 'https://m.bizhelp.kr';
@@ -62,7 +63,7 @@ const QUICK_MENU = [
   ['/tools/vat/', '부가세계산', '/tools/vat/', 'calc'],
   ['/tools/payroll/', '급여·3.3%', '/tools/payroll/', 'wallet'],
   ['/calc/', '계산기 모음', '/calc/', 'receipt'],
-  ['/register/', '사업자등록', '/register/', 'doc'],
+  ['/start/', '등록 도우미', '/start/', 'doc'],
   ['/tax/', '세무회계', '/tax/', 'pen'],
   ['/insurance/', '4대보험', '/insurance/', 'shield'],
   ['/support/', '정부지원금', '/support/', 'coin'],
@@ -994,18 +995,22 @@ export function sisePage() {
 // 비즈헬프 자체 계산기 (/tools/<slug>/) — data/biz-tools.mjs. 계산은 브라우저에서만 한다.
 const TOOL_HELPERS = "const $=(i)=>document.getElementById(i);const won=(n)=>Math.round(n).toLocaleString('ko-KR');const out=(a,b)=>{$('t-res').innerHTML='<b>'+a+'</b>'+(b?'<span>'+b+'</span>':'');};";
 export function bizToolPage(t) {
-  const [y, m, d] = TOOLS_CHECKED.split('-');
+  const tPath = t.path || `/tools/${t.slug}/`;
+  const [pName, pPath] = t.parent || ['계산기 모음', '/calc/'];
+  const extra = (t.extra || '') + (t.slug === 'industry-code' ? popularCodesSection() : '');
+  const [y, m, d] = (t.path ? START_CHECKED : TOOLS_CHECKED).split('-');
   const checked = `${y}년 ${Number(m)}월 ${Number(d)}일`;
   const faqHtml = `<div class="faq-list">${t.faq.map(([q, a]) => `<div class="faq-item"><h3>Q. ${escapeHtml(q)}</h3><p>${escapeHtml(a)}</p></div>`).join('')}</div>`;
   const body = `<div class="bh-wrap bh-page"><div class="bh-cols">
     <div class="bh-main">
       <section class="bh-card"><div class="bh-card-h"><span class="bh-ci">${icon('calc', 17)}</span><h1>${escapeHtml(t.h1)}</h1></div>
         <p class="bt-lead">${t.answer}</p>
-        <form class="bt-form" onsubmit="return false">${t.form}<button type="button" id="t-go" class="bt-go">계산하기</button></form>
+        <form class="bt-form" onsubmit="return false">${t.form}<button type="button" id="t-go" class="bt-go">${t.button || '계산하기'}</button></form>
         <div class="bt-res" id="t-res" aria-live="polite"></div>
         <p class="bh-hint">입력값은 이 브라우저 안에서만 계산하고 저장·전송하지 않습니다. 결과는 추정치이며 실제 금액은 개별 사정에 따라 다를 수 있습니다(<a href="/disclaimer/">면책 고지</a>).</p>
       </section>
-      <section class="bh-card"><div class="bh-card-h"><h2>어떤 기준으로 계산하나요?</h2></div>
+      ${extra}
+      <section class="bh-card"><div class="bh-card-h"><h2>어떤 기준으로 판단하나요?</h2></div>
         <div class="bk-tbl"><table><thead><tr><th>항목</th><th>기준</th><th>근거</th></tr></thead><tbody>${t.basis.map(([a, b, c]) => `<tr><td>${escapeHtml(a)}</td><td>${escapeHtml(b)}</td><td>${escapeHtml(c)}</td></tr>`).join('')}</tbody></table></div>
         <p class="bh-hint">기준일 ${checked} · 법령 원문: <a href="https://www.law.go.kr" target="_blank" rel="noopener">국가법령정보센터</a>. 제도가 바뀌면 이 화면의 기준을 고칩니다.</p>
       </section>
@@ -1014,20 +1019,84 @@ export function bizToolPage(t) {
       </section>
       <section class="bh-card"><div class="bh-card-h"><h2>자주 묻는 질문</h2></div>${faqHtml}</section>
       <section class="bh-card"><div class="bh-card-h"><h2>함께 보면 좋은 글·도구</h2></div>
-        <ul class="sz-tips">${t.related.map(([h, l]) => `<li><a href="${h}">${escapeHtml(l)}</a></li>`).join('')}<li><a href="/calc/">계산기 모음 보기</a></li></ul>
+        <ul class="sz-tips">${t.related.map(([h, l]) => `<li><a href="${h}">${escapeHtml(l)}</a></li>`).join('')}<li><a href="${pPath}">${pName} 보기</a></li></ul>
       </section>
     </div>
     <aside class="bh-side">${lookupCard()}${ddayCard()}</aside>
   </div></div>
-<script>(function(){${TOOL_HELPERS}${t.script}document.getElementById('t-go').addEventListener('click',f);document.querySelectorAll('.bt-form input').forEach(function(i){i.addEventListener('change',f);});f();})();</script>`;
+<script>(function(){${TOOL_HELPERS}${t.script}document.getElementById('t-go').addEventListener('click',f);document.querySelectorAll('.bt-form input,.bt-form select').forEach(function(i){i.addEventListener('change',f);});document.querySelector('.bt-form').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();f();}});f();})();</script>`;
   const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: t.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
-  const appLd = { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.name, applicationCategory: 'BusinessApplication', operatingSystem: 'Web', url: `${site.url}/tools/${t.slug}/`, offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' }, dateModified: TOOLS_CHECKED };
+  const appLd = { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.name, applicationCategory: 'BusinessApplication', operatingSystem: 'Web', url: `${site.url}${tPath}`, offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' }, dateModified: t.path ? START_CHECKED : TOOLS_CHECKED };
   return layout({
     title: `${t.title} | ${site.name}`,
     description: t.description,
-    path: `/tools/${t.slug}/`,
+    path: tPath,
     body,
-    jsonLd: [breadcrumbLd([{ name: '홈', path: '/' }, { name: '계산기 모음', path: '/calc/' }, { name: t.name, path: `/tools/${t.slug}/` }]), appLd, faqLd],
+    jsonLd: [breadcrumbLd([{ name: '홈', path: '/' }, { name: pName, path: pPath }, { name: t.name, path: tPath }]), appLd, faqLd],
+  });
+}
+
+function popularCodesSection() {
+  return `<section class="bh-card"><div class="bh-card-h"><h2>자주 찾는 업종코드는?</h2></div>
+        <p class="bh-sub">소상공인·1인사업자가 많이 고르는 업종 24개입니다. 경비율은 2025년 귀속 소득(2026년 5월 신고)에 적용하는 값입니다.</p>
+        <div class="bk-tbl"><table><thead><tr><th>업종코드</th><th>업종</th><th>단순경비율</th><th>기준경비율</th></tr></thead><tbody>${POPULAR_CODES.map(([c, n, s1, so, k]) => `<tr><td>${c}</td><td>${escapeHtml(n)}</td><td>${s1}%${so != null ? ` (4천만원 초과분 ${so}%)` : ''}</td><td>${k}%</td></tr>`).join('')}</tbody></table></div>
+        <p class="bh-hint">출처: 국세청 고시 제2026-14호 「2025년 귀속 경비율 고시」(2026.3.30.). 업종코드 전체는 위 검색창이나 홈택스·손택스 업종코드 조회에서 확인할 수 있습니다.</p>
+      </section>
+      <section class="bh-card"><div class="bh-card-h"><h2>업종코드는 어떻게 고르나요?</h2></div>
+        <ol class="bt-steps">
+          <li><b>실제로 파는 것 기준</b> — 간판 이름이 아니라 매출이 나오는 재화·용역으로 고릅니다. 카페에서 원두를 같이 팔아도 주매출이 음료면 커피숍입니다.</li>
+          <li><b>판매 방식 확인</b> — 같은 옷이라도 매장 판매는 의류 소매, 온라인 판매는 전자상거래업처럼 코드가 다릅니다.</li>
+          <li><b>인적용역(940***)과 구분</b> — 사업장 없이 혼자 용역을 제공하는 프리랜서는 940번대(예: 940909 컴퓨터프로그래머)를 쓰는 경우가 많고, 사업자등록을 하면 사업 내용에 맞는 업종(예: 722000)을 고르기도 합니다.</li>
+          <li><b>허가 업종 확인</b> — 음식점·학원처럼 인허가가 필요한 업종은 허가 내용과 업종이 맞아야 합니다.</li>
+        </ol>
+      </section>`;
+}
+
+// 사업자등록 도우미 (/start/): 등록 전 결정 4가지 → 신청 → 등록 후 할 일
+export function startHubPage() {
+  const steps = [
+    ['1', '개인으로 할까, 법인으로 할까?', '예상 이익별 세금과 책임·비용 차이를 비교합니다.', '/start/individual-or-corporation/', '개인·법인 비교'],
+    ['2', '간이과세자가 될 수 있을까?', '연 매출 1억400만원 기준과 배제 업종, 예상 부가세를 비교합니다.', '/start/simplified-or-general/', '간이·일반 판단기'],
+    ['3', '업종코드는 무엇일까?', '국세청 경비율 표 1,542개에서 내 업종을 찾습니다.', '/start/industry-code/', '업종코드 찾기'],
+    ['4', '무엇을 준비해 어떻게 신청할까?', '내 상황별 서류 체크리스트와 홈택스 신청 순서를 봅니다.', '/start/apply/', '준비서류·신청 순서'],
+  ];
+  const after = [
+    ['사업용 계좌·카드 등록', '홈택스에 사업용 계좌·신용카드를 등록하면 경비 자료가 자동으로 모입니다(복식부기의무자는 사업용 계좌 신고 의무).', '/bank/business-bank-account-opening-guide/'],
+    ['부가가치세 신고', '일반과세자는 1월·7월 25일까지 6개월분, 간이과세자는 다음 해 1월 25일까지 1년분을 신고합니다.', '/tax/vat-filing-period-guide/'],
+    ['직원을 뽑았다면', '4대보험 사업장 성립·취득신고와 매달 원천세(지급한 달 다음 달 10일) 신고가 시작됩니다.', '/insurance/business-4major-insurance-registration-guide/'],
+    ['종합소득세', '다음 해 5월 1일~31일에 1년 소득을 신고합니다(성실신고확인 대상은 6월 30일).', '/tax/income-tax-filing-expense-guide/'],
+    ['통신판매업 신고', '온라인으로 판매하면 사업자등록 후 시·군·구(정부24)에 통신판매업을 신고합니다.', '/register/business-registration-checklist/'],
+  ];
+  const faq = [
+    ['사업을 시작하기 전에 등록해도 되나요?', '네. 신규 사업자는 사업 개시일 전에도 등록할 수 있습니다(부가가치세법 제8조 제1항 단서). 인테리어·장비를 사기 전에 등록하면 세금계산서를 사업자번호로 받아 매입세액을 공제받기 쉽습니다.'],
+    ['직장인도 사업자등록을 할 수 있나요?', '세법상 제한은 없지만 회사 취업규칙의 겸업 금지 조항을 확인해야 합니다. 사업소득은 다음 해 5월 근로소득과 합쳐 종합소득세로 신고합니다.'],
+    ['등록하는 데 돈이 드나요?', '개인사업자 등록 자체는 수수료가 없습니다. 허가 업종의 영업신고 수수료, 통신판매업 등록면허세 등은 업종별로 따로 듭니다.'],
+  ];
+  const body = `<div class="bh-wrap bh-page"><div class="bh-cols">
+    <div class="bh-main">
+      <section class="bh-card"><div class="bh-card-h"><span class="bh-ci">${icon('doc', 17)}</span><h1>사업자등록 도우미, 무엇부터 정하면 될까?</h1></div>
+        <p class="bt-lead">개인사업자 등록은 <b>사업을 시작한 날부터 20일 안에</b>(시작 전에도 가능) 홈택스나 세무서에 신청하고, 등록증은 보통 <b>2일 안에</b> 나옵니다. 신청 화면에서 막히지 않으려면 아래 네 가지를 먼저 정하세요: ① 개인·법인 ② 간이·일반과세 ③ 업종코드 ④ 준비서류.</p>
+        <div class="st-steps">${steps.map(([n, q, d, h, l]) => `<a class="st-step" href="${h}"><span class="n">${n}</span><b>${q}</b><span>${d}</span><em>${l} →</em></a>`).join('')}</div>
+      </section>
+      <section class="bh-card"><div class="bh-card-h"><h2>등록한 뒤에는 무엇을 해야 하나요?</h2></div>
+        <div class="bk-tbl"><table><thead><tr><th>할 일</th><th>내용</th><th>자세히</th></tr></thead><tbody>${after.map(([a, b, h]) => `<tr><td>${a}</td><td>${b}</td><td><a href="${h}">보기</a></td></tr>`).join('')}</tbody></table></div>
+        <p class="bh-hint">기준일 2026년 11월 14일 · 근거: 부가가치세법 제8조·제48~49조·제67조, 소득세법 제70조·제128조, 전자상거래법 제12조. 신고 일정은 <a href="/calc/">계산기 모음</a>과 오른쪽 D-day에서도 확인할 수 있습니다.</p>
+      </section>
+      <section class="bh-card"><div class="bh-card-h"><h2>자주 묻는 질문</h2></div><div class="faq-list">${faq.map(([q, a]) => `<div class="faq-item"><h3>Q. ${escapeHtml(q)}</h3><p>${escapeHtml(a)}</p></div>`).join('')}</div></section>
+      <section class="bh-card"><div class="bh-card-h"><h2>더 읽어 보기</h2></div>
+        <ul class="sz-tips"><li><a href="/register/sole-proprietor-registration-hometax/">개인사업자 등록 절차와 필요서류</a></li><li><a href="/register/business-registration-checklist/">사업자등록 후 필수 체크리스트</a></li><li><a href="/register/business-type-code-guide/">업종코드 선택과 변경 방법</a></li><li><a href="/register/">사업자등록 가이드 전체</a></li></ul>
+      </section>
+    </div>
+    <aside class="bh-side">${lookupCard()}${ddayCard()}</aside>
+  </div></div>`;
+  const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+  const howTo = { '@context': 'https://schema.org', '@type': 'HowTo', name: '개인사업자 등록 준비와 신청', step: steps.map(([n, q, d, h]) => ({ '@type': 'HowToStep', position: Number(n), name: q, text: d, url: `${site.url}${h}` })) };
+  return layout({
+    title: `사업자등록 도우미 — 개인·법인, 간이·일반, 업종코드, 준비서류 한 번에 | ${site.name}`,
+    description: '사업자등록 전에 정할 네 가지(개인·법인, 간이·일반과세, 업종코드, 준비서류)를 도구로 차례대로 정하고 홈택스 신청 순서와 등록 후 할 일까지 확인합니다. 20일 신청 기한, 2일 발급 등 근거 법령과 기준일을 함께 적었습니다.',
+    path: '/start/',
+    body,
+    jsonLd: [breadcrumbLd([{ name: '홈', path: '/' }, { name: '사업자등록 도우미', path: '/start/' }]), howTo, faqLd],
   });
 }
 
@@ -1036,6 +1105,7 @@ export function calcHubPage() {
   const groups = [
     ['세금', [['부가세 계산', '매출·매입을 넣고 납부 예상액', '/tools/vat/'], ['종합소득세 계산', '과세표준으로 산출세액·지방소득세', '/tools/income-tax/'], ['세금계산서 계산', '공급가액·부가세 나누기', '/tools/bill/']]],
     ['직원·인건비', [['급여·3.3% 계산', '정규직·일용직·프리랜서 공제액', '/tools/payroll/'], ['주휴수당 계산', '시급·주 근무시간으로', '/tools/weekly-holiday-pay/'], ['연차 계산', '입사일 기준 연차 일수', '/tools/annual-leave/'], ['퇴직금 계산', '평균임금으로 법정 퇴직금', '/tools/severance-pay/']]],
+    ['창업·등록', [['사업자등록 도우미', '등록 전 정할 4가지', '/start/'], ['개인·법인 비교', '이익별 세금', '/start/individual-or-corporation/'], ['간이·일반 판단기', '간이과세 가능 여부·예상 부가세', '/start/simplified-or-general/'], ['업종코드 찾기', '코드·경비율 검색', '/start/industry-code/']]],
     ['장부·조회', [['간편회계시스템', '거래만 적으면 손익·부가세', '/accounting/'], ['사업자 상태 조회', '휴·폐업과 과세 유형', '/lookup/'], ['여러 사업자 한 번에 조회', '거래처 목록 일괄 확인', '/lookup/bulk/']]],
   ];
   const body = `<div class="bh-wrap bh-page"><div class="bh-cols">
@@ -1062,6 +1132,7 @@ export function calcHubPage() {
 export function menuPage() {
   const groups = [
     ['사업자 조회·지표', 'id', [['사업자 조회', '사업자번호·상호명·대표자로 찾기', '/lookup/'], ['오늘의 지표', '환율·유가·기준금리', '/indicators/']]],
+    ['창업·사업자등록', 'doc', [['사업자등록 도우미', '등록 전 정할 4가지', '/start/'], ['개인·법인 비교', '이익별 세금 비교', '/start/individual-or-corporation/'], ['간이·일반 판단기', '1억400만원·업종 기준', '/start/simplified-or-general/'], ['업종코드 찾기', '국세청 경비율 표 1,542개', '/start/industry-code/'], ['준비서류·신청 순서', '홈택스 8단계', '/start/apply/']]],
     ['세금 계산기', 'calc', [['부가세 계산', '매출·매입 부가세', '/tools/vat/'], ['종합소득세 계산', '과세표준별 산출세액', '/tools/income-tax/'], ['세금계산서 계산', '공급가액·세액', '/tools/bill/'], ['계산기 모음', '세금·인건비 계산기 한곳에', '/calc/']]],
     ['직원·인건비 계산기', 'wallet', [['급여·3.3% 계산', '실수령액 계산', '/tools/payroll/'], ['주휴수당 계산', '알바·단시간 직원', '/tools/weekly-holiday-pay/'], ['연차 계산', '입사일 기준 연차 일수', '/tools/annual-leave/'], ['퇴직금 계산', '평균임금으로 법정 퇴직금', '/tools/severance-pay/']]],
     ['장부·상권 도구', 'store', [['간편회계시스템', '가입 없이 쓰는 장부', '/accounting/'], ['우리 동네 가게 찾기', '내 주변 업종·가게 조회', '/local/'], ['골목상권 분석', '동네 상권 한눈에', '/insights/'], ['농축산물 시세', '채소·과일·고기·생선 오늘 가격', '/sise/']]],
