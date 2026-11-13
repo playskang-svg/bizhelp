@@ -17,7 +17,7 @@ export const SISE_GROUPS = [
   ['special', 300, '버섯·견과'],
 ];
 const TTL = 6 * 3600; // 하루 1회(평일 17시 이후) 갱신되는 자료라 6시간 캐시
-const CACHE_KEY = 'https://bizhelp.kr/__cache/sise-v1';
+const CACHE_KEY = 'https://bizhelp.kr/__cache/sise-v2'; // v2: 정식 KAMIS 키 등록(2026-11-14) 뒤 새로 받기
 
 const num = (s) => { const n = Number(String(s ?? '').replace(/,/g, '')); return Number.isFinite(n) && n > 0 ? n : null; };
 const pct = (now, base) => (now && base ? Math.round(((now - base) / base) * 1000) / 10 : null);
@@ -67,7 +67,7 @@ async function load(env) {
     const all = groups.flatMap((g) => g.items.map((x) => ({ ...x, group: g.name }))).filter((x) => x.chgW !== null);
     const up = all.filter((x) => x.chgW > 0).sort((a, b) => b.chgW - a.chgW).slice(0, 3);
     const down = all.filter((x) => x.chgW < 0).sort((a, b) => a.chgW - b.chgW).slice(0, 3);
-    return { ok: true, day, source: SISE_SOURCE, groups, movers: { up, down }, updatedAt: new Date().toISOString() };
+    return { ok: true, day, source: SISE_SOURCE, key: env.KAMIS_KEY && env.KAMIS_ID ? 'official' : 'test', groups, movers: { up, down }, updatedAt: new Date().toISOString() };
   }
   throw new Error('KAMIS: 최근 8일 값 없음');
 }
