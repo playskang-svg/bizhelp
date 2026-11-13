@@ -1833,3 +1833,19 @@ a.bh-ind-r:hover .l { text-decoration: underline; }
 .bk-more { margin: 12px 0 0; font-size: 14px; }
 .bk-more a { text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 720px) { .bk-grid { grid-template-columns: 1fr; } }
+
+/* 농축산물 시세 (/sise/) */
+.sz-lead { font-size: 15.5px; line-height: 1.7; margin: 4px 0 14px; }
+.sz-tbl { overflow-x: auto; }
+.sz-tbl table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.sz-tbl caption { text-align: left; font-size: 12.5px; color: var(--bh-faint); padding-bottom: 6px; }
+.sz-tbl th, .sz-tbl td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--bh-soft); vertical-align: top; }
+.sz-tbl th { color: var(--bh-faint); font-weight: 500; font-size: 12.5px; white-space: nowrap; }
+.sz-tbl td a { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.sz-kind { display: block; font-size: 12px; color: var(--bh-faint); }
+.sz-n { white-space: nowrap; text-align: right !important; }
+.sz-u { font-size: 11.5px; color: var(--bh-faint); margin-left: 2px; }
+.sz-up { color: #d93025; } .sz-down { color: #1a73e8; } .sz-flat { color: var(--bh-faint); }
+.sz-more { margin: 10px 0 4px; font-size: 14px; }
+.sz-more a { text-decoration: underline; text-underline-offset: 3px; }
+.sz-tips { margin: 0 0 8px; padding-left: 18px; display: grid; gap: 6px; font-size: 14.5px; line-height: 1.6; }

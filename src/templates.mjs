@@ -47,6 +47,7 @@ const ICON_PATHS = {
   expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   shrink: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
   back: '<path d="M15 6l-6 6 6 6"/>',
+  basket: '<path d="M4 10h16l-1.5 9a1 1 0 0 1-1 .9h-11a1 1 0 0 1-1-.9z"/><path d="m8 10 3-6M16 10l-3-6"/><path d="M9 14v3M15 14v3"/>',
 };
 const icon = (name, size = 20) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
@@ -67,6 +68,7 @@ const QUICK_MENU = [
   ['/bank/', '통장·카드', '/bank/', 'card'],
   ['/indicators/', '오늘의 지표', '/indicators/', 'chart'],
   ['/books/', '마케팅 책', '/books/', 'book'],
+  ['/sise/', '농축산물 시세', '/sise/', 'basket'],
   ['make', '홈페이지 제작', LANDING_URL, 'page', true],
 ];
 
@@ -910,9 +912,43 @@ export function booksPage() {
   });
 }
 
+// 농축산물 시세 (/sise/): 표는 worker-entry.js 가 KAMIS 자료로 [data-sise-ssr] 를 채운다(시세핀다와 같은 원천).
+export function sisePage() {
+  const faq = [
+    ['이 가격은 도매가인가요, 소매가인가요?', '한국농수산식품유통공사(aT) KAMIS가 전국 주요 매장에서 조사한 소매가격(전국 평균)입니다. 식당 발주에 쓰는 도매가와는 다르니 원가 계산에는 거래처 견적과 함께 보세요.'],
+    ['가격은 언제 바뀌나요?', 'KAMIS 소매가격은 평일 하루 한 번 집계되며, 이 화면은 집계가 끝난 뒤의 값을 보여 줍니다. 주말·공휴일에는 직전 평일 값이 기준입니다.'],
+  ];
+  const faqHtml = `<div class="faq-list">${faq.map(([q, a]) => `<div class="faq-item"><h3>Q. ${escapeHtml(q)}</h3><p>${escapeHtml(a)}</p></div>`).join('')}</div>`;
+  const body = `<div class="bh-wrap bh-page"><div class="bh-cols">
+    <div class="bh-main">
+      <section class="bh-card"><div class="bh-card-h"><span class="bh-ci">${icon('basket', 17)}</span><h1>오늘 농축산물 시세, 어떤 품목이 올랐을까?</h1></div>
+        <div data-sise-ssr><p class="bh-hint">시세를 잠시 불러오지 못했습니다. 잠시 후 다시 확인해 주세요. 전체 시세는 <a href="https://sise.pinda.kr" target="_blank" rel="noopener">시세핀다(sise.pinda.kr)</a>에서도 볼 수 있습니다.</p></div>
+      </section>
+      <section class="bh-card"><div class="bh-card-h"><h2>사장님은 시세를 어떻게 활용하면 좋을까?</h2></div>
+        <ul class="sz-tips">
+          <li><b>메뉴 원가 점검</b> — 전주 대비 10% 넘게 오른 재료가 주메뉴에 들어가면 1인분 원가를 다시 계산해 보세요.</li>
+          <li><b>발주 시점 조절</b> — 오르는 중인 품목은 필요한 양만, 내린 품목은 저장성이 좋다면 넉넉히 들이는 식으로 나눠 봅니다.</li>
+          <li><b>이번 주 메뉴·행사</b> — 값이 내린 제철 재료는 오늘의 메뉴나 행사 품목으로 쓰기 좋습니다.</li>
+        </ul>
+        <p class="bh-hint">품목 이름을 누르면 시세핀다의 품목 상세(평년 비교·추이)로 이동합니다.</p>
+      </section>
+      <section class="bh-card"><div class="bh-card-h"><h2>자주 묻는 질문</h2></div>${faqHtml}</section>
+    </div>
+    <aside class="bh-side">${lookupCard()}${ddayCard()}</aside>
+  </div></div>`;
+  const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+  return layout({
+    title: `오늘 농축산물 시세, 채소·과일·고기·생선 가격 전주 대비 | ${site.name}`,
+    description: '오늘 채소·과일·축산·수산 소매가격과 전일·전주·1년 전 대비 등락을 분류별 표로 확인하세요. 일주일 새 가장 많이 오른·내린 품목을 먼저 알려 드립니다. 출처 KAMIS.',
+    path: '/sise/',
+    body,
+    jsonLd: [breadcrumbLd([{ name: '홈', path: '/' }, { name: '농축산물 시세', path: '/sise/' }]), faqLd],
+  });
+}
+
 export function menuPage() {
   const groups = [
-    ['사업자 조회·지표', 'id', [['사업자 조회', '사업자번호·상호명·대표자로 찾기', '/lookup/'], ['오늘의 지표', '환율·유가·기준금리', '/indicators/']]],
+    ['사업자 조회·지표', 'id', [['사업자 조회', '사업자번호·상호명·대표자로 찾기', '/lookup/'], ['오늘의 지표', '환율·유가·기준금리', '/indicators/'], ['농축산물 시세', '채소·과일·고기·생선 오늘 가격', '/sise/']]],
     ['무료 사업 도구', 'store', [['우리 동네 가게 찾기', '내 주변 업종·가게 조회', '/local/'], ['골목상권 분석', '동네 상권 한눈에', '/insights/'], ['간편회계시스템', '가입 없이 쓰는 장부', '/accounting/'], ['부가세 계산', '매출·매입 부가세', '/tools/vat/'], ['급여·3.3% 계산', '실수령액 계산', '/tools/payroll/'], ['세금계산서 계산', '공급가액·세액', '/tools/bill/'], ['세금 블로그', '세금 실무 글', '/guide/'], ['마케팅 책', '사장님 마케팅·설득심리 책 16권', '/books/'], ['실무 계산기 30개', '퇴직·건강·생활 도구', TOOLS_URL]]],
     ['분야별 실무 가이드', 'news', categories.map((c) => [c.label, c.shortDesc, `/${c.slug}/`])],
     ['서비스', 'page', [['사업소개페이지 제작', '검색에 잡히는 우리 가게 홈페이지', LANDING_URL], [`${automationService.name}·AI 상담`, '사무 업무 대행', automationService.url]]],
