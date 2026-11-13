@@ -15,6 +15,7 @@
   const skel = (n) => Array.from({ length: n || 4 }, () => '<div class="bh-skel"></div>').join('');
   const demo = (d) => (d ? ' <span class="bh-badge demo" title="API 키를 등록하면 실데이터로 바뀝니다">샘플</span>' : '');
   const num = (v, key) => (key === 'BASE' ? Number(v).toFixed(2) : Number(v).toLocaleString('ko-KR', { maximumFractionDigits: 2 }));
+  const dt = (s) => { s = String(s); return s.length === 8 ? `${s.slice(0, 4)}.${s.slice(4, 6)}.${s.slice(6)}` : s.length === 6 ? `${s.slice(0, 4)}.${s.slice(4)}` : s; };
   const chg = (d) => {
     const cls = d > 0 ? 'up' : d < 0 ? 'down' : 'flat';
     return `<span class="bh-chg ${cls}">${d > 0 ? '▲' : d < 0 ? '▼' : '–'} ${d ? Math.abs(d).toLocaleString('ko-KR', { maximumFractionDigits: 2 }) : ''}</span>`;
@@ -125,7 +126,7 @@
     api('/api/indicators').then((j) => {
       indEls.forEach((el) => {
         el.innerHTML = el.dataset.bhIndicators === 'grid'
-          ? j.items.map((x) => `<div class="bh-ind-box"><div class="l">${esc(x.label)}</div><div class="v">${esc(num(x.value, x.key))}<span class="u">${esc(x.unit)}</span></div>${chg(x.diff)}</div>`).join('')
+          ? j.items.map((x) => `<div class="bh-ind-box"><div class="l">${esc(x.label)}</div><div class="v">${esc(num(x.value, x.key))}<span class="u">${esc(x.unit)}</span></div>${chg(x.diff)}${x.date ? `<div class="bh-ind-d">기준 ${esc(dt(x.date))}</div>` : ''}${x.src ? `<div class="bh-ind-d">출처: ${esc(x.src)}</div>` : ''}</div>`).join('')
           : j.items.map((x) => `<a class="bh-ind-r" href="/indicators/" title="${esc(x.label)} 추이·출처 보기"><span class="l">${esc(x.label)}</span><span class="v">${esc(num(x.value, x.key))}</span><span class="u">${esc(x.unit)}</span>${chg(x.diff)}</a>`).join('');
       });
       $$('[data-bh-ind-src]').forEach((el) => { el.textContent = j.sources; });

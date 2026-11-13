@@ -1,4 +1,6 @@
-// GET /api/indicators — 환율(USD·JPY100·EUR·CNY), 기준금리(한국은행 ECOS), 휘발유·경유 전국평균(오피넷)
+// GET /api/indicators — 환율(USD·JPY100·EUR·CNY), 기준금리(한국은행 ECOS), 휘발유·경유 전국평균(오피넷), 금시세(KRX 금시장, 금융위원회 공공데이터)
+// 은·구리·알루미늄·니켈·아연·납·주석은 넣지 않았다(2026-11-14): 공공데이터포털에 일일 시세 OpenAPI 가 없고,
+// KOMIS 는 API 미제공·영리 목적 재배포 금지(저작권정책), 조달청 비축물자 국제가격은 OpenAPI 없이 홈페이지 게시(LME 가격)뿐이다.
 import { json, fetchJson, cached, ymd } from './util.mjs';
 
 const FX = [
@@ -12,13 +14,14 @@ export async function indicators({ request, env }) {
   return cached(request, 60 * 30, async () => {
     const warn = []; // 실패 원인(키 값은 지움). 화면은 쓰지 않고 점검용으로만 응답에 싣는다
     const note = (k) => (e) => { warn.push(`${k}: ${String(e?.message || e).split(env.ECOS_API_KEY || '\0').join('***').slice(0, 160)}`); return null; };
-    const [fx, rate, oil] = await Promise.all([
+    const [fx, rate, oil, gold] = await Promise.all([
       env.ECOS_API_KEY ? getFx(env.ECOS_API_KEY, note) : null,
       env.ECOS_API_KEY ? getBaseRate(env.ECOS_API_KEY).catch(note('BASE')) : null,
       env.OPINET_API_KEY ? getOil(env.OPINET_API_KEY).catch(note('OIL')) : null,
+      env.DATA_GO_KEY ? getGold(env.DATA_GO_KEY).catch((e) => note('GOLD')(String(e?.message || e).split(env.DATA_GO_KEY).join('***'))) : null,
     ]);
     // 실제 값만 보여 준다. 하나도 없으면 '준비 중'(화면에서 카드 숨김). ?demo=1 이면 샘플.
-    const items = [...(fx || []), ...(oil || []), ...(rate ? [rate] : [])].filter((x) => Number.isFinite(x.value));
+    const items = [...(fx || []), ...(oil || []), ...(rate ? [rate] : []), ...(gold ? [gold] : [])].filter((x) => Number.isFinite(x.value));
     const wantDemo = new URL(request.url).searchParams.has('demo');
     if (!items.length && !wantDemo) return json({ ok: false, error: '지표 연결을 준비하고 있습니다.', warn }, { status: 503 });
     const demo = !items.length;
@@ -27,7 +30,7 @@ export async function indicators({ request, env }) {
       ok: true,
       demo,
       items,
-      sources: '환율·금리: 한국은행 ECOS · 유가: 한국석유공사 오피넷',
+      sources: '환율·금리: 한국은행 ECOS · 유가: 한국석유공사 오피넷' + (gold && Number.isFinite(gold.value) ? ' · 금시세 출처: 한국거래소(금융위원회 공공데이터)' : ''),
       updatedAt: new Date().toISOString(),
       warn,
     }, { maxAge: 1800 });
@@ -74,6 +77,21 @@ async function getOil(key) {
     return { key: cd, label, unit: '원/L', value: Number(o?.PRICE), diff: Number(o?.DIFF) || 0, date: o?.TRADE_DT };
   };
   return [pick('B027', '휘발유'), pick('D047', '경유')];
+}
+
+// 금융위원회_일반상품시세정보 금시세(data.go.kr 15094805, 공공누리 4유형: 출처표시·상업적 이용금지·변경금지).
+// KRX 금시장 '금 99.99_1Kg' 종가(원/g)와 전일 대비를 받은 그대로 보여 준다(환산·가공 없음). 자료는 영업일 다음 날 갱신된다.
+async function getGold(key) {
+  const begin = ymd(new Date(Date.now() - 14 * 86400000));
+  const r = await fetchJson(`https://apis.data.go.kr/1160100/service/GetGeneralProductInfoService/getGoldPriceInfo?serviceKey=${encodeURIComponent(key)}&resultType=json&numOfRows=100&pageNo=1&beginBasDt=${begin}`, {}, 10000);
+  const head = r?.response?.header;
+  if (head && head.resultCode !== '00') throw new Error(`${head.resultCode} ${head.resultMsg}`);
+  let rows = r?.response?.body?.items?.item || [];
+  if (!Array.isArray(rows)) rows = [rows];
+  const gold = rows.filter((x) => /^금 ?99\.99_1Kg/i.test(String(x.itmsNm || ''))).sort((a, b) => String(a.basDt).localeCompare(String(b.basDt)));
+  const last = gold.at(-1);
+  if (!last) throw new Error(`자료 없음: ${JSON.stringify(r).slice(0, 120)}`);
+  return { key: 'GOLD', label: '금(국내 1g)', unit: '원/g', value: Number(last.clpr), diff: Number(last.vs) || 0, date: String(last.basDt), src: '한국거래소(금융위원회 공공데이터)' };
 }
 
 const round = (n) => Math.round(n * 100) / 100;
