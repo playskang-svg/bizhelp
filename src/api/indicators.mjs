@@ -14,11 +14,13 @@ export async function indicators({ request, env }) {
   return cached(request, 60 * 30, async () => {
     const warn = []; // 실패 원인(키 값은 지움). 화면은 쓰지 않고 점검용으로만 응답에 싣는다
     const note = (k) => (e) => { warn.push(`${k}: ${String(e?.message || e).split(env.ECOS_API_KEY || '\0').join('***').slice(0, 160)}`); return null; };
+    const goldKey = env.DATA_GO_GOLD_KEY || env.DATA_GO_KEY;
     const [fx, rate, oil, gold] = await Promise.all([
       env.ECOS_API_KEY ? getFx(env.ECOS_API_KEY, note) : null,
       env.ECOS_API_KEY ? getBaseRate(env.ECOS_API_KEY).catch(note('BASE')) : null,
       env.OPINET_API_KEY ? getOil(env.OPINET_API_KEY).catch(note('OIL')) : null,
-      env.DATA_GO_KEY ? getGold(env.DATA_GO_KEY).catch((e) => note('GOLD')(String(e?.message || e).split(env.DATA_GO_KEY).join('***'))) : null,
+      // 금시세 전용 키(DATA_GO_GOLD_KEY, 다른 공공데이터포털 계정에서 활용신청)가 있으면 그것, 없으면 DATA_GO_KEY
+      goldKey ? getGold(goldKey).catch((e) => note('GOLD')(String(e?.message || e).split(goldKey).join('***'))) : null,
     ]);
     // 실제 값만 보여 준다. 하나도 없으면 '준비 중'(화면에서 카드 숨김). ?demo=1 이면 샘플.
     const items = [...(fx || []), ...(oil || []), ...(rate ? [rate] : []), ...(gold ? [gold] : [])].filter((x) => Number.isFinite(x.value));

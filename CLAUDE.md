@@ -42,6 +42,7 @@ npm run indexnow -- --days 2    # 최근 변경 URL IndexNow 제출 (배포 후)
 | 이름 | 용도 |
 |---|---|
 | `DATA_GO_KEY` | 공공데이터포털 — 국세청 사업자 상태조회 + 국민연금 가입 사업장 내역 (money.pinda.kr과 같은 키) |
+| `DATA_GO_GOLD_KEY` | 공공데이터포털 금융위원회_일반상품시세정보 금시세(15094805) — stillsk 계정 키. 없으면 `DATA_GO_KEY` 로 호출 |
 | `ECOS_API_KEY` | 한국은행 ECOS 환율·기준금리 |
 | `OPINET_API_KEY` | 오피넷 유가 |
 | `NAVER_CLIENT_ID`, `NAVER_CLIENT_SECRET` | 네이버 뉴스 검색(사진 포함). 키가 없거나 실패하면 구글 뉴스 RSS(사진 없음)로 대신한다. 네이버 앱에 '검색' API가 켜져 있어야 한다(2026-11 기준 새 앱에는 신규 추가 불가) |
