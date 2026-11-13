@@ -474,7 +474,7 @@ const indicatorCard = () => `<section class="bh-card" style="--mo:3">
     </section>`;
 
 const ddayCard = () => `<section class="bh-card" style="--mo:4">
-      <div class="bh-card-h"><span class="bh-ci">${icon('clock', 17)}</span><h2>세금 신고 D-day</h2><a class="bh-more" href="${TOOLS_URL}biz/tax-calendar/">달력 ›</a></div>
+      <div class="bh-card-h"><span class="bh-ci">${icon('clock', 17)}</span><h2>세금 신고 D-day</h2><a class="bh-more" href="/tax-calendar/">일정표 ›</a></div>
       <div data-bh-dday><div class="bh-skel"></div><div class="bh-skel"></div></div>
       <p class="bh-hint">법정 기한 기준이며 주말·공휴일이면 다음 영업일까지입니다. 일정은 바뀔 수 있으니 홈택스에서 확인하세요.</p>
     </section>`;
@@ -1100,10 +1100,61 @@ export function startHubPage() {
   });
 }
 
+// 세금 신고 일정표 (/tax-calendar/): 법정 기한 규칙 표 + 다가오는 기한(브라우저에서 오늘 기준 계산, 주말은 다음 월요일로)
+const TAX_RULES = [
+  ['원천세', '직원 급여·프리랜서 대가를 지급한 사업자', '지급한 달의 다음 달 10일(반기납부 승인 시 7월 10일·1월 10일)', '소득세법 제128조'],
+  ['부가가치세(개인 일반과세자)', '일반과세자', '1기 확정 7월 25일, 2기 확정 다음 해 1월 25일(4월·10월은 세무서 예정고지 납부)', '부가가치세법 제48조·제49조'],
+  ['부가가치세(간이과세자)', '간이과세자', '1년분을 다음 해 1월 25일까지(7월은 예정부과 고지)', '부가가치세법 제66조·제67조'],
+  ['부가가치세(법인)', '법인사업자', '4월·7월·10월·다음 해 1월 25일(소규모 법인은 예정고지)', '부가가치세법 제48조·제49조'],
+  ['사업장현황신고', '부가세 면세 개인사업자(학원·병의원 등)', '다음 해 2월 10일', '소득세법 제78조'],
+  ['지급명세서(연간)', '근로·퇴직·사업소득 지급 사업자', '다음 해 3월 10일(이자·배당·기타소득은 2월 말일)', '소득세법 제164조'],
+  ['간이지급명세서(사업소득)', '프리랜서 사업소득 지급 사업자', '지급한 달의 다음 달 말일', '소득세법 제164조의3'],
+  ['종합소득세', '개인사업자·프리랜서', '다음 해 5월 31일(성실신고확인 대상 6월 30일)', '소득세법 제70조·제70조의2'],
+  ['종합소득세 중간예납', '직전 연도 종합소득이 있는 개인사업자', '11월 30일(세무서 고지서 납부)', '소득세법 제65조'],
+  ['법인세', '12월 결산 법인', '사업연도 종료일이 속한 달 말일부터 3개월(다음 해 3월 31일)', '법인세법 제60조'],
+  ['법인세 중간예납', '12월 결산 법인', '8월 31일', '법인세법 제63조'],
+];
+export function taxCalendarPage() {
+  const body = `<div class="bh-wrap bh-page"><div class="bh-cols">
+    <div class="bh-main">
+      <section class="bh-card"><div class="bh-card-h"><span class="bh-ci">${icon('clock', 17)}</span><h1>세금 신고 일정, 이번 달에는 무엇을 내야 할까?</h1></div>
+        <p class="bt-lead">직원이 있으면 <b>매달 10일 원천세</b>, 개인 일반과세자는 <b>1월·7월 25일 부가세</b>, 개인사업자는 <b>5월 31일 종합소득세</b>가 기본입니다. 기한이 토요일·일요일·공휴일이면 그다음 날까지 내면 됩니다(국세기본법 제5조). 아래는 오늘부터 다가오는 기한입니다.</p>
+        <div class="tc-list" data-tc-list><div class="bh-skel"></div><div class="bh-skel"></div><div class="bh-skel"></div></div>
+        <p class="bh-hint">주말과 양력 공휴일(신정·삼일절·어린이날·현충일·광복절·개천절·한글날·성탄절)은 다음 날로 옮겨 표시합니다. 설·추석 연휴와 대체공휴일은 반영하지 않았으니 홈택스에서 확인하세요.</p>
+      </section>
+      <section class="bh-card"><div class="bh-card-h"><h2>세목별 신고 기한은 어떻게 정해져 있나요?</h2></div>
+        <div class="bk-tbl"><table><thead><tr><th>신고</th><th>대상</th><th>기한</th><th>근거</th></tr></thead><tbody>${TAX_RULES.map(([a, b, c, d]) => `<tr><td>${a}</td><td>${b}</td><td>${c}</td><td>${d}</td></tr>`).join('')}</tbody></table></div>
+        <p class="bh-hint">기준일 2026년 11월 14일 · 국세청·국가법령정보센터 기준. 4대보험 보수총액신고(매년 3월 10일, 근로복지공단·국민건강보험공단)도 직원이 있으면 함께 챙기세요.</p>
+      </section>
+      <section class="bh-card"><div class="bh-card-h"><h2>기한을 놓치면 어떻게 되나요?</h2></div>
+        <ul class="sz-tips"><li><b>무신고가산세</b> — 신고하지 않은 세액의 20%(부정행위 40%), 기한 후 1개월 안에 신고하면 50% 감면(국세기본법 제47조의2·제48조).</li><li><b>납부지연가산세</b> — 미납 세액 × 하루 0.022%(국세기본법 제47조의4).</li><li><b>원천세</b>를 늦게 내면 원천징수 등 납부지연가산세(미납액의 3% + 하루 0.022%, 고지 전까지 합계 10% 한도, 국세기본법 제47조의5)가 붙습니다.</li></ul>
+        <p class="bh-hint">자세히: <a href="/tax/tax-penalty-types-guide/">가산세 종류와 부과 기준</a> · <a href="/tax/vat-filing-period-guide/">부가가치세 신고기간 총정리</a> · <a href="/guide/withholding-tax-rates-deadlines/">원천세 세율·기한</a></p>
+      </section>
+      <section class="bh-card"><div class="bh-card-h"><h2>자주 묻는 질문</h2></div><div class="faq-list">
+        <div class="faq-item"><h3>Q. 직원이 없어도 원천세를 신고하나요?</h3><p>급여·프리랜서 대가 등 원천징수 대상 소득을 지급하지 않은 달에는 신고할 것이 없습니다. 지급한 달이 있으면 그다음 달 10일까지 신고·납부합니다.</p></div>
+        <div class="faq-item"><h3>Q. 간이과세자도 7월에 부가세를 내나요?</h3><p>간이과세자는 1년에 한 번 1월에 신고합니다. 다만 직전 연도 납부세액이 있으면 7월에 세무서가 그 절반을 예정부과 고지할 수 있어 고지서가 오면 납부합니다.</p></div>
+      </div></section>
+    </div>
+    <aside class="bh-side">${lookupCard()}${ddayCard()}</aside>
+  </div></div>
+<script>(function(){var el=document.querySelector('[data-tc-list]');if(!el)return;var n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()),L=[];
+for(var y=t.getFullYear();y<=t.getFullYear()+1;y++){for(var m=0;m<12;m++){L.push([new Date(y,m,10),'원천세 신고·납부','직원·프리랜서에게 지급한 달의 다음 달']);L.push([new Date(y,m+1,0),'간이지급명세서(사업소득)','프리랜서 대가를 지급한 경우']);}
+L.push([new Date(y,0,25),'부가세 확정신고','2기(개인 일반·법인), 간이과세자 1년분'],[new Date(y,3,25),'부가세 예정신고','1기 법인(개인은 예정고지 납부)'],[new Date(y,6,25),'부가세 확정신고','1기(개인 일반·법인)'],[new Date(y,9,25),'부가세 예정신고','2기 법인(개인은 예정고지 납부)'],[new Date(y,1,10),'사업장현황신고','면세 개인사업자'],[new Date(y,2,10),'지급명세서(근로·사업·퇴직)','연간 제출'],[new Date(y,2,31),'법인세 신고','12월 결산 법인'],[new Date(y,4,31),'종합소득세 신고','개인사업자·프리랜서'],[new Date(y,7,31),'법인세 중간예납','12월 결산 법인'],[new Date(y,10,30),'종합소득세 중간예납','고지서 납부']);}
+var FX=['1-1','3-1','5-5','6-6','8-15','10-3','10-9','12-25'];var sh=function(d){d=new Date(d);while(d.getDay()===0||d.getDay()===6||FX.indexOf((d.getMonth()+1)+'-'+d.getDate())>=0)d.setDate(d.getDate()+1);return d;};
+el.innerHTML='<div class="bk-tbl"><table><thead><tr><th>기한</th><th>신고</th><th>대상</th><th>남은 날</th></tr></thead><tbody>'+L.map(function(x){return [sh(x[0]),x[1],x[2]];}).filter(function(x){return x[0]>=t;}).sort(function(a,b){return a[0]-b[0];}).slice(0,10).map(function(x){var d=Math.round((x[0]-t)/864e5);return '<tr><td>'+x[0].getFullYear()+'.'+(x[0].getMonth()+1)+'.'+x[0].getDate()+'</td><td>'+x[1]+'</td><td>'+x[2]+'</td><td>'+(d===0?'오늘':'D-'+d)+'</td></tr>';}).join('')+'</tbody></table></div>';})();</script>`;
+  return layout({
+    title: `세금 신고 일정 2026·2027 — 원천세·부가세·종합소득세·법인세 기한 한눈에 | ${site.name}`,
+    description: '오늘 기준으로 다가오는 세금 신고 기한 10개(원천세·부가세·종합소득세·법인세·지급명세서)를 D-day로 보여 주고, 세목별 신고 대상·기한·근거 법령을 표로 정리했습니다. 기한을 놓쳤을 때 가산세와 자주 묻는 질문도 함께 확인하세요.',
+    path: '/tax-calendar/',
+    body,
+    jsonLd: [breadcrumbLd([{ name: '홈', path: '/' }, { name: '세금 신고 일정', path: '/tax-calendar/' }])],
+  });
+}
+
 // 계산기 모음 (/calc/): 자체 계산기 + 기존 도구
 export function calcHubPage() {
   const groups = [
-    ['세금', [['부가세 계산', '매출·매입을 넣고 납부 예상액', '/tools/vat/'], ['종합소득세 계산', '과세표준으로 산출세액·지방소득세', '/tools/income-tax/'], ['세금계산서 계산', '공급가액·부가세 나누기', '/tools/bill/']]],
+    ['세금', [['세금 신고 일정', '다가오는 기한과 세목별 기한표', '/tax-calendar/'], ['부가세 계산', '매출·매입을 넣고 납부 예상액', '/tools/vat/'], ['종합소득세 계산', '과세표준으로 산출세액·지방소득세', '/tools/income-tax/'], ['세금계산서 계산', '공급가액·부가세 나누기', '/tools/bill/']]],
     ['직원·인건비', [['급여·3.3% 계산', '정규직·일용직·프리랜서 공제액', '/tools/payroll/'], ['주휴수당 계산', '시급·주 근무시간으로', '/tools/weekly-holiday-pay/'], ['연차 계산', '입사일 기준 연차 일수', '/tools/annual-leave/'], ['퇴직금 계산', '평균임금으로 법정 퇴직금', '/tools/severance-pay/']]],
     ['창업·등록', [['사업자등록 도우미', '등록 전 정할 4가지', '/start/'], ['개인·법인 비교', '이익별 세금', '/start/individual-or-corporation/'], ['간이·일반 판단기', '간이과세 가능 여부·예상 부가세', '/start/simplified-or-general/'], ['업종코드 찾기', '코드·경비율 검색', '/start/industry-code/']]],
     ['장부·조회', [['간편회계시스템', '거래만 적으면 손익·부가세', '/accounting/'], ['사업자 상태 조회', '휴·폐업과 과세 유형', '/lookup/'], ['여러 사업자 한 번에 조회', '거래처 목록 일괄 확인', '/lookup/bulk/']]],
@@ -1133,7 +1184,7 @@ export function menuPage() {
   const groups = [
     ['사업자 조회·지표', 'id', [['사업자 조회', '사업자번호·상호명·대표자로 찾기', '/lookup/'], ['오늘의 지표', '환율·유가·기준금리', '/indicators/']]],
     ['창업·사업자등록', 'doc', [['사업자등록 도우미', '등록 전 정할 4가지', '/start/'], ['개인·법인 비교', '이익별 세금 비교', '/start/individual-or-corporation/'], ['간이·일반 판단기', '1억400만원·업종 기준', '/start/simplified-or-general/'], ['업종코드 찾기', '국세청 경비율 표 1,542개', '/start/industry-code/'], ['준비서류·신청 순서', '홈택스 8단계', '/start/apply/']]],
-    ['세금 계산기', 'calc', [['부가세 계산', '매출·매입 부가세', '/tools/vat/'], ['종합소득세 계산', '과세표준별 산출세액', '/tools/income-tax/'], ['세금계산서 계산', '공급가액·세액', '/tools/bill/'], ['계산기 모음', '세금·인건비 계산기 한곳에', '/calc/']]],
+    ['세금 계산기', 'calc', [['세금 신고 일정', '다가오는 기한 D-day', '/tax-calendar/'], ['부가세 계산', '매출·매입 부가세', '/tools/vat/'], ['종합소득세 계산', '과세표준별 산출세액', '/tools/income-tax/'], ['세금계산서 계산', '공급가액·세액', '/tools/bill/'], ['계산기 모음', '세금·인건비 계산기 한곳에', '/calc/']]],
     ['직원·인건비 계산기', 'wallet', [['급여·3.3% 계산', '실수령액 계산', '/tools/payroll/'], ['주휴수당 계산', '알바·단시간 직원', '/tools/weekly-holiday-pay/'], ['연차 계산', '입사일 기준 연차 일수', '/tools/annual-leave/'], ['퇴직금 계산', '평균임금으로 법정 퇴직금', '/tools/severance-pay/']]],
     ['장부·상권 도구', 'store', [['간편회계시스템', '가입 없이 쓰는 장부', '/accounting/'], ['우리 동네 가게 찾기', '내 주변 업종·가게 조회', '/local/'], ['골목상권 분석', '동네 상권 한눈에', '/insights/'], ['농축산물 시세', '채소·과일·고기·생선 오늘 가격', '/sise/']]],
     ['읽을거리', 'pen', [['세금 블로그', '세금 실무 글', '/guide/'], ['마케팅 책', '사장님 마케팅·설득심리 책 16권', '/books/'], ['실무 계산기 30개', '퇴직·건강·생활 도구(팁스피디아)', TOOLS_URL]]],

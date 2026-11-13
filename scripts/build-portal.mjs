@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bizPage, searchPage, lookupPage, bulkPage, indicatorsPage, newsPage, menuPage, sitesPage, readPage, booksPage, sisePage, bizToolPage, calcHubPage, startHubPage } from '../src/templates.mjs';
+import { bizPage, searchPage, lookupPage, bulkPage, indicatorsPage, newsPage, menuPage, sitesPage, readPage, booksPage, sisePage, bizToolPage, calcHubPage, startHubPage, taxCalendarPage } from '../src/templates.mjs';
 import { site } from '../site.config.mjs';
 import { bizTools } from '../data/biz-tools.mjs';
 import { startTools } from '../data/start-tools.mjs';
@@ -34,6 +34,7 @@ const pages = [
   ['/calc/', calcHubPage()],
   ...bizTools.map((t) => [`/tools/${t.slug}/`, bizToolPage(t)]),
   ['/start/', startHubPage()],
+  ['/tax-calendar/', taxCalendarPage()],
   ...startTools.map((t) => [t.path, bizToolPage(t)]),
 ];
 for (const [url, html] of pages) write(path.join(url, 'index.html'), html);
