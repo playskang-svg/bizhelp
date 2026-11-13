@@ -7,6 +7,7 @@ import { articleThumbnail, categoryChip, stepDiagram, checklistDiagram, CATEGORY
 import { sns } from '../data/sns.mjs';
 import { articles as allArticles } from '../data/articles.mjs';
 import { siteGroups, sitesHub } from '../data/sites.mjs';
+import { bookGroups, readingOrder, bookFaq, BOOK_SITE, BOOKS_CHECKED } from '../data/books.mjs';
 import { GUIDES as MONEY_GUIDES } from './money/guides.generated.js';
 
 const LANDING_URL = 'https://m.bizhelp.kr';
@@ -65,6 +66,7 @@ const QUICK_MENU = [
   ['/support/', '정부지원금', '/support/', 'coin'],
   ['/bank/', '통장·카드', '/bank/', 'card'],
   ['/indicators/', '오늘의 지표', '/indicators/', 'chart'],
+  ['/books/', '마케팅 책', '/books/', 'book'],
   ['make', '홈페이지 제작', LANDING_URL, 'page', true],
 ];
 
@@ -862,10 +864,56 @@ export function sitesPage() {
   });
 }
 
+// 마케팅 책 허브 (/books/): 상황별 책 카드 → book.pinda.kr 서평 페이지. 구매 버튼·제휴 링크는 넣지 않는다(북핀다 쪽에서 고지).
+export function booksPage() {
+  const all = new Map(bookGroups.flatMap((g) => g.books.map((b) => [b[0], b])));
+  const count = all.size;
+  const href = (isbn) => `${BOOK_SITE}/books/${isbn}`;
+  const [y, m, d] = BOOKS_CHECKED.split('-');
+  const checked = `${y}년 ${Number(m)}월 ${Number(d)}일`;
+  const order = readingOrder.map(([isbn, why], i) => { const b = all.get(isbn); return `<li><a href="${href(isbn)}" target="_blank" rel="noopener"><b>${i + 1}. ${escapeHtml(b[1])}</b></a> — ${escapeHtml(why)}</li>`; }).join('');
+  const table = `<div class="bk-tbl"><table><thead><tr><th>상황</th><th>이런 고민이라면</th><th>읽을 책</th></tr></thead><tbody>${bookGroups.map((g) => `<tr><td><a href="#${g.id}">${escapeHtml(g.label)}</a></td><td>${escapeHtml(g.worry)}</td><td>${g.books.map((b) => escapeHtml(b[1])).join(', ')}</td></tr>`).join('')}</tbody></table></div>`;
+  const card = (b) => `<a class="bk-card" href="${href(b[0])}" target="_blank" rel="noopener"><b>${escapeHtml(b[1])}</b><span class="bk-au">${escapeHtml(b[2])}</span><span class="bk-sum">${escapeHtml(b[3])}</span><span class="bk-go">서평 보기 ↗</span></a>`;
+  const groups = bookGroups.map((g) => `<section class="bh-card" id="${g.id}"><div class="bh-card-h"><span class="bh-ci">${icon('book', 17)}</span><h2>${escapeHtml(g.q)}</h2></div>
+        <p class="bh-sub">${escapeHtml(g.answer)}</p>
+        <div class="bk-grid">${g.books.map(card).join('')}</div></section>`).join('\n      ');
+  const faq = `<div class="faq-list">${bookFaq.map((f) => `<div class="faq-item"><h3>Q. ${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p></div>`).join('')}</div>`;
+  const body = `<div class="bh-wrap bh-page"><div class="bh-cols">
+    <div class="bh-main">
+      <section class="bh-card"><div class="bh-card-h"><span class="bh-ci">${icon('book', 17)}</span><h1>사장님 마케팅 책 추천 ${count}권, 무엇부터 읽을까?</h1></div>
+        <p class="bk-lead"><strong>처음이라면 1페이지 마케팅 플랜 → 무기가 되는 스토리 → 스토리 설계자 순서로 읽으세요.</strong> 내 마케팅의 빈칸을 찾고, 고객이 알아듣는 메시지를 정한 뒤, 그 메시지를 카피로 옮기는 순서입니다. 손님이 늘어나면 설득의 심리학과 마케팅 설계자로 넘어가면 됩니다.</p>
+        <ol class="bk-order">${order}</ol>
+        <h2 class="bk-h2">상황별로 고르면 어떤 책?</h2>
+        ${table}
+        <p class="bh-hint">책 요지는 북핀다(book.pinda.kr) 서평 기준이며 ${checked}에 확인했습니다. 카드를 누르면 북핀다 서평 페이지가 새 창으로 열립니다.</p>
+      </section>
+      ${groups}
+      <section class="bh-card"><div class="bh-card-h"><h2>자주 묻는 질문</h2></div>${faq}
+        <p class="bk-more"><a href="${BOOK_SITE}/category/marketing" target="_blank" rel="noopener">book.pinda.kr 에서 서평·가격 보기 ↗</a> · <a href="${BOOK_SITE}/guide/psychology-marketing" target="_blank" rel="noopener">심리 마케팅 책 읽는 순서 ↗</a></p>
+      </section>
+    </div>
+    <aside class="bh-side">${lookupCard()}${ddayCard()}</aside>
+  </div></div>`;
+  const itemList = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: '사장님 마케팅·설득심리 책',
+    itemListElement: [...all.values()].map((b, i) => ({ '@type': 'ListItem', position: i + 1, url: href(b[0]), name: b[1] })),
+  };
+  const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: bookFaq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+  return layout({
+    title: `사장님 마케팅 책 추천 ${count}권, 읽는 순서와 상황별 고르기 | ${site.name}`,
+    description: `첫 손님 모으기·브랜드 메시지·카피·설득 심리 4가지 상황별로 사장님이 읽을 마케팅 책 ${count}권을 정리했습니다. 처음이라면 1페이지 마케팅 플랜부터, 읽는 순서와 책별 한 줄 요지를 확인하세요.`,
+    path: '/books/',
+    body,
+    jsonLd: [breadcrumbLd([{ name: '홈', path: '/' }, { name: '마케팅 책', path: '/books/' }]), itemList, faqLd],
+  });
+}
+
 export function menuPage() {
   const groups = [
     ['사업자 조회·지표', 'id', [['사업자 조회', '사업자번호·상호명·대표자로 찾기', '/lookup/'], ['오늘의 지표', '환율·유가·기준금리', '/indicators/']]],
-    ['무료 사업 도구', 'store', [['우리 동네 가게 찾기', '내 주변 업종·가게 조회', '/local/'], ['골목상권 분석', '동네 상권 한눈에', '/insights/'], ['간편회계시스템', '가입 없이 쓰는 장부', '/accounting/'], ['부가세 계산', '매출·매입 부가세', '/tools/vat/'], ['급여·3.3% 계산', '실수령액 계산', '/tools/payroll/'], ['세금계산서 계산', '공급가액·세액', '/tools/bill/'], ['세금 블로그', '세금 실무 글', '/guide/'], ['실무 계산기 30개', '퇴직·건강·생활 도구', TOOLS_URL]]],
+    ['무료 사업 도구', 'store', [['우리 동네 가게 찾기', '내 주변 업종·가게 조회', '/local/'], ['골목상권 분석', '동네 상권 한눈에', '/insights/'], ['간편회계시스템', '가입 없이 쓰는 장부', '/accounting/'], ['부가세 계산', '매출·매입 부가세', '/tools/vat/'], ['급여·3.3% 계산', '실수령액 계산', '/tools/payroll/'], ['세금계산서 계산', '공급가액·세액', '/tools/bill/'], ['세금 블로그', '세금 실무 글', '/guide/'], ['마케팅 책', '사장님 마케팅·설득심리 책 16권', '/books/'], ['실무 계산기 30개', '퇴직·건강·생활 도구', TOOLS_URL]]],
     ['분야별 실무 가이드', 'news', categories.map((c) => [c.label, c.shortDesc, `/${c.slug}/`])],
     ['서비스', 'page', [['사업소개페이지 제작', '검색에 잡히는 우리 가게 홈페이지', LANDING_URL], [`${automationService.name}·AI 상담`, '사무 업무 대행', automationService.url]]],
     ['안내', 'grid', [['사이트 모음', '함께 운영하는 사이트', '/sites/'], ['소개', '비즈헬프는', '/about/'], ['문의', '문의 방법', '/contact/'], ['개인정보처리방침', '', '/privacy/'], ['이용약관', '', '/terms/']]],
