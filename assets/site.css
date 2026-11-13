@@ -1477,9 +1477,15 @@ body.bh { background: var(--bh-bg); }
 .bh-icon-btn { width: 40px; height: 40px; border-radius: 50%; border: 0; background: transparent; display: grid; place-items: center; cursor: pointer; color: var(--ink); }
 .bh-icon-btn:hover { background: var(--bh-soft); }
 .bh-qm { background: #fff; border-bottom: 1px solid var(--bh-line); }
-.bh-qm-row { display: flex; justify-content: center; gap: 4px; padding: 12px 16px 14px; overflow-x: auto; scrollbar-width: none; }
+.bh-qm-row { position: relative; display: flex; justify-content: flex-start; gap: 2px; padding: 12px 16px 14px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.bh-qm-row > a:first-child { margin-left: auto; }
+.bh-qm-row > a:last-child { margin-right: auto; }
+/* 넘칠 때만 가려진 쪽 끝을 흐리게(스크롤 힌트). 클래스는 portal.js 가 붙인다 */
+.bh-qm-row.can-r { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 48px), transparent); }
+.bh-qm-row.can-l { -webkit-mask-image: linear-gradient(270deg, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(270deg, #000 calc(100% - 48px), transparent); }
+.bh-qm-row.can-l.can-r { -webkit-mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent); mask-image: linear-gradient(90deg, transparent, #000 48px, #000 calc(100% - 48px), transparent); }
 .bh-qm-row::-webkit-scrollbar { display: none; }
-.bh-qm a { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 74px; flex: 0 0 auto; font-size: 12.5px; font-weight: 500; color: var(--ink-soft); text-align: center; line-height: 1.3; }
+.bh-qm a { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 66px; word-break: keep-all; flex: 0 0 auto; font-size: 12.5px; font-weight: 500; color: var(--ink-soft); text-align: center; line-height: 1.3; }
 .bh-qm .ic { width: 44px; height: 44px; border-radius: 50%; background: var(--bh-soft); display: grid; place-items: center; color: var(--navy-soft); transition: background .15s, color .15s; }
 .bh-qm a:hover .ic, .bh-qm a.on .ic { background: var(--accent-soft); color: var(--accent); }
 .bh-qm a.on { color: var(--ink); font-weight: 700; }
@@ -1645,7 +1651,8 @@ textarea.bh-inp { min-height: 170px; resize: vertical; font-size: 15px; font-var
   .bh-brand { font-size: 1.28rem; }
   .bh-search { grid-column: 1 / -1; grid-row: 2; max-width: none; height: 44px; }
   .bh-search input { font-size: 16px; }
-  .bh-qm-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px 0; padding: 14px 8px; overflow: visible; }
+  .bh-qm-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px 0; padding: 14px 8px; overflow: visible; -webkit-mask-image: none !important; mask-image: none !important; }
+  .bh-qm-row > a:first-child, .bh-qm-row > a:last-child { margin: 0; }
   .bh-qm a { width: auto; font-size: 11.5px; }
   .bh-qm .ic { width: 42px; height: 42px; }
   .bh-page { padding-top: 12px; }

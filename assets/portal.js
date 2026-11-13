@@ -113,6 +113,26 @@
     if (rc.length) el.innerHTML = '최근 조회: ' + rc.map((b) => `<a href="/biz/${b}">${fmtBno(b)}</a>`).join(' · ');
   });
 
+  // ---------- 바로가기 줄: 넘칠 때 스크롤 힌트·현재 메뉴 보이게·세로 휠로 가로 이동 ----------
+  $$('.bh-qm-row').forEach((row) => {
+    const over = () => row.scrollWidth > row.clientWidth + 2;
+    const upd = () => {
+      const o = over();
+      row.classList.toggle('can-l', o && row.scrollLeft > 4);
+      row.classList.toggle('can-r', o && row.scrollLeft + row.clientWidth < row.scrollWidth - 4);
+    };
+    const on = row.querySelector('a.on');
+    if (on && over()) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
+    upd();
+    row.addEventListener('scroll', upd, { passive: true });
+    addEventListener('resize', upd);
+    row.addEventListener('wheel', (e) => {
+      if (!over() || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      e.preventDefault();
+      row.scrollLeft += e.deltaY;
+    }, { passive: false });
+  });
+
   // ---------- 홈: 가이드 탭 ----------
   $$('[data-bh-tab]').forEach((t) => t.addEventListener('click', () => {
     const card = t.closest('.bh-card');
