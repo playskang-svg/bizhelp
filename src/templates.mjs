@@ -8,6 +8,7 @@ import { sns } from '../data/sns.mjs';
 import { articles as allArticles } from '../data/articles.mjs';
 import { siteGroups, sitesHub } from '../data/sites.mjs';
 import { bookGroups, readingOrder, bookFaq, BOOK_SITE, BOOKS_CHECKED } from '../data/books.mjs';
+import { bizTools, TOOLS_CHECKED } from '../data/biz-tools.mjs';
 import { GUIDES as MONEY_GUIDES } from './money/guides.generated.js';
 
 const LANDING_URL = 'https://m.bizhelp.kr';
@@ -60,7 +61,7 @@ const QUICK_MENU = [
   ['/accounting/', '간편회계', '/accounting/', 'book'],
   ['/tools/vat/', '부가세계산', '/tools/vat/', 'calc'],
   ['/tools/payroll/', '급여·3.3%', '/tools/payroll/', 'wallet'],
-  ['/tools/bill/', '세금계산서', '/tools/bill/', 'receipt'],
+  ['/calc/', '계산기 모음', '/calc/', 'receipt'],
   ['/register/', '사업자등록', '/register/', 'doc'],
   ['/tax/', '세무회계', '/tax/', 'pen'],
   ['/insurance/', '4대보험', '/insurance/', 'shield'],
@@ -947,10 +948,81 @@ export function sisePage() {
   });
 }
 
+// 비즈헬프 자체 계산기 (/tools/<slug>/) — data/biz-tools.mjs. 계산은 브라우저에서만 한다.
+const TOOL_HELPERS = "const $=(i)=>document.getElementById(i);const won=(n)=>Math.round(n).toLocaleString('ko-KR');const out=(a,b)=>{$('t-res').innerHTML='<b>'+a+'</b>'+(b?'<span>'+b+'</span>':'');};";
+export function bizToolPage(t) {
+  const [y, m, d] = TOOLS_CHECKED.split('-');
+  const checked = `${y}년 ${Number(m)}월 ${Number(d)}일`;
+  const faqHtml = `<div class="faq-list">${t.faq.map(([q, a]) => `<div class="faq-item"><h3>Q. ${escapeHtml(q)}</h3><p>${escapeHtml(a)}</p></div>`).join('')}</div>`;
+  const body = `<div class="bh-wrap bh-page"><div class="bh-cols">
+    <div class="bh-main">
+      <section class="bh-card"><div class="bh-card-h"><span class="bh-ci">${icon('calc', 17)}</span><h1>${escapeHtml(t.h1)}</h1></div>
+        <p class="bt-lead">${t.answer}</p>
+        <form class="bt-form" onsubmit="return false">${t.form}<button type="button" id="t-go" class="bt-go">계산하기</button></form>
+        <div class="bt-res" id="t-res" aria-live="polite"></div>
+        <p class="bh-hint">입력값은 이 브라우저 안에서만 계산하고 저장·전송하지 않습니다. 결과는 추정치이며 실제 금액은 개별 사정에 따라 다를 수 있습니다(<a href="/disclaimer/">면책 고지</a>).</p>
+      </section>
+      <section class="bh-card"><div class="bh-card-h"><h2>어떤 기준으로 계산하나요?</h2></div>
+        <div class="bk-tbl"><table><thead><tr><th>항목</th><th>기준</th><th>근거</th></tr></thead><tbody>${t.basis.map(([a, b, c]) => `<tr><td>${escapeHtml(a)}</td><td>${escapeHtml(b)}</td><td>${escapeHtml(c)}</td></tr>`).join('')}</tbody></table></div>
+        <p class="bh-hint">기준일 ${checked} · 법령 원문: <a href="https://www.law.go.kr" target="_blank" rel="noopener">국가법령정보센터</a>. 제도가 바뀌면 이 화면의 기준을 고칩니다.</p>
+      </section>
+      <section class="bh-card"><div class="bh-card-h"><h2>예를 들면 얼마일까?</h2></div>
+        <ul class="sz-tips">${t.examples.map(([a, b]) => `<li><b>${escapeHtml(a)}</b> → ${escapeHtml(b)}</li>`).join('')}</ul>
+      </section>
+      <section class="bh-card"><div class="bh-card-h"><h2>자주 묻는 질문</h2></div>${faqHtml}</section>
+      <section class="bh-card"><div class="bh-card-h"><h2>함께 보면 좋은 글·도구</h2></div>
+        <ul class="sz-tips">${t.related.map(([h, l]) => `<li><a href="${h}">${escapeHtml(l)}</a></li>`).join('')}<li><a href="/calc/">계산기 모음 보기</a></li></ul>
+      </section>
+    </div>
+    <aside class="bh-side">${lookupCard()}${ddayCard()}</aside>
+  </div></div>
+<script>(function(){${TOOL_HELPERS}${t.script}document.getElementById('t-go').addEventListener('click',f);document.querySelectorAll('.bt-form input').forEach(function(i){i.addEventListener('change',f);});f();})();</script>`;
+  const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: t.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+  const appLd = { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.name, applicationCategory: 'BusinessApplication', operatingSystem: 'Web', url: `${site.url}/tools/${t.slug}/`, offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' }, dateModified: TOOLS_CHECKED };
+  return layout({
+    title: `${t.title} | ${site.name}`,
+    description: t.description,
+    path: `/tools/${t.slug}/`,
+    body,
+    jsonLd: [breadcrumbLd([{ name: '홈', path: '/' }, { name: '계산기 모음', path: '/calc/' }, { name: t.name, path: `/tools/${t.slug}/` }]), appLd, faqLd],
+  });
+}
+
+// 계산기 모음 (/calc/): 자체 계산기 + 기존 도구
+export function calcHubPage() {
+  const groups = [
+    ['세금', [['부가세 계산', '매출·매입을 넣고 납부 예상액', '/tools/vat/'], ['종합소득세 계산', '과세표준으로 산출세액·지방소득세', '/tools/income-tax/'], ['세금계산서 계산', '공급가액·부가세 나누기', '/tools/bill/']]],
+    ['직원·인건비', [['급여·3.3% 계산', '정규직·일용직·프리랜서 공제액', '/tools/payroll/'], ['주휴수당 계산', '시급·주 근무시간으로', '/tools/weekly-holiday-pay/'], ['연차 계산', '입사일 기준 연차 일수', '/tools/annual-leave/'], ['퇴직금 계산', '평균임금으로 법정 퇴직금', '/tools/severance-pay/']]],
+    ['장부·조회', [['간편회계시스템', '거래만 적으면 손익·부가세', '/accounting/'], ['사업자 상태 조회', '휴·폐업과 과세 유형', '/lookup/'], ['여러 사업자 한 번에 조회', '거래처 목록 일괄 확인', '/lookup/bulk/']]],
+  ];
+  const body = `<div class="bh-wrap bh-page"><div class="bh-cols">
+    <div class="bh-main">
+      <section class="bh-card"><div class="bh-card-h"><span class="bh-ci">${icon('calc', 17)}</span><h1>사장님 계산기 모음, 세금·인건비를 바로 계산하려면?</h1></div>
+        <p class="bt-lead">부가세·종합소득세 같은 <b>세금</b>, 급여·주휴수당·연차·퇴직금 같은 <b>직원 인건비</b>를 가입 없이 계산할 수 있습니다. 계산기마다 근거 법령·고시와 기준일, 예시, 자주 묻는 질문을 함께 적어 두었습니다.</p>
+      </section>
+      ${groups.map(([g, items]) => `<section class="bh-card"><div class="bh-card-h"><h2>${g} 계산기</h2></div><div class="bh-tiles">${items.map(([t, d, h]) => `<a class="bh-tile" href="${h}"><b>${t}</b><span>${d}</span></a>`).join('')}</div></section>`).join('')}
+      <section class="bh-card"><div class="bh-card-h"><h2>계산 결과는 얼마나 믿어도 되나요?</h2></div>
+        <p>계산기는 공개된 법령·고시의 기준(세율, 최저임금, 퇴직금 산식 등)을 입력값에 적용한 추정치입니다. 감면·공제, 개별 근로계약, 기관의 결정에 따라 실제 금액은 달라질 수 있으니 신고·지급 전에는 홈택스, 고용노동부(1350), 세무 전문가에게 확인하세요.</p>
+      </section>
+    </div>
+    <aside class="bh-side">${lookupCard()}${ddayCard()}</aside>
+  </div></div>`;
+  return layout({
+    title: `사장님 계산기 모음 — 부가세·종합소득세·주휴수당·연차·퇴직금 | ${site.name}`,
+    description: '부가세·종합소득세·세금계산서 등 세금 계산기와 급여·주휴수당·연차·퇴직금 등 직원 인건비 계산기를 가입 없이 씁니다. 계산기마다 근거 법령과 기준일, 예시, 자주 묻는 질문을 함께 정리했습니다.',
+    path: '/calc/',
+    body,
+    jsonLd: [breadcrumbLd([{ name: '홈', path: '/' }, { name: '계산기 모음', path: '/calc/' }])],
+  });
+}
+
 export function menuPage() {
   const groups = [
-    ['사업자 조회·지표', 'id', [['사업자 조회', '사업자번호·상호명·대표자로 찾기', '/lookup/'], ['오늘의 지표', '환율·유가·기준금리', '/indicators/'], ['농축산물 시세', '채소·과일·고기·생선 오늘 가격', '/sise/']]],
-    ['무료 사업 도구', 'store', [['우리 동네 가게 찾기', '내 주변 업종·가게 조회', '/local/'], ['골목상권 분석', '동네 상권 한눈에', '/insights/'], ['간편회계시스템', '가입 없이 쓰는 장부', '/accounting/'], ['부가세 계산', '매출·매입 부가세', '/tools/vat/'], ['급여·3.3% 계산', '실수령액 계산', '/tools/payroll/'], ['세금계산서 계산', '공급가액·세액', '/tools/bill/'], ['세금 블로그', '세금 실무 글', '/guide/'], ['마케팅 책', '사장님 마케팅·설득심리 책 16권', '/books/'], ['실무 계산기 30개', '퇴직·건강·생활 도구', TOOLS_URL]]],
+    ['사업자 조회·지표', 'id', [['사업자 조회', '사업자번호·상호명·대표자로 찾기', '/lookup/'], ['오늘의 지표', '환율·유가·기준금리', '/indicators/']]],
+    ['세금 계산기', 'calc', [['부가세 계산', '매출·매입 부가세', '/tools/vat/'], ['종합소득세 계산', '과세표준별 산출세액', '/tools/income-tax/'], ['세금계산서 계산', '공급가액·세액', '/tools/bill/'], ['계산기 모음', '세금·인건비 계산기 한곳에', '/calc/']]],
+    ['직원·인건비 계산기', 'wallet', [['급여·3.3% 계산', '실수령액 계산', '/tools/payroll/'], ['주휴수당 계산', '알바·단시간 직원', '/tools/weekly-holiday-pay/'], ['연차 계산', '입사일 기준 연차 일수', '/tools/annual-leave/'], ['퇴직금 계산', '평균임금으로 법정 퇴직금', '/tools/severance-pay/']]],
+    ['장부·상권 도구', 'store', [['간편회계시스템', '가입 없이 쓰는 장부', '/accounting/'], ['우리 동네 가게 찾기', '내 주변 업종·가게 조회', '/local/'], ['골목상권 분석', '동네 상권 한눈에', '/insights/'], ['농축산물 시세', '채소·과일·고기·생선 오늘 가격', '/sise/']]],
+    ['읽을거리', 'pen', [['세금 블로그', '세금 실무 글', '/guide/'], ['마케팅 책', '사장님 마케팅·설득심리 책 16권', '/books/'], ['실무 계산기 30개', '퇴직·건강·생활 도구(팁스피디아)', TOOLS_URL]]],
     ['분야별 실무 가이드', 'news', categories.map((c) => [c.label, c.shortDesc, `/${c.slug}/`])],
     ['서비스', 'page', [['사업소개페이지 제작', '검색에 잡히는 우리 가게 홈페이지', LANDING_URL], [`${automationService.name}·AI 상담`, '사무 업무 대행', automationService.url]]],
     ['안내', 'grid', [['사이트 모음', '함께 운영하는 사이트', '/sites/'], ['소개', '비즈헬프는', '/about/'], ['문의', '문의 방법', '/contact/'], ['개인정보처리방침', '', '/privacy/'], ['이용약관', '', '/terms/']]],

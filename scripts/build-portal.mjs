@@ -3,8 +3,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bizPage, searchPage, lookupPage, bulkPage, indicatorsPage, newsPage, menuPage, sitesPage, readPage, booksPage, sisePage } from '../src/templates.mjs';
+import { bizPage, searchPage, lookupPage, bulkPage, indicatorsPage, newsPage, menuPage, sitesPage, readPage, booksPage, sisePage, bizToolPage, calcHubPage } from '../src/templates.mjs';
 import { site } from '../site.config.mjs';
+import { bizTools } from '../data/biz-tools.mjs';
 import { buildMoney } from './build-money.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -29,6 +30,8 @@ const pages = [
   ['/sites/', sitesPage()],
   ['/books/', booksPage()],
   ['/sise/', sisePage()],
+  ['/calc/', calcHubPage()],
+  ...bizTools.map((t) => [`/tools/${t.slug}/`, bizToolPage(t)]),
 ];
 for (const [url, html] of pages) write(path.join(url, 'index.html'), html);
 write('biz/index.html', bizPage());
