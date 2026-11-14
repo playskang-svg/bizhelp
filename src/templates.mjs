@@ -70,7 +70,7 @@ const QUICK_MENU = [
   ['/bank/', '통장·카드', '/bank/', 'card'],
   ['/indicators/', '오늘의 지표', '/indicators/', 'chart'],
   ['/books/', '마케팅 책', '/books/', 'book'],
-  ['/sise/', '농축산물 시세', '/sise/', 'basket'],
+  ['/sise/', '농축산물 시세', 'https://sise.pinda.kr', 'basket'],
   ['make', '홈페이지 제작', LANDING_URL, 'page', true],
 ];
 
