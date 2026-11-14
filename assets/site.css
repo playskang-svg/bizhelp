@@ -1823,6 +1823,9 @@ a.bh-ind-r:hover .l { text-decoration: underline; }
 .bk-lead { font-size: 15.5px; line-height: 1.7; margin: 4px 0 12px; }
 .bk-order { margin: 0 0 18px; padding-left: 4px; list-style: none; display: grid; gap: 6px; font-size: 14.5px; }
 .bk-order a { color: var(--accent); }
+.bk-order li { display: flex; align-items: center; gap: 12px; }
+.bk-order .bk-cv { flex: none; line-height: 0; }
+.bk-order img { width: 46px; height: 64px; object-fit: cover; border-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,.2); background: var(--bh-tint); }
 .bk-h2 { font-size: 17px; margin: 18px 0 8px; }
 .bk-tbl { overflow-x: auto; margin-bottom: 10px; }
 .bk-tbl table { width: 100%; border-collapse: collapse; font-size: 14px; }
