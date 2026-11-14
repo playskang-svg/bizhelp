@@ -588,7 +588,7 @@ function newsCard() {
   const aImg = (a) => getArticleThumbnail(a).replace('.webp', '-card.webp');
   const gHref = (g) => `/guide/${g.slug}/`;
   const gImg = (g) => `/m/img/guide/${g.slug}.webp`;
-  return `<section class="bh-card bh-news" style="--mo:8">
+  return `<section class="bh-card bh-news" style="--mo:1">
         <div class="bh-card-h"><span class="bh-ci">${icon('news', 17)}</span><h2>가이드와 오늘의 사업자 소식</h2><a class="bh-more" href="/news/">소식 더보기 ›</a></div>
         <div class="bh-tabs" role="tablist">
           <button type="button" class="bh-tab on" data-bh-tab="guide">실무 가이드</button>
@@ -615,6 +615,7 @@ export function homePage({ latest }) {
 <div class="bh-wrap bh-page bh-home">
   <div class="bh-cols bh-cols-home">
     <div class="bh-main">
+      ${newsCard()}
       <section class="bh-card" id="latest" style="--mo:2">
         <div class="bh-card-h"><span class="bh-ci">${icon('pen', 17)}</span><h2>새로 쓰거나 고친 실무 가이드</h2><a class="bh-more" href="/register/">전체 ›</a></div>
         <p class="bh-sub">비즈헬프가 국세청·근로복지공단·중소벤처기업부 등 공식 자료를 확인해 직접 정리한 글입니다. 글마다 출처와 확인 날짜를 적어 둡니다.</p>
@@ -636,7 +637,6 @@ export function homePage({ latest }) {
         <div class="bh-card-h"><span class="bh-ci">${icon('grid', 17)}</span><h2>분야별 실무 가이드</h2></div>
         <div class="bh-cats">${catCards}</div>
       </section>
-      ${newsCard()}
     </div>
     <aside class="bh-side">
       ${lookupCard()}
