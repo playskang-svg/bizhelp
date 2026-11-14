@@ -566,6 +566,8 @@ function homeHero() {
       <button type="submit" aria-label="조회">${icon('search', 24)}</button>
     </form>
     <p class="bh-hint bh-hhint" data-bh-find-hint></p>
+    <p class="bh-hsum">사업자등록부터 부가세·종합소득세·4대보험·지원금까지, <b>공식 자료로 확인한 실무 가이드와 무료 계산기</b>를 한곳에 모았습니다.</p>
+    <nav class="bh-htoc" aria-label="이 페이지 바로가기"><a href="#latest">최신 실무 가이드</a><a href="#faq-q">자주 묻는 질문</a><a href="/start/">사업자등록 도우미</a><a href="/calc/">계산기 모음</a><a href="/tax-calendar/">세금 신고 일정</a></nav>
     <nav class="bh-hicons" aria-label="바로가기">${icons}<a href="/menu/" title="비즈헬프 전체 메뉴"><span class="ic">${icon('grid', 22)}</span>전체</a></nav>
     <section class="bh-now" aria-label="이번 달 사장님 일정"><h2>이번 달 사장님 일정</h2><ul>${now}</ul></section>
   </div>
@@ -613,12 +615,12 @@ export function homePage({ latest }) {
 <div class="bh-wrap bh-page bh-home">
   <div class="bh-cols bh-cols-home">
     <div class="bh-main">
-      <section class="bh-card" style="--mo:2">
+      <section class="bh-card" id="latest" style="--mo:2">
         <div class="bh-card-h"><span class="bh-ci">${icon('pen', 17)}</span><h2>새로 쓰거나 고친 실무 가이드</h2><a class="bh-more" href="/register/">전체 ›</a></div>
         <p class="bh-sub">비즈헬프가 국세청·근로복지공단·중소벤처기업부 등 공식 자료를 확인해 직접 정리한 글입니다. 글마다 출처와 확인 날짜를 적어 둡니다.</p>
         <div class="article-list">${latest.map((a) => articleRow(a, a.category, categories.find((c) => c.slug === a.category)?.label || '')).join('')}</div>
       </section>
-      <section class="bh-card" style="--mo:3">
+      <section class="bh-card" id="faq-q" style="--mo:3">
         <div class="bh-card-h"><span class="bh-ci">${icon('list', 17)}</span><h2>사장님이 가장 많이 묻는 질문</h2></div>
         <ul class="bh-faqlinks">${categories.flatMap((c) => (c.hubQuestions || []).slice(0, 2).map(([q, slug]) => `<li><a href="/${c.slug}/${slug}/"><span class="cat-label" style="color:${accentOf(c.slug)}">${c.label}</span> ${escapeHtml(q)}</a></li>`)).join('')}</ul>
       </section>

@@ -1890,3 +1890,17 @@ a.bh-ind-r:hover .l { text-decoration: underline; }
 .st-step span:not(.n) { font-size: 13.5px; color: var(--ink-soft); line-height: 1.5; }
 .st-step em { font-style: normal; font-size: 13px; color: var(--accent); font-weight: 700; margin-top: 4px; }
 @media (max-width: 720px) { .st-steps { grid-template-columns: 1fr; } }
+
+/* 홈 첫 화면 한 줄 요약·목차 칩 (Clarity 스크롤 26% 시정, 2026-11-14) */
+.bh-hsum { max-width: 720px; margin: 10px auto 8px; text-align: center; font-size: 14.5px; line-height: 1.6; color: var(--ink-soft); }
+.bh-htoc { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 auto 14px; }
+.bh-htoc a { padding: 6px 12px; border: 1px solid var(--bh-line); border-radius: 999px; background: #fff; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+.bh-htoc a:hover { border-color: var(--accent); color: var(--accent); }
+#latest, #faq-q { scroll-margin-top: 12px; }
+/* 글 본문: 표 아래 바로가기·접는 FAQ (무반응 클릭 시정) */
+.art-go { margin: 8px 0 16px; font-size: 14px; }
+.art-go a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.art-faq details { border: 1px solid #e6e8ec; border-radius: 12px; padding: 12px 16px; background: #fafbfc; margin: 0 0 10px; }
+.art-faq summary { cursor: pointer; font-weight: 700; }
+.art-faq details p { margin: 8px 0 0; }
+td a { text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
