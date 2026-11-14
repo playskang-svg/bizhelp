@@ -22,7 +22,6 @@ const TENPING = {
   의무교육: ['🎓', '법정의무교육 상담', '직원이 있는 사업장이 확인할 교육입니다. 유료 교육이며, 교육 담당자가 신청해 주세요.', 'https://Athog.me/t8g4kjixq5'],
   문자: ['✉️', '뿌리오 단체 문자', '단골이나 거래처에 안내 문자를 보낼 때 쓰는 유료 서비스입니다.', 'https://Athog.me/t8hcgmts2i'],
   국수나무: ['🍜', '국수나무 가맹 상담', '국수 전문점 창업을 실제로 고민할 때 신청해 주세요.', 'https://Athog.me/t8hcgmts2j'],
-  공차: ['🧋', '공차 가맹 상담', '밀크티 전문점 창업을 실제로 고민할 때 신청해 주세요.', 'https://Athog.me/t8g8nist0t'],
   면식당: ['🍲', '면식당 가맹 상담', '면 요리 전문점 창업을 실제로 고민할 때 신청해 주세요.', 'https://Athog.me/t8hcgmts2k'],
 };
 const tpBanner = (title, keys) => `<section class="band aff-band noprint"><div class="wrap"><h2>${title}</h2><ul class="affs">${keys.map(k => { const [icon, name, why, url, cls] = TENPING[k]; return `<li${cls ? ` class="${cls}"` : ''}><a href="${url}" target="_blank" rel="sponsored nofollow noopener" referrerpolicy="origin"><span aria-hidden="true">${icon}</span><strong>${name}</strong><small>${why}</small><em>자세히 보기</em></a></li>`; }).join('')}</ul></div></section>`;
@@ -38,7 +37,7 @@ export const AFF_PAGE = {
   '/bill': banner('세금계산서를 주고받을 때 필요한 물품', ['세금계산서', '명세표', '간이영수증', '명판'], '세금계산서'),
   '/payroll': banner('직원이 있다면 챙겨 둘 물품', ['출퇴근', '계산기'], '직원') + tpBanner('직원이 있다면 함께 확인할 교육', ['의무교육']),
   '/lookup': banner('거래를 시작할 때 쓰는 물품', ['명판', '명세표'], '세금계산서'),
-  '/insights': banner('자리를 정했다면 개업 준비 물품', ['단말기', '포스', '간판', '영수증프린터'], '개업') + tpBanner('가맹 창업을 알아본다면', ['국수나무', '공차', '면식당']),
+  '/insights': banner('자리를 정했다면 개업 준비 물품', ['단말기', '포스', '간판', '영수증프린터'], '개업') + tpBanner('가맹 창업을 알아본다면', ['국수나무', '면식당']),
 };
 export const AFF_GUIDE = {
   '부가세': banner('이 글과 함께 챙기면 좋은 물품', ['영수증파일', '계산기'], '증빙'),
