@@ -85,7 +85,7 @@ async function getOil(key) {
 // KRX 금시장 '금 99.99_1Kg' 종가(원/g)와 전일 대비를 받은 그대로 보여 준다(환산·가공 없음). 자료는 영업일 다음 날 갱신된다.
 async function getGold(key) {
   const begin = ymd(new Date(Date.now() - 14 * 86400000));
-  const r = await fetchJson(`https://apis.data.go.kr/1160100/service/GetGeneralProductInfoService/getGoldPriceInfo?serviceKey=${encodeURIComponent(key)}&resultType=json&numOfRows=100&pageNo=1&beginBasDt=${begin}`, {}, 10000);
+  const r = await fetchJson(`https://apis.data.go.kr/1160100/GetGeneralProductInfoService_V2/getGoldPriceInfo_V2?serviceKey=${encodeURIComponent(key)}&resultType=json&numOfRows=100&pageNo=1&beginBasDt=${begin}`, {}, 10000);
   const head = r?.response?.header;
   if (head && head.resultCode !== '00') throw new Error(`${head.resultCode} ${head.resultMsg}`);
   let rows = r?.response?.body?.items?.item || [];
