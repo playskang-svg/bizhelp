@@ -162,7 +162,15 @@
     const n = +box.dataset.n || 2;
     const key = box.dataset.bhNewsbox;
     const src = (k) => api(k.startsWith('policy:') ? `/api/policy?dept=${k.slice(7)}` : `/api/news?topic=${k}&v=2`);
-    src(key).then(async (j) => {
+    const keys = key.split(',');
+    // 여러 분류를 합칠 때는 분류별로 번갈아 한 건씩 섞고 제목 중복은 뺀다
+    (keys.length < 2 ? src(key) : Promise.allSettled(keys.map(src)).then((rs) => {
+      const lists = rs.filter((r) => r.status === 'fulfilled').map((r) => r.value.items);
+      if (!lists.length) throw new Error('empty');
+      const seen = new Set(), items = [];
+      for (let i = 0; lists.some((l) => i < l.length); i++) lists.forEach((l) => { if (l[i] && !seen.has(l[i].title)) { seen.add(l[i].title); items.push(l[i]); } });
+      return { items };
+    })).then(async (j) => {
       const withImg = j.items.filter((x) => x.image).slice(0, n);
       // 사진 기사가 모자라면 data-fill 분류(정책↔사업자 뉴스)에서 사진 있는 기사를 끌어와 빈칸을 채운다
       if (withImg.length < n && box.dataset.fill) {
@@ -173,7 +181,7 @@
       const rest = j.items.filter((x) => !withImg.includes(x)).slice(0, box.dataset.stack ? 5 : 8);
       const go = (x) => `href="${readHref(x)}"`; // 모든 기사는 우리 틀(/read/) 안에서
       box.innerHTML = `<div class="bh-nw${box.dataset.stack ? ' stack' : ''}"><div class="bh-nw-th">${withImg.map((x) => `<a class="th" ${go(x)}><img src="${esc(x.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'" /><span>${esc(x.title)}</span><small>${esc(x.source)}${x.date ? ' · ' + esc(x.date) : ''}</small></a>`).join('')}</div>
-        <ul class="bh-list">${rest.map((x) => `<li><a ${go(x)}><span class="t">${esc(x.title)}</span><span class="d">${esc(x.source)}</span></a></li>`).join('')}</ul></div>${key.startsWith('policy:') ? '<p class="bh-hint">출처: 정책브리핑(korea.kr). 사진·글의 권리는 원 게시처에 있습니다.</p>' : ''}`;
+        <ul class="bh-list">${rest.map((x) => `<li><a ${go(x)}><span class="t">${esc(x.title)}</span><span class="d">${esc(x.source)}</span></a></li>`).join('')}</ul></div>${keys.some((k) => k.startsWith('policy:')) ? '<p class="bh-hint">출처: 정책브리핑(korea.kr). 사진·글의 권리는 원 게시처에 있습니다.</p>' : ''}`;
     }).catch(() => {
       const card = box.closest('.bh-card');
       if (box.dataset.bhPanel) { // 탭 안이면 그 탭만 빼고 다음 탭을 연다

@@ -591,16 +591,12 @@ function newsCard() {
   return `<section class="bh-card bh-news" style="--mo:1">
         <div class="bh-card-h"><span class="bh-ci">${icon('news', 17)}</span><h2>가이드와 오늘의 사업자 소식</h2><a class="bh-more" href="/news/">소식 더보기 ›</a></div>
         <div class="bh-tabs" role="tablist">
-          <button type="button" class="bh-tab on" data-bh-tab="guide">실무 가이드</button>
+          <button type="button" class="bh-tab on" data-bh-tab="news">소식</button>
+          <button type="button" class="bh-tab" data-bh-tab="guide">실무 가이드</button>
           <button type="button" class="bh-tab" data-bh-tab="blog">세금 블로그</button>
-          <button type="button" class="bh-tab" data-bh-tab="policy:all">정책 뉴스</button>
-          <button type="button" class="bh-tab" data-bh-tab="biz">사업자 뉴스</button>
-          <button type="button" class="bh-tab" data-bh-tab="tax">세금</button>
-          <button type="button" class="bh-tab" data-bh-tab="support">지원사업</button>
-          <button type="button" class="bh-tab" data-bh-tab="startup">창업</button>
         </div>
-        ${['policy:all', 'biz', 'tax', 'support', 'startup'].map((k) => `<div data-bh-panel="${k}" hidden data-bh-newsbox="${k}" data-n="4" data-fill="${k.startsWith('policy:') ? 'biz' : 'policy:all'}"><div class="bh-skel"></div><div class="bh-skel"></div><div class="bh-skel"></div></div>`).join('')}
-        <div data-bh-panel="guide"><div class="bh-nw"><div class="bh-nw-th">${thumbs(sorted, aHref, aImg)}</div><ul class="bh-list">${rows(sorted, aHref)}</ul></div><p class="bh-hint"><a href="/tax/">전체 가이드 보기 →</a></p></div>
+        <div data-bh-panel="news" data-bh-newsbox="policy:all,biz,tax,support,startup" data-n="4"><div class="bh-skel"></div><div class="bh-skel"></div><div class="bh-skel"></div></div>
+        <div data-bh-panel="guide" hidden><div class="bh-nw"><div class="bh-nw-th">${thumbs(sorted, aHref, aImg)}</div><ul class="bh-list">${rows(sorted, aHref)}</ul></div><p class="bh-hint"><a href="/tax/">전체 가이드 보기 →</a></p></div>
         <div data-bh-panel="blog" hidden><div class="bh-nw"><div class="bh-nw-th">${thumbs(MONEY_GUIDES, gHref, gImg)}</div><ul class="bh-list">${rows(MONEY_GUIDES, gHref)}</ul></div><p class="bh-hint"><a href="/guide/">${MONEY_GUIDES.length}편 전체 보기 →</a></p></div>
       </section>`;
 }
