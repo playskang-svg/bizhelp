@@ -232,7 +232,8 @@ async function build() {
   if (existsSync(path.join(root, 'public'))) {
     const files = await readdir(path.join(root, 'public'));
     for (const f of files) {
-      await cp(path.join(root, 'public', f), path.join(dist, f));
+      // 폴더(예: 공개 목록에 없는 문서 폴더)도 그대로 복사한다
+      await cp(path.join(root, 'public', f), path.join(dist, f), { recursive: true });
     }
   }
 
