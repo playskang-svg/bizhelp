@@ -219,7 +219,7 @@ th.wy { background:var(--ink); color:#fff; }
 <div id="doc">
 <!-- 1 표지 -->
 <section class="page cover">
-  <div class="cv-photo" style="background-image:url(img/hero.jpg)"></div><video class="cv-video" autoplay muted loop playsinline preload="auto" poster="img/hero.jpg" aria-label="외벽 LED 화면의 빛이 천천히 흐르는 건물 영상 (예시)"><source src="img/hero-loop.mp4" type="video/mp4"></video><div class="cv-shade"></div>
+  <div class="cv-photo" style="background-image:url(img/hero.jpg)"></div><video class="cv-video" autoplay muted loop playsinline poster="img/hero.jpg" data-src="img/hero-loop.mp4" aria-label="외벽 LED 화면의 빛이 천천히 흐르는 건물 영상 (예시)"></video><div class="cv-shade"></div>
   <div>
     <div style="font-size:12px;font-weight:700;letter-spacing:.14em;color:#ff9a70;">홈페이지 진단 · 실적 쇼룸 제안 · 견적</div>
   </div>
@@ -1379,8 +1379,15 @@ document.fonts.ready.then(function () {
   window.addEventListener("resize", fit);
   window.addEventListener("beforeprint", function () { doc.style.zoom = 1; });
   window.addEventListener("afterprint", fit);
+  // 영상은 파일을 통째로 받아 브라우저 안에서 재생한다. 이 서버는 부분 요청(Range)에 206을 주지 않아
+  // 주소를 그대로 걸면 아이폰 사파리가 재생하지 못한다. 받지 못하면 표지 사진이 그대로 보인다.
   var v = document.querySelector("video.cv-video");
-  if (v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+  if (v && window.fetch && window.URL && URL.createObjectURL) {
+    fetch(v.getAttribute("data-src")).then(function (r) { if (!r.ok) throw new Error("video " + r.status); return r.blob(); }).then(function (b) {
+      v.src = URL.createObjectURL(b.type === "video/mp4" ? b : new Blob([b], { type: "video/mp4" }));
+      var p = v.play(); if (p && p.catch) p.catch(function () {});
+    }).catch(function () {});
+  }
 })();
 </script>
 </body>
