@@ -8,11 +8,14 @@
   const digits = (s) => String(s == null ? '' : s).replace(/\D/g, '');
   const fmtBno = (n) => { n = digits(n); return n.length === 10 ? `${n.slice(0, 3)}-${n.slice(3, 5)}-${n.slice(5)}` : n; };
   const fmtDate = (d) => (d && d.length >= 8 ? `${d.slice(0, 4)}.${d.slice(4, 6)}.${d.slice(6, 8)}` : d && d.length === 6 ? `${d.slice(0, 4)}.${d.slice(4, 6)}` : '-');
+  // 기사 링크는 모두 우리 읽기 화면(/read/)으로. s 는 뉴스 API 가 붙인 서명(정책브리핑 기사는 없음)
+  const readHref = (x) => esc(`/read/?u=${encodeURIComponent(x.link)}&t=${encodeURIComponent(x.title)}${x.s ? `&s=${encodeURIComponent(x.s)}` : ''}${x.source ? `&src=${encodeURIComponent(x.source)}` : ''}`);
   const won = (n) => (n == null || isNaN(n) ? '-' : Math.round(n).toLocaleString('ko-KR'));
   const man = (n) => (n == null || isNaN(n) ? '-' : Math.round(n / 10000).toLocaleString('ko-KR'));
   const skel = (n) => Array.from({ length: n || 4 }, () => '<div class="bh-skel"></div>').join('');
   const demo = (d) => (d ? ' <span class="bh-badge demo" title="API 키를 등록하면 실데이터로 바뀝니다">샘플</span>' : '');
   const num = (v, key) => (key === 'BASE' ? Number(v).toFixed(2) : Number(v).toLocaleString('ko-KR', { maximumFractionDigits: 2 }));
+  const dt = (s) => { s = String(s); return s.length === 8 ? `${s.slice(0, 4)}.${s.slice(4, 6)}.${s.slice(6)}` : s.length === 6 ? `${s.slice(0, 4)}.${s.slice(4)}` : s; };
   const chg = (d) => {
     const cls = d > 0 ? 'up' : d < 0 ? 'down' : 'flat';
     return `<span class="bh-chg ${cls}">${d > 0 ? '▲' : d < 0 ? '▼' : '–'} ${d ? Math.abs(d).toLocaleString('ko-KR', { maximumFractionDigits: 2 }) : ''}</span>`;
@@ -52,39 +55,57 @@
   const q = pm ? pm[1] : digits(new URLSearchParams(location.search).get('b_no'));
   // 예전 주소 /lookup/?b_no=… 는 상세 페이지로 보낸다
   if (!pm && location.pathname === '/lookup/' && validBizNo(q)) location.replace(`/biz/${q}`);
-  $$('form[data-bh-search]').forEach((f) => {
-    const i = f.querySelector('input');
-    if (q && (pm || location.pathname === '/lookup/')) i.value = fmtBno(q);
-    const sel = f.querySelector('select[name="by"]'); // 있으면 사업자번호·상호명·대표자 중 고른다
-    const byNum = () => !sel || sel.value === 'bno';
-    const sync = () => {
-      i.inputMode = byNum() ? 'numeric' : 'text';
-      i.placeholder = sel.value === 'bno' ? '사업자등록번호 10자리' : sel.value === 'name' ? '상호 앞부분  예) 비즈헬프' : '법인 대표자 이름';
+  // 모든 검색창 공통: data-by 가 bno|name|ceo 면 탭(data-bh-by)으로 고르고, auto 면 입력을 보고 정한다.
+  // 탭이 있어도 사업자번호 탭에 글자를 치면 상호명으로, 상호명·대표자 탭에 숫자를 치면 사업자번호로 알아서 바꾼다.
+  const FIND_PH = { bno: '사업자등록번호 10자리', name: '상호 앞부분  예) 비즈헬프', ceo: '법인 대표자 이름' };
+  const hasText = (v) => /[^\d\s-]/.test(v);
+  const sp0 = new URLSearchParams(location.search);
+  $$('form[data-bh-find]').forEach((f) => {
+    const i = f.querySelector('input'), box = f.parentElement;
+    const tabs = $$('[data-bh-by]', box);
+    const auto = f.dataset.by === 'auto';
+    // 안내 줄: 탭 상자는 전용 줄, 사이드바는 아래 안내 줄, 헤더는 입력칸 자리표시
+    const hint = $('[data-bh-find-hint]', box) || (f.classList.contains('bh-search') ? null : $('.bh-hint', box));
+    const say = (m, err) => {
+      if (hint) { hint.textContent = m; hint.classList.toggle('err', !!err); } else if (m) { i.value = ''; i.placeholder = m; }
+      if (err) i.focus();
     };
-    if (sel) {
-      sel.addEventListener('change', () => { i.value = ''; sync(); i.focus(); });
-      // 뒤로 가기·이동 때 브라우저가 선택 상자 값만 되살리므로 열릴 때도 문구를 맞춘다
-      sync();
-      addEventListener('pageshow', sync);
-    }
-    i.addEventListener('input', () => { if (byNum()) i.value = fmtBno(digits(i.value).slice(0, 10)); });
+    const setBy = (by, why) => {
+      f.dataset.by = by;
+      tabs.forEach((t) => { const on = t.dataset.bhBy === by; t.classList.toggle('on', on); t.setAttribute('aria-selected', String(on)); });
+      i.inputMode = by === 'bno' ? 'numeric' : 'text';
+      i.placeholder = FIND_PH[by];
+      if (hint && $('[data-bh-find-hint]', box)) say(why || '');
+    };
+    tabs.forEach((t) => t.addEventListener('click', () => { i.value = ''; setBy(t.dataset.bhBy); i.focus(); }));
+    // 열릴 때: 주소의 번호·검색어를 칸에 채우고 탭을 맞춘다 (뒤로 가기 때도 탭과 문구가 어긋나지 않게)
+    const fill = !auto || f.classList.contains('bh-search'); // 사이드바 칸은 비워 둔다
+    if (!fill) { /* 사이드바: 채우지 않음 */ } else if (location.pathname === '/search/' && sp0.get('q')) {
+      if (!auto) setBy(sp0.get('by') === 'ceo' ? 'ceo' : 'name');
+      i.value = sp0.get('q');
+    } else if (q && (pm || location.pathname === '/lookup/')) {
+      if (!auto) setBy('bno');
+      i.value = fmtBno(q);
+    } else if (!auto) setBy(f.dataset.by);
+    i.addEventListener('input', () => {
+      if (!auto) {
+        if (f.dataset.by === 'bno' && hasText(i.value)) setBy('name', '글자를 입력해서 상호명 검색으로 바꿨습니다.');
+        else if (f.dataset.by !== 'bno' && /^[\d\s-]{3,}$/.test(i.value)) setBy('bno', '숫자를 입력해서 사업자번호 검색으로 바꿨습니다.');
+      }
+      if (f.dataset.by === 'bno') i.value = fmtBno(digits(i.value).slice(0, 10));
+    });
     f.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (!byNum()) {
-        const v = i.value.trim();
-        if ([...v].length < 2) { i.value = ''; i.placeholder = '두 글자 이상 입력해 주세요'; i.focus(); return; }
-        location.href = `/search/?by=${sel.value}&q=${encodeURIComponent(v)}`;
+      const v = i.value.trim(), d = digits(v);
+      const by = auto ? (hasText(v) || !d ? 'name' : 'bno') : f.dataset.by;
+      if (by === 'bno') {
+        if (d.length !== 10) return say('사업자등록번호는 숫자 10자리입니다.', true);
+        if (!validBizNo(d)) return say('유효하지 않은 번호입니다. 다시 확인해 주세요.', true);
+        location.href = `/biz/${d}`;
         return;
       }
-      const d = digits(i.value);
-      if (!validBizNo(d)) {
-        const hint = f.parentElement.querySelector('.bh-hint');
-        const msg = d.length !== 10 ? '사업자등록번호는 숫자 10자리입니다.' : '유효하지 않은 번호입니다. 다시 확인해 주세요.';
-        if (hint && !f.classList.contains('bh-search')) { hint.className = 'bh-hint err'; hint.textContent = msg; } else { i.value = ''; i.placeholder = msg; }
-        i.focus();
-        return;
-      }
-      location.href = `/biz/${d}`;
+      if ([...v].length < 2) return say(auto ? '사업자번호 10자리나 상호를 두 글자 이상 입력해 주세요.' : '두 글자 이상 입력해 주세요.', true);
+      location.href = `/search/?by=${by}&q=${encodeURIComponent(v)}`;
     });
   });
   $$('[data-bh-recent]').forEach((el) => {
@@ -92,32 +113,25 @@
     if (rc.length) el.innerHTML = '최근 조회: ' + rc.map((b) => `<a href="/biz/${b}">${fmtBno(b)}</a>`).join(' · ');
   });
 
-  // ---------- 홈 히어로: 검색 탭(사업자번호·상호명·대표자) ----------
-  const hs = $('[data-bh-home-search]');
-  if (hs) {
-    const inp = hs.querySelector('input'), hint = $('[data-bh-home-hint]');
-    let by = 'bno';
-    $$('[data-bh-htab]').forEach((t) => t.addEventListener('click', () => {
-      by = t.dataset.bhHtab;
-      $$('[data-bh-htab]').forEach((x) => { x.classList.toggle('on', x === t); x.setAttribute('aria-selected', String(x === t)); });
-      inp.placeholder = t.dataset.ph; inp.value = ''; inp.inputMode = by === 'bno' ? 'numeric' : 'text'; hint.textContent = ''; inp.focus();
-    }));
-    inp.addEventListener('input', () => { if (by === 'bno') inp.value = fmtBno(digits(inp.value).slice(0, 10)); });
-    hs.addEventListener('submit', (e) => {
+  // ---------- 바로가기 줄: 넘칠 때 스크롤 힌트·현재 메뉴 보이게·세로 휠로 가로 이동 ----------
+  $$('.bh-qm-row').forEach((row) => {
+    const over = () => row.scrollWidth > row.clientWidth + 2;
+    const upd = () => {
+      const o = over();
+      row.classList.toggle('can-l', o && row.scrollLeft > 4);
+      row.classList.toggle('can-r', o && row.scrollLeft + row.clientWidth < row.scrollWidth - 4);
+    };
+    const on = row.querySelector('a.on');
+    if (on && over()) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
+    upd();
+    row.addEventListener('scroll', upd, { passive: true });
+    addEventListener('resize', upd);
+    row.addEventListener('wheel', (e) => {
+      if (!over() || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
       e.preventDefault();
-      const v = inp.value.trim();
-      const fail = (m) => { hint.className = 'bh-hint bh-hhint err'; hint.textContent = m; inp.focus(); };
-      if (by === 'bno') {
-        const d = digits(v);
-        if (d.length !== 10) return fail('사업자등록번호는 숫자 10자리입니다.');
-        if (!validBizNo(d)) return fail('유효하지 않은 번호입니다. 다시 확인해 주세요.');
-        location.href = `/biz/${d}`;
-      } else {
-        if (v.length < 2) return fail('두 글자 이상 입력해 주세요.');
-        location.href = `/search/?by=${by}&q=${encodeURIComponent(v)}`;
-      }
-    });
-  }
+      row.scrollLeft += e.deltaY;
+    }, { passive: false });
+  });
 
   // ---------- 홈: 가이드 탭 ----------
   $$('[data-bh-tab]').forEach((t) => t.addEventListener('click', () => {
@@ -132,8 +146,8 @@
     api('/api/indicators').then((j) => {
       indEls.forEach((el) => {
         el.innerHTML = el.dataset.bhIndicators === 'grid'
-          ? j.items.map((x) => `<div class="bh-ind-box"><div class="l">${esc(x.label)}</div><div class="v">${esc(num(x.value, x.key))}<span class="u">${esc(x.unit)}</span></div>${chg(x.diff)}</div>`).join('')
-          : j.items.map((x) => `<div class="bh-ind-r"><span class="l">${esc(x.label)}</span><span class="v">${esc(num(x.value, x.key))}</span><span class="u">${esc(x.unit)}</span>${chg(x.diff)}</div>`).join('');
+          ? j.items.map((x) => `<div class="bh-ind-box"><div class="l">${esc(x.label)}</div><div class="v">${esc(num(x.value, x.key))}<span class="u">${esc(x.unit)}</span></div>${chg(x.diff)}${x.date ? `<div class="bh-ind-d">기준 ${esc(dt(x.date))}</div>` : ''}${x.src ? `<div class="bh-ind-d">출처: ${esc(x.src)}</div>` : ''}</div>`).join('')
+          : j.items.map((x) => `<a class="bh-ind-r" href="/indicators/" title="${esc(x.label)} 추이·출처 보기"><span class="l">${esc(x.label)}</span><span class="v">${esc(num(x.value, x.key))}</span><span class="u">${esc(x.unit)}</span>${chg(x.diff)}</a>`).join('');
       });
       $$('[data-bh-ind-src]').forEach((el) => { el.textContent = j.sources; });
       if (j.demo) $$('[data-bh-ind-title]').forEach((el) => el.insertAdjacentHTML('beforeend', demo(true)));
@@ -193,8 +207,16 @@
     const n = +box.dataset.n || 2;
     const key = box.dataset.bhNewsbox;
     const src = (k) => (k === 'pic' ? loadNewspic().then((items) => { if (!items.length) throw new Error('none'); return { items }; })
-      : api(k.startsWith('policy:') ? `/api/policy?dept=${k.slice(7)}` : `/api/news?topic=${k}`));
-    Promise.all([src(key), key === 'pic' ? [] : loadNewspic()]).then(async ([j, pics]) => {
+      : api(k.startsWith('policy:') ? `/api/policy?dept=${k.slice(7)}` : `/api/news?topic=${k}&v=2`));
+    const keys = key.split(',');
+    // 여러 분류를 합칠 때는 분류별로 번갈아 한 건씩 섞고 제목 중복은 뺀다
+    (keys.length < 2 ? src(key) : Promise.allSettled(keys.map(src)).then((rs) => {
+      const lists = rs.filter((r) => r.status === 'fulfilled').map((r) => r.value.items);
+      if (!lists.length) throw new Error('empty');
+      const seen = new Set(), items = [];
+      for (let i = 0; lists.some((l) => i < l.length); i++) lists.forEach((l) => { if (l[i] && !seen.has(l[i].title)) { seen.add(l[i].title); items.push(l[i]); } });
+      return { items };
+    })).then(async (j) => {
       const withImg = j.items.filter((x) => x.image).slice(0, n);
       // 사진 기사가 모자라면 data-fill 분류(정책↔사업자 뉴스)에서 사진 있는 기사를 끌어와 빈칸을 채운다
       if (withImg.length < n && box.dataset.fill) {
@@ -202,20 +224,12 @@
         const seen = new Set(j.items.map((x) => x.title));
         withImg.push(...more.filter((x) => x.image && !seen.has(x.title)).slice(0, n - withImg.length));
       }
-      const max = box.dataset.stack ? 5 : 8;
-      const rest = j.items.filter((x) => !withImg.includes(x)).slice(0, max);
-      if (pics.length) {
-        const two = [pics[(bi * 2) % pics.length], pics[(bi * 2 + 1) % pics.length]];
-        rest.splice(1, 0, two[0]); rest.splice(4, 0, two[1]); rest.length = Math.min(rest.length, max);
-      }
-      // 정책브리핑 기사는 우리 틀(/read/) 안에서, 뉴스픽 제휴 기사는 sponsored, 그 밖은 새 창
-      const go = (x) => /^https:\/\/www\.korea\.kr\//.test(x.link)
-        ? `href="/read/?u=${encodeURIComponent(x.link)}&t=${encodeURIComponent(x.title)}"`
-        : `href="${esc(x.link)}" target="_blank" rel="noopener ${x.partner ? 'sponsored' : 'nofollow'}"`;
+      const rest = j.items.filter((x) => !withImg.includes(x)).slice(0, box.dataset.stack ? 5 : 8);
+      // 정책브리핑·언론 기사는 우리 틀(/read/) 안에서, 뉴스픽 제휴 기사만 sponsored 새 창
+      const go = (x) => (x.partner ? `href="${esc(x.link)}" target="_blank" rel="noopener sponsored"` : `href="${readHref(x)}"`);
       const tag = (x) => (x.partner ? `<span class="bh-badge">${x.cat === 'econ' ? '경제' : '이슈'}</span> ` : '');
-      const hasPic = key === 'pic' || rest.some((x) => x.partner);
       box.innerHTML = `<div class="bh-nw${box.dataset.stack ? ' stack' : ''}"><div class="bh-nw-th">${withImg.map((x) => `<a class="th" ${go(x)}><img src="${esc(x.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'" /><span>${esc(x.title)}</span><small>${esc(x.source)}${x.date ? ' · ' + esc(x.date) : ''}</small></a>`).join('')}</div>
-        <ul class="bh-list">${rest.map((x) => `<li><a ${go(x)}><span class="t">${tag(x)}${esc(x.title)}</span><span class="d">${esc(x.source)}</span></a></li>`).join('')}</ul></div>${key.startsWith('policy:') ? '<p class="bh-hint">출처: 정책브리핑(korea.kr). 사진·글의 권리는 원 게시처에 있습니다.</p>' : ''}${hasPic ? '<p class="bh-hint">경제·이슈 표시 기사는 뉴스픽 파트너스 제휴 링크이며, 읽으면 비즈헬프가 일정 수수료를 받을 수 있습니다.</p>' : ''}`;
+        <ul class="bh-list">${rest.map((x) => `<li><a ${go(x)}><span class="t">${tag(x)}${esc(x.title)}</span><span class="d">${esc(x.source)}</span></a></li>`).join('')}</ul></div>${keys.some((k) => k.startsWith('policy:')) ? '<p class="bh-hint">출처: 정책브리핑(korea.kr). 사진·글의 권리는 원 게시처에 있습니다.</p>' : ''}${[...withImg, ...rest].some((x) => x.partner) ? '<p class="bh-hint">경제·이슈 표시 기사는 뉴스픽 파트너스 제휴 링크이며, 읽으면 비즈헬프가 일정 수수료를 받을 수 있습니다.</p>' : ''}`;
     }).catch(() => {
       const card = box.closest('.bh-card');
       if (box.dataset.bhPanel) { // 탭 안이면 그 탭만 빼고 다음 탭을 연다
@@ -237,14 +251,14 @@
     const show = (k) => {
       $$('[data-bh-nc]').forEach((x) => x.classList.toggle('on', x.dataset.bhNc === k && x.classList.contains('bh-tab')));
       const list = k === 'all' ? all : all.filter((x) => x.cat === k);
-      grid.innerHTML = list.map((x) => `<a class="bh-ncard" href="${esc(x.link)}" target="_blank" rel="noopener ${x.partner ? 'sponsored' : 'nofollow'}">
+      grid.innerHTML = list.map((x) => `<a class="bh-ncard" ${x.partner ? `href="${esc(x.link)}" target="_blank" rel="noopener sponsored"` : `href="${readHref(x)}"`}>
         <span class="im">${x.image ? `<img src="${esc(x.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createTextNode('${esc(x.source)}'))" />` : esc(x.source)}</span>
         <span class="c">${esc(label(x.cat))}</span><b>${esc(x.title)}</b><small>${esc(x.source)}</small></a>`).join('') || '<p class="bh-hint">기사가 없습니다.</p>';
       if (k !== 'all' || location.search.includes('c=')) history.replaceState(null, '', k === 'all' ? location.pathname : `?c=${k}`);
     };
     $$('[data-bh-nc]').forEach((b) => b.addEventListener('click', () => show(b.dataset.bhNc)));
     const picCats = (np.dataset.bhNewspic || '').split(',').filter(Boolean);
-    Promise.allSettled([...cats.map((k) => api(`/api/news?topic=${k}${q}`)), loadNewspic()]).then((rs) => {
+    Promise.allSettled([...cats.map((k) => api(`/api/news?topic=${k}&v=2${q}`)), loadNewspic()]).then((rs) => {
       const seen = new Set();
       rs.slice(0, cats.length).forEach((r, i) => {
         const items = r.status === 'fulfilled' ? r.value.items : [];
@@ -275,29 +289,49 @@
   }
 
   // ---------- 기사 읽기 (/read/?u=원문&t=제목) ----------
+  // 원문 확인(/api/read)이 액자 허용이면 iframe, 막혀 있으면 '원문 기사 열기' 버튼. 공유는 이 화면 주소.
   const rd = $('[data-bh-read]');
   if (rd) {
     const sp = new URLSearchParams(location.search);
-    let u = ''; try { const x = new URL(sp.get('u') || ''); if (x.protocol === 'https:' && /(^|\.)korea\.kr$/.test(x.hostname)) u = x.href; } catch (e) { /* 잘못된 주소 */ }
+    const u = sp.get('u') || '';
     const title = (sp.get('t') || '').slice(0, 120) || '기사 읽기';
-    const frame = $('[data-bh-read-frame]', rd), origin = $('[data-bh-read-origin]', rd);
-    if (!u) {
-      frame.remove(); $('[data-bh-read-note]', rd).textContent = '열 수 없는 주소입니다. 정책브리핑(korea.kr) 기사만 이곳에서 열 수 있습니다.'; origin.remove();
-    } else {
-      frame.src = u; origin.href = u;
-      $('[data-bh-read-title]', rd).textContent = title;
-      document.title = `${title} | 비즈헬프`;
-    }
+    const frame = $('[data-bh-read-frame]', rd), origin = $('[data-bh-read-origin]', rd), blocked = $('[data-bh-read-blocked]', rd);
+    $('[data-bh-read-title]', rd).textContent = title;
+    document.title = `${title} | 비즈헬프`;
+    const fail = (msg) => { frame.remove(); origin.remove(); blocked.hidden = false; blocked.innerHTML = `<p>${esc(msg)}</p><a class="bh-btn" href="/news/">사업자 뉴스 보기</a>`; };
+    api(`/api/read?u=${encodeURIComponent(u)}&s=${encodeURIComponent(sp.get('s') || '')}`).then((j) => {
+      $('[data-bh-read-src]', rd).textContent = sp.get('src') || j.host;
+      origin.href = u;
+      if (j.frame) { frame.src = u; return; }
+      // 액자가 막힌 언론사: 그 언론사가 공유용으로 공개한 제목·요약·대표사진 미리보기 + 원문 버튼
+      frame.remove();
+      blocked.hidden = false;
+      const og = j.og || {};
+      $('[data-bh-read-host]', rd).textContent = sp.get('src') || j.host;
+      $('[data-bh-og="title"]', rd).textContent = og.title || title;
+      $('[data-bh-og="desc"]', rd).textContent = og.desc || '';
+      if (og.image) { const im = $('[data-bh-og="image"]', rd); im.src = og.image; im.hidden = false; im.onerror = () => { im.hidden = true; }; }
+      $('[data-bh-read-go]', rd).href = u;
+    }).catch((e) => fail(e.message));
     const here = location.href, enc = encodeURIComponent;
     $('[data-bh-share="fb"]', rd).href = `https://www.facebook.com/sharer/sharer.php?u=${enc(here)}`;
     $('[data-bh-share="x"]', rd).href = `https://twitter.com/intent/tweet?url=${enc(here)}&text=${enc(title)}`;
     const nb = $('[data-bh-share="native"]', rd); if (!navigator.share) nb.remove();
     else nb.addEventListener('click', () => navigator.share({ title, url: here }).catch(() => {}));
-    const cp = $('[data-bh-share="copy"]', rd);
+    const cp = $('[data-bh-share="copy"]', rd), done = $('[data-bh-read-copied]', rd);
     cp.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(here); cp.textContent = '복사했습니다'; } catch (e) { prompt('링크를 복사하세요', here); }
-      setTimeout(() => { cp.textContent = '링크 복사'; }, 1800);
+      try { await navigator.clipboard.writeText(here); done.hidden = false; setTimeout(() => { done.hidden = true; }, 1800); } catch (e) { prompt('링크를 복사하세요', here); }
     });
+    // 넓게 보기: 헤더·띠를 접고 액자를 화면 가득. 이 사람이 고른 상태는 다음 기사에도 이어진다
+    const wb = $('[data-bh-read-wide]', rd);
+    const wide = (on) => {
+      document.body.classList.toggle('bh-read-wide', on);
+      wb.setAttribute('aria-pressed', String(on)); wb.title = on ? '원래 크기로' : '넓게 보기'; wb.setAttribute('aria-label', wb.title);
+      try { localStorage.setItem('bh-read-wide', on ? '1' : ''); } catch (e) { /* 저장 불가 환경 */ }
+    };
+    let w0 = false; try { w0 = localStorage.getItem('bh-read-wide') === '1'; } catch (e) { /* 저장 불가 환경 */ }
+    wide(w0);
+    wb.addEventListener('click', () => wide(!document.body.classList.contains('bh-read-wide')));
     const back = $('[data-bh-read-back]', rd);
     back.addEventListener('click', (e) => { if (history.length > 1 && document.referrer.startsWith(location.origin)) { e.preventDefault(); history.back(); } });
   }
@@ -306,12 +340,12 @@
   const newsEl = $('[data-bh-news]');
   if (newsEl) {
     const rel = (s) => { const d = new Date(s); if (isNaN(d)) return ''; const m = Math.round((Date.now() - d) / 60000); return m < 60 ? `${Math.max(m, 1)}분 전` : m < 1440 ? `${Math.round(m / 60)}시간 전` : `${d.getMonth() + 1}.${d.getDate()}`; };
-    Promise.all([api('/api/news'), loadNewspic()]).then(([j, pics]) => {
+    Promise.all([api('/api/news?v=2'), loadNewspic()]).then(([j, pics]) => {
       if (j.demo) $('[data-bh-news-title]').insertAdjacentHTML('beforeend', demo(true));
       // 사업자 소식 6건 사이에 뉴스픽 경제·이슈 기사 3건을 하나 걸러 끼운다
       const list = j.items.slice(0, 6);
       pics.slice(0, 3).forEach((x, i) => list.splice(Math.min(1 + i * 3, list.length), 0, x));
-      newsEl.innerHTML = list.map((n) => `<li><a href="${esc(n.link)}" target="_blank" rel="noopener ${n.partner ? 'sponsored' : 'nofollow'}"><span class="t">${n.partner ? `<span class="bh-badge">${n.cat === 'econ' ? '경제' : '이슈'}</span> ` : ''}${esc(n.title)}</span><span class="d">${rel(n.pubDate)}</span></a></li>`).join('') || '<li class="bh-hint">소식이 없습니다</li>';
+      newsEl.innerHTML = list.map((n) => `<li><a ${n.partner ? `href="${esc(n.link)}" target="_blank" rel="noopener sponsored"` : `href="${readHref(n)}"`}><span class="t">${n.partner ? `<span class="bh-badge">${n.cat === 'econ' ? '경제' : '이슈'}</span> ` : ''}${esc(n.title)}</span><span class="d">${rel(n.pubDate)}</span></a></li>`).join('') || '<li class="bh-hint">소식이 없습니다</li>';
     }).catch(() => {
       // 뉴스 키가 없으면: 홈 소식 카드는 뉴스 탭만 빼고 다음 탭을 연다, 다른 곳은 카드째 숨긴다
       const card = newsEl.closest('.bh-card'), tab = $('[data-bh-tab="news"]', card), next = tab && tab.nextElementSibling;
@@ -445,9 +479,10 @@
   if (so) {
     const sp = new URLSearchParams(location.search);
     const by = sp.get('by') === 'ceo' ? 'ceo' : 'name', sq = (sp.get('q') || '').trim();
-    const f = $('[data-bh-name-search]');
-    f.by.value = by; f.q.value = sq;
     if ([...sq].length >= 2) {
+      // 헤더 검색은 글자를 상호로 찾으니, 같은 말로 대표자(또는 상호) 검색을 다시 해 볼 링크를 둔다
+      const alt = by === 'ceo' ? 'name' : 'ceo';
+      $('[data-bh-search-alt]').innerHTML = `<a href="/search/?by=${alt}&q=${encodeURIComponent(sq)}">‘${esc(sq)}’을(를) ${alt === 'ceo' ? '법인 대표자 이름' : '상호'}으로 다시 찾기 →</a>`;
       so.hidden = false; so.innerHTML = skel(5);
       api(`/api/biz/search?by=${by}&q=${encodeURIComponent(sq)}`).then((j) => {
         $('[data-bh-search-title]').textContent = `‘${sq}’ ${by === 'ceo' ? '법인 대표자' : '상호'} 검색 결과`;

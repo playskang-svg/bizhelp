@@ -1,5 +1,5 @@
 // bizhelp.kr /api/* 라우터 — worker-entry.js 에서 호출
-// 비밀키(Cloudflare Workers 시크릿): DATA_GO_KEY, ECOS_API_KEY, OPINET_API_KEY, NAVER_CLIENT_ID, NAVER_CLIENT_SECRET (뉴스 키가 없으면 구글 뉴스 RSS)
+// 비밀키(Cloudflare Workers 시크릿): DATA_GO_KEY, ECOS_API_KEY, OPINET_API_KEY, NAVER_CLIENT_ID, NAVER_CLIENT_SECRET (뉴스 키가 없으면 구글 뉴스 RSS), KAMIS_KEY·KAMIS_ID(농축산물 시세, 없으면 KAMIS test 키)
 // 키가 없으면 각 API가 샘플 데이터(demo: true)를 돌려준다. 요청 내용은 저장·로그하지 않는다.
 import { error } from './util.mjs';
 import { bizStatus } from './biz-status.mjs';
@@ -11,6 +11,8 @@ import { indicators } from './indicators.mjs';
 import { news } from './news.mjs';
 import { policy } from './policy.mjs';
 import { basket, commodities } from './market.mjs';
+import { read } from './read.mjs';
+import { sise } from './sise.mjs';
 
 const ROUTES = {
   'GET /api/biz/status': bizStatus,
@@ -25,6 +27,8 @@ const ROUTES = {
   'GET /api/commodities': commodities,
   'GET /api/news': news,
   'GET /api/policy': policy,
+  'GET /api/read': read,
+  'GET /api/sise': sise,
 };
 
 export async function handleApi(request, env, ctx) {

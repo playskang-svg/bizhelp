@@ -66,3 +66,11 @@ export function ymd(d = new Date()) {
   const k = new Date(d.getTime() + 9 * 3600 * 1000);
   return k.toISOString().slice(0, 10).replace(/-/g, '');
 }
+
+/** 기사 읽기(/read/) 주소 서명: 우리 뉴스 목록에서 나온 원문만 액자로 열도록 링크마다 짧은 HMAC 을 붙인다 */
+export async function signLink(env, link) {
+  const secret = env.READ_KEY || env.DATA_GO_KEY || env.ECOS_API_KEY || 'bizhelp-read';
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(link)));
+  return btoa(String.fromCharCode(...mac.slice(0, 9))).replace(/\+/g, '-').replace(/\//g, '_');
+}

@@ -2,7 +2,7 @@
 // 기사 제목·링크·언론사만 보여 준다(본문 복제 없음).
 // 1순위 네이버 뉴스 검색 API(NAVER_CLIENT_ID/SECRET): 원문 링크라 앞 몇 건은 og:image(언론사 공개 대표 이미지)를 썸네일로 쓴다.
 // 키가 없거나 네이버가 실패하면 구글 뉴스 RSS(키 불필요, 최근 7일). 이쪽은 news.google.com 경유 링크라 이미지가 없다.
-import { json, error, fetchJson, cached } from './util.mjs';
+import { json, error, fetchJson, cached, signLink } from './util.mjs';
 
 export const NEWS_TOPICS = {
   biz: '소상공인',
@@ -28,6 +28,7 @@ export async function news({ request, env }) {
     }
     try {
       if (!items.length) items = await google(q);
+      await Promise.all(items.map(async (n) => { n.s = await signLink(env, n.link); })); // /read/ 액자용 서명
       return json({ ok: true, demo: false, topic: topic || null, items }, { maxAge: 900 });
     } catch (e) {
       return error(`뉴스 조회 실패: ${e.message}`, 502);

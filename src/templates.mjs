@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { site, categories, nav, automationService, serviceBarSlides } from '../site.config.mjs';
@@ -6,6 +7,9 @@ import { articleThumbnail, categoryChip, stepDiagram, checklistDiagram, CATEGORY
 import { sns } from '../data/sns.mjs';
 import { articles as allArticles } from '../data/articles.mjs';
 import { siteGroups, sitesHub } from '../data/sites.mjs';
+import { bookGroups, readingOrder, bookFaq, BOOK_SITE, BOOKS_CHECKED } from '../data/books.mjs';
+import { bizTools, TOOLS_CHECKED } from '../data/biz-tools.mjs';
+import { startTools, POPULAR_CODES, START_CHECKED } from '../data/start-tools.mjs';
 import { GUIDES as MONEY_GUIDES } from './money/guides.generated.js';
 import { forms as FORMS } from '../data/forms.mjs';
 import { NEWSPIC_CATS } from '../data/newspic.mjs';
@@ -43,6 +47,15 @@ const ICON_PATHS = {
   swap: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
   download: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>',
   print: '<path d="M7 9V4h10v5"/><rect x="4" y="9" width="16" height="7" rx="2"/><path d="M7 14h10v6H7z"/>',
+  share: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.5M8.2 13.2l7.6 4.5"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  fb: '<path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/>',
+  x: '<path d="M4 4l16 16M20 4 4 20"/>',
+  ext: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  shrink: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+  back: '<path d="M15 6l-6 6 6 6"/>',
+  basket: '<path d="M4 10h16l-1.5 9a1 1 0 0 1-1 .9h-11a1 1 0 0 1-1-.9z"/><path d="m8 10 3-6M16 10l-3-6"/><path d="M9 14v3M15 14v3"/>',
 };
 export const icon = (name, size = 20) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
@@ -55,20 +68,24 @@ const QUICK_MENU = [
   ['/accounting/', '간편회계', '/accounting/', 'book'],
   ['/tools/vat/', '부가세계산', '/tools/vat/', 'calc'],
   ['/tools/payroll/', '급여·3.3%', '/tools/payroll/', 'wallet'],
-  ['/tools/bill/', '세금계산서', '/tools/bill/', 'receipt'],
+  ['/calc/', '계산기 모음', '/calc/', 'receipt'],
   ['/forms/', '서식 자료실', '/forms/', 'folder'],
   ['/convert/', '파일변환', '/convert/', 'swap'],
-  ['/register/', '사업자등록', '/register/', 'doc'],
+  ['/start/', '등록 도우미', '/start/', 'doc'],
   ['/tax/', '세무회계', '/tax/', 'pen'],
   ['/insurance/', '4대보험', '/insurance/', 'shield'],
   ['/support/', '정부지원금', '/support/', 'coin'],
   ['/bank/', '통장·카드', '/bank/', 'card'],
   ['/indicators/', '실시간 환율', '/indicators/', 'chart'],
+  ['/books/', '마케팅 책', '/books/', 'book'],
+  ['/sise/', '농축산물 시세', 'https://sise.pinda.kr', 'basket'],
   ['make', '홈페이지 제작', LANDING_URL, 'page', true],
 ];
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rawCss = fs.readFileSync(path.resolve(__dirname, '../assets/site.css'), 'utf8');
+// portal.js 는 브라우저가 1년 캐시하므로 내용이 바뀔 때마다 주소(?v=)도 바뀌게 한다
+const PORTAL_V = createHash('sha1').update(fs.readFileSync(path.resolve(__dirname, '../assets/portal.js'))).digest('hex').slice(0, 8);
 // 글별 SNS 공유 카드(scripts/build-og.mjs 생성) — 없으면 대표 사진으로 대체
 const ogCards = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../data/og.json'), 'utf8'));
 const snsCard = Object.fromEntries(sns.map((s) => [s.slug, s.card]));
@@ -170,16 +187,29 @@ export function breadcrumbLd(items) {
   };
 }
 
+// 메타설명은 120~150자, 첫 문장에 답. 짧게 적힌 metaDescription 은 요약(답 먼저 쓴 첫 문단)으로 대신한다
+export function metaDescOf(a) {
+  const m = String(a.metaDescription || '').trim();
+  if (m.length >= 100) return m;
+  const src = String(a.summary || m).replace(/\s+/g, ' ').trim();
+  const sents = src.match(/[^.!?。]+[.!?。]?/g) || [src];
+  let out = '';
+  for (const x of sents) { const nx = (out + ' ' + x.trim()).trim(); if (nx.length > 155) break; out = nx; }
+  out = out.trim();
+  if (out.length < 80) out = src.length > 150 ? src.slice(0, 148).replace(/\s+\S*$/, '') + '…' : src;
+  return out || m;
+}
+
 function articleLd({ category, article, featuredImg }) {
   return {
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: article.title,
-    description: article.metaDescription,
+    description: metaDescOf(article),
     image: featuredImg ? [`${site.url}${featuredImg}`] : undefined,
     inLanguage: 'ko-KR',
     datePublished: article.publishDate,
-    dateModified: article.publishDate,
+    dateModified: article.updatedDate || article.publishDate,
     articleSection: category.label,
     author: { '@id': `${site.url}/#organization` },
     publisher: { '@id': `${site.url}/#organization` },
@@ -204,6 +234,7 @@ ${GA_SNIPPET}
 <meta name="naver-site-verification" content="${site.verification.naver}" />
 <meta name="google-site-verification" content="${site.verification.google}" />
 <meta name="google-adsense-account" content="${site.verification.adsense}" />
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${site.verification.adsense}" crossorigin="anonymous"></script>
 <link rel="canonical" href="${url}" />
 <link rel="alternate" type="application/rss+xml" title="${site.name}" href="${site.url}/rss.xml" />
 <meta name="theme-color" content="${site.themeColor}" />
@@ -247,8 +278,8 @@ function header(activePath) {
   return `<header class="bh-hd">
   <div class="bh-wrap bh-hd-bar">
     <a href="/" class="bh-brand" aria-label="비즈헬프 홈">비즈<span>헬프</span></a>
-    ${home ? '<span class="bh-hide-m"></span>' : `<form class="bh-search" action="/lookup/" method="get" role="search" data-bh-search>
-      <input name="b_no" inputmode="numeric" autocomplete="off" placeholder="사업자등록번호로 휴·폐업 조회" aria-label="사업자등록번호" />
+    ${home ? '<span class="bh-hide-m"></span>' : `<form class="bh-search" action="/lookup/" method="get" role="search" data-bh-find data-by="auto">
+      <input name="b_no" autocomplete="off" placeholder="사업자번호 또는 상호명으로 조회" aria-label="사업자번호 또는 상호명" />
       <button type="submit" aria-label="조회">${icon('search', 20)}</button>
     </form>`}
     <div class="bh-hd-right">
@@ -289,6 +320,7 @@ function footer() {
         <li><a href="${automationService.url}">${automationService.name}</a></li>
         <li><a href="/privacy/">개인정보처리방침</a></li>
         <li><a href="/terms/">이용약관</a></li>
+        <li><a href="/disclaimer/">면책 고지</a></li>
       </ul>
     </div>
   </div>
@@ -296,15 +328,18 @@ function footer() {
 </footer>`;
 }
 
-export function layout({ title, description, path, body, ogImage, preloadImage, jsonLd, robots, extraHead }) {
+// 기사 읽기 화면용 한 줄 푸터
+const slimFooter = () => `<footer class="bh-slim-ft"><div class="bh-wrap">© 2026 ${site.name} · <a href="/about/">소개</a> · <a href="/privacy/">개인정보처리방침</a> · <a href="/terms/">이용약관</a></div></footer>`;
+
+export function layout({ title, description, path, body, ogImage, preloadImage, jsonLd, robots, extraHead, bodyClass = '', slim = false }) {
   return `<!doctype html>
 <html lang="${site.locale}">
 ${head({ title, description, path, ogImage, preloadImage, jsonLd, robots, extraHead })}
-<body class="bh">
+<body class="bh${bodyClass ? ` ${bodyClass}` : ''}">
 ${header(path)}
 ${body}
-${footer()}
-<script src="/js/portal.js" defer></script>
+${slim ? slimFooter() : footer()}
+<script src="/js/portal.js?v=${PORTAL_V}" defer></script>
 </body>
 </html>`;
 }
@@ -433,11 +468,11 @@ const aiCard = () => `<section class="bh-card" style="--mo:9">
 const lookupCard = () => `<section class="bh-card bh-lookup-card" style="--mo:8">
       <div class="bh-card-h"><span class="bh-ci">${icon('id', 17)}</span><h2>사업자 조회</h2></div>
       <p class="bh-sub">거래처가 휴업·폐업했는지 국세청 기준으로 바로 확인합니다.</p>
-      <form class="bh-inrow" action="/lookup/" method="get" data-bh-search>
-        <input class="bh-inp" name="b_no" inputmode="numeric" placeholder="000-00-00000" aria-label="사업자등록번호" />
+      <form class="bh-inrow" action="/lookup/" method="get" data-bh-find data-by="auto">
+        <input class="bh-inp" name="b_no" autocomplete="off" placeholder="사업자번호 또는 상호명" aria-label="사업자번호 또는 상호명" />
         <button class="bh-btn">조회</button>
       </form>
-      <p class="bh-hint" data-bh-recent>하이픈(-) 없이 입력해도 됩니다.</p>
+      <p class="bh-hint" data-bh-recent>번호는 하이픈 없이, 상호는 앞부분만 입력해도 됩니다.</p>
     </section>`;
 
 const indicatorCard = () => `<section class="bh-card" style="--mo:3">
@@ -447,7 +482,7 @@ const indicatorCard = () => `<section class="bh-card" style="--mo:3">
     </section>`;
 
 const ddayCard = () => `<section class="bh-card" style="--mo:4">
-      <div class="bh-card-h"><span class="bh-ci">${icon('clock', 17)}</span><h2>세금 신고 D-day</h2><a class="bh-more" href="${TOOLS_URL}biz/tax-calendar/">달력 ›</a></div>
+      <div class="bh-card-h"><span class="bh-ci">${icon('clock', 17)}</span><h2>세금 신고 D-day</h2><a class="bh-more" href="/tax-calendar/">일정표 ›</a></div>
       <div data-bh-dday><div class="bh-skel"></div><div class="bh-skel"></div></div>
       <p class="bh-hint">법정 기한 기준이며 주말·공휴일이면 다음 영업일까지입니다. 일정은 바뀔 수 있으니 홈택스에서 확인하세요.</p>
     </section>`;
@@ -490,9 +525,11 @@ function guideTabs() {
 // 홈 히어로: 검색 탭 + 큰 검색창 + 바로가기 (비즈당 화면 구성 참고, 문구·아이콘은 자체)
 const HOME_TABS = [
   ['bno', '사업자번호', '사업자등록번호 10자리'],
-  ['name', '상호명', '상호 일부  예) 비즈헬프'],
+  ['name', '상호명', '상호 앞부분  예) 비즈헬프'],
   ['ceo', '대표자', '법인 대표자 이름'],
 ];
+// 홈 검색 탭 버튼. 입력 내용에 맞춰 portal.js 가 탭을 자동으로 바꾼다. 다른 페이지는 헤더 검색창 하나로 조회한다
+const findTabs = (by) => `<div class="bh-htabs" role="tablist">${HOME_TABS.map(([k, label]) => `<button type="button" class="bh-htab${k === by ? ' on' : ''}" data-bh-by="${k}" role="tab" aria-selected="${k === by}">${label}</button>`).join('')}</div>`;
 const HOME_ICONS = [
   ['사업자조회', '/lookup/', 'id'],
   ['세무서', 'https://www.nts.go.kr/nts/ad/cmmn/selectAdList.do?mi=40016', 'doc'],
@@ -508,20 +545,43 @@ const HOME_ICONS = [
   ['세금 블로그', '/guide/', 'pen'],
 ];
 
+// 바로가기 도착지 설명(빠른 되돌아가기 시정, 2026-11-13): 누르기 전에 어디로 가는지 알려 준다
+const HOME_ICON_TIPS = {
+  '사업자조회': '사업자번호로 휴·폐업과 과세 유형 조회',
+  '세무서': '국세청 홈페이지의 전국 세무서 주소·전화 목록(외부 사이트)',
+  '가게찾기': '지역·업종별 가게 검색',
+  '상권분석': '동네별 업종 분포와 상권 통계',
+  '간편회계': '가입 없이 쓰는 장부·부가세 정리 도구',
+  '부가세': '매출·매입을 넣어 납부세액 계산',
+  '급여·3.3%': '직원 급여·프리랜서 3.3% 실수령액 계산',
+  '세금계산서': '세금계산서 금액·부가세 계산',
+  '오늘의 지표': '환율·기준금리 오늘 값',
+  '세금 블로그': '사업자 세금 실무 글 모음',
+};
+// 첫 화면에서 바로 답을 보도록 이번 달 사장님 일정 3줄(도착 글을 문장으로 설명). 날짜가 지나면 항목을 바꾼다
+const HOME_NOW = [
+  ['부가세 2기 확정신고', '2027.1.25(월) 마감', '유형별 신고 기간·준비서류 보기', '/tax/vat-filing-period-2027-january/'],
+  ['정책자금 4분기 대리대출', '확인서 12.23까지 유효', '금리 4.72%·한도 비교 보기', '/support/sbiz-loan-2026-q4-guide/'],
+  ['폐업 예정 소상공인', '전직장려수당 12.31까지', '남은 폐업지원 항목 보기', '/support/sbiz-closure-support-2026/'],
+];
+
 function homeHero() {
-  const tabs = HOME_TABS.map(([k, label, ph], i) => `<button type="button" class="bh-htab${i ? '' : ' on'}" data-bh-htab="${k}" data-ph="${ph}" role="tab" aria-selected="${i ? 'false' : 'true'}">${label}</button>`).join('');
-  const icons = HOME_ICONS.map(([label, href, ic]) => `<a href="${href}"><span class="ic">${icon(ic, 22)}</span>${label}</a>`).join('');
+  const icons = HOME_ICONS.map(([label, href, ic]) => `<a href="${href}" title="${HOME_ICON_TIPS[label] || label}"${href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}><span class="ic">${icon(ic, 22)}</span>${label}</a>`).join('');
+  const now = HOME_NOW.map(([t, d, go, href]) => `<li><a href="${href}"><b>${t}</b><span class="d">${d}</span><span class="go">${go} →</span></a></li>`).join('');
   return `<section class="bh-hero" aria-label="사업자 조회">
   <div class="bh-wrap">
     <h1 class="bh-sr">비즈헬프 — 사업자 조회와 사업자 실무 도구</h1>
-    <div class="bh-htabs" role="tablist">${tabs}</div>
-    <form class="bh-hsearch" action="/lookup/" method="get" role="search" data-bh-home-search>
+    ${findTabs('bno')}
+    <form class="bh-hsearch" action="/search/" method="get" role="search" data-bh-find data-by="bno">
       <span class="b" aria-hidden="true">B</span>
-      <input name="q" autocomplete="off" placeholder="사업자등록번호 10자리" aria-label="검색어" />
+      <input name="q" autocomplete="off" inputmode="numeric" placeholder="사업자등록번호 10자리" aria-label="검색어" />
       <button type="submit" aria-label="조회">${icon('search', 24)}</button>
     </form>
-    <p class="bh-hint bh-hhint" data-bh-home-hint></p>
-    <nav class="bh-hicons" aria-label="바로가기">${icons}<a href="/menu/"><span class="ic">${icon('grid', 22)}</span>전체</a></nav>
+    <p class="bh-hint bh-hhint" data-bh-find-hint></p>
+    <p class="bh-hsum">사업자등록부터 부가세·종합소득세·4대보험·지원금까지, <b>공식 자료로 확인한 실무 가이드와 무료 계산기</b>를 한곳에 모았습니다.</p>
+    <nav class="bh-htoc" aria-label="이 페이지 바로가기"><a href="#latest">최신 실무 가이드</a><a href="#faq-q">자주 묻는 질문</a><a href="/start/">사업자등록 도우미</a><a href="/calc/">계산기 모음</a><a href="/tax-calendar/">세금 신고 일정</a></nav>
+    <nav class="bh-hicons" aria-label="바로가기">${icons}<a href="/menu/" title="비즈헬프 전체 메뉴"><span class="ic">${icon('grid', 22)}</span>전체</a></nav>
+    <section class="bh-now" aria-label="이번 달 사장님 일정"><h2>이번 달 사장님 일정</h2><ul>${now}</ul></section>
   </div>
 </section>`;
 }
@@ -540,19 +600,14 @@ function newsCard() {
   const aImg = (a) => getArticleThumbnail(a).replace('.webp', '-card.webp');
   const gHref = (g) => `/guide/${g.slug}/`;
   const gImg = (g) => `/m/img/guide/${g.slug}.webp`;
-  return `<section class="bh-card bh-news" style="--mo:2">
-        <div class="bh-card-h"><span class="bh-ci">${icon('news', 17)}</span><h2>오늘의 사업자 소식</h2><a class="bh-more" href="/news/">더보기 ›</a></div>
+  return `<section class="bh-card bh-news" style="--mo:1">
+        <div class="bh-card-h"><span class="bh-ci">${icon('news', 17)}</span><h2>가이드와 오늘의 사업자 소식</h2><a class="bh-more" href="/news/">소식 더보기 ›</a></div>
         <div class="bh-tabs" role="tablist">
-          <button type="button" class="bh-tab on" data-bh-tab="policy:all">정책 뉴스</button>
-          <button type="button" class="bh-tab" data-bh-tab="pic">경제·이슈</button>
-          <button type="button" class="bh-tab" data-bh-tab="biz">사업자 뉴스</button>
-          <button type="button" class="bh-tab" data-bh-tab="tax">세금</button>
-          <button type="button" class="bh-tab" data-bh-tab="support">지원사업</button>
-          <button type="button" class="bh-tab" data-bh-tab="startup">창업</button>
+          <button type="button" class="bh-tab on" data-bh-tab="news">소식</button>
           <button type="button" class="bh-tab" data-bh-tab="guide">실무 가이드</button>
           <button type="button" class="bh-tab" data-bh-tab="blog">세금 블로그</button>
         </div>
-        ${['policy:all', 'pic', 'biz', 'tax', 'support', 'startup'].map((k, i) => `<div data-bh-panel="${k}"${i ? ' hidden' : ''} data-bh-newsbox="${k}" data-n="4" data-fill="${k.startsWith('policy:') ? 'biz' : 'policy:all'}"><div class="bh-skel"></div><div class="bh-skel"></div><div class="bh-skel"></div></div>`).join('')}
+        <div data-bh-panel="news" data-bh-newsbox="policy:all,biz,tax,support,startup,pic" data-n="4"><div class="bh-skel"></div><div class="bh-skel"></div><div class="bh-skel"></div></div>
         <div data-bh-panel="guide" hidden><div class="bh-nw"><div class="bh-nw-th">${thumbs(sorted, aHref, aImg)}</div><ul class="bh-list">${rows(sorted, aHref)}</ul></div><p class="bh-hint"><a href="/tax/">전체 가이드 보기 →</a></p></div>
         <div data-bh-panel="blog" hidden><div class="bh-nw"><div class="bh-nw-th">${thumbs(MONEY_GUIDES, gHref, gImg)}</div><ul class="bh-list">${rows(MONEY_GUIDES, gHref)}</ul></div><p class="bh-hint"><a href="/guide/">${MONEY_GUIDES.length}편 전체 보기 →</a></p></div>
       </section>`;
@@ -569,18 +624,15 @@ export function homePage({ latest }) {
   <div class="bh-cols bh-cols-home">
     <div class="bh-main">
       ${newsCard()}
-      <div class="bh-two" style="--mo:2">
-        ${newsBox('policy:mss', '중소벤처기업부 소식', 'store')}
-        ${newsBox('policy:moel', '고용노동부 소식', 'wallet')}
-      </div>
-      <div class="bh-two" style="--mo:2">
-        ${newsBox('policy:moef', '세제·경제 정책', 'calc')}
-        ${newsBox('policy:mohw', '복지·4대보험 소식', 'wallet')}
-      </div>
-      <div class="bh-two" style="--mo:2">
-        ${newsBox('policy:motie', '산업·유통 정책', 'coin')}
-        ${newsBox('policy:data', '통계로 보는 경제', 'store')}
-      </div>
+      <section class="bh-card" id="latest" style="--mo:2">
+        <div class="bh-card-h"><span class="bh-ci">${icon('pen', 17)}</span><h2>새로 쓰거나 고친 실무 가이드</h2><a class="bh-more" href="/register/">전체 ›</a></div>
+        <p class="bh-sub">비즈헬프가 국세청·근로복지공단·중소벤처기업부 등 공식 자료를 확인해 직접 정리한 글입니다. 글마다 출처와 확인 날짜를 적어 둡니다.</p>
+        <div class="article-list">${latest.map((a) => articleRow(a, a.category, categories.find((c) => c.slug === a.category)?.label || '')).join('')}</div>
+      </section>
+      <section class="bh-card" id="faq-q" style="--mo:3">
+        <div class="bh-card-h"><span class="bh-ci">${icon('list', 17)}</span><h2>사장님이 가장 많이 묻는 질문</h2></div>
+        <ul class="bh-faqlinks">${categories.flatMap((c) => (c.hubQuestions || []).slice(0, 2).map(([q, slug]) => `<li><a href="/${c.slug}/${slug}/"><span class="cat-label" style="color:${accentOf(c.slug)}">${c.label}</span> ${escapeHtml(q)}</a></li>`)).join('')}</ul>
+      </section>
       <section class="bh-card" style="--mo:5">
         <div class="bh-card-h"><span class="bh-ci">${icon('store', 17)}</span><h2>가입 없이 쓰는 사업 도구</h2><a class="bh-more" href="/accounting/">간편회계 ›</a></div>
         <div class="bh-tiles">${MONEY_TOOLS.map(([t, d, h]) => `<a class="bh-tile" href="${h}"><b>${t}</b><span>${d}</span></a>`).join('')}</div>
@@ -619,11 +671,6 @@ export function bizPage() {
     <div class="bh-main">
       <section class="bh-card" data-bh-lookup-form>
         <h1 class="bh-title">사업자 상세 조회</h1>
-        <form class="bh-inrow" action="/lookup/" method="get" data-bh-search>
-          <select class="bh-inp" name="by" aria-label="검색 기준" style="flex:0 0 120px"><option value="bno">사업자번호</option><option value="name">상호명</option><option value="ceo">법인 대표자</option></select>
-          <input class="bh-inp" name="b_no" inputmode="numeric" placeholder="사업자등록번호 10자리" aria-label="검색어" />
-          <button class="bh-btn accent">조회하기</button>
-        </form>
         <p class="bh-hint" data-bh-recent></p>
         <p style="margin:12px 0 0;font-weight:600"><span data-bh-x="sumname"></span><span data-bh-x="summary"></span></p>
       </section>
@@ -655,11 +702,7 @@ export function searchPage() {
     <div class="bh-main">
       <section class="bh-card">
         <h1 class="bh-title" data-bh-search-title>사업자 찾기</h1>
-        <form class="bh-inrow" action="/search/" method="get" data-bh-name-search>
-          <select class="bh-inp" name="by" aria-label="검색 기준" style="flex:0 0 130px"><option value="name">상호명</option><option value="ceo">법인 대표자</option></select>
-          <input class="bh-inp" name="q" placeholder="상호 앞부분  예) 비즈헬프" aria-label="검색어" />
-          <button class="bh-btn accent">찾기</button>
-        </form>
+        <p class="bh-hint" data-bh-search-alt>위쪽 검색창에 상호나 사업자번호를 넣어 찾으세요.</p>
         <p class="bh-hint">상호는 앞부분이 같은 곳을 찾습니다. 대표자 이름 검색은 법인만 됩니다(개인사업자 대표자는 가려서 보관합니다).</p>
       </section>
       <section class="bh-card" data-bh-search-out hidden></section>
@@ -682,11 +725,7 @@ export function lookupPage() {
       <section class="bh-card" data-bh-lookup-form>
         <h1 class="bh-title">사업자등록번호 조회 · 휴폐업 확인</h1>
         <p class="bh-sub" style="margin:0 0 16px">국세청에 등록된 계속·휴업·폐업 상태와 과세유형, 국민연금 기준 직원 수를 무료로 확인합니다.</p>
-        <form class="bh-inrow" action="/lookup/" method="get" data-bh-search>
-          <input class="bh-inp" name="b_no" inputmode="numeric" placeholder="사업자등록번호 10자리" aria-label="사업자등록번호" />
-          <button class="bh-btn accent">조회하기</button>
-        </form>
-        <p class="bh-hint" data-bh-recent>하이픈(-) 없이 입력해도 됩니다.</p>
+        <p class="bh-hint" data-bh-recent>위쪽 검색창에 사업자번호(하이픈 없이)나 상호를 넣어 조회하세요.</p>
       </section>
       <section class="bh-card" data-bh-nts hidden></section>
       <section class="bh-card" data-bh-nps hidden></section>
@@ -699,13 +738,29 @@ export function lookupPage() {
         </ul>
         <p class="bh-hint">조회 결과는 국세청·국민연금공단 공공데이터 기준 참고 정보이며, 계약 전에는 사업자등록증 원본으로 다시 확인하세요.</p>
       </section>
+      <section class="bh-card">
+        <div class="bh-card-h"><h2>조회 결과는 어떻게 읽나요?</h2></div>
+        <div class="bk-tbl"><table><thead><tr><th>표시</th><th>뜻</th><th>할 일</th></tr></thead><tbody>
+          <tr><td>계속사업자</td><td>국세청에 정상 등록돼 사업 중</td><td>과세유형까지 확인 후 거래</td></tr>
+          <tr><td>휴업자</td><td>휴업 신고 기간 중</td><td>재개 시점 확인, 세금계산서 수취 보류</td></tr>
+          <tr><td>폐업자</td><td>폐업 신고 완료(폐업일 표시)</td><td>폐업일 이후 발행 세금계산서는 매입세액 공제가 안 될 수 있음</td></tr>
+          <tr><td>일반과세자</td><td>세금계산서 발급 가능</td><td>공급가액·부가세를 나눠 받기</td></tr>
+          <tr><td>간이과세자</td><td>직전 연도 공급대가 4,800만원 이상이면 세금계산서 발급 가능, 미만이면 영수증만</td><td>세금계산서를 받을 수 있는지 미리 확인</td></tr>
+        </tbody></table></div>
+        <p class="bh-hint">출처: 국세청 사업자등록정보 상태조회 서비스(공공데이터포털), 부가가치세법 제36조·제61조. 간이과세 기준은 바뀔 수 있으니 국세청 홈택스에서 다시 확인하세요.</p>
+        <div class="faq-list">
+          <div class="faq-item"><h3>Q. 상호로도 찾을 수 있나요?</h3><p>네. 상호 일부를 넣으면 국민연금 가입 사업장 목록에서 비슷한 이름을 찾아 줍니다. 국민연금에 가입하지 않은 1인 사업자는 상호로 나오지 않을 수 있어 사업자번호로 조회하는 것이 가장 정확합니다.</p></div>
+          <div class="faq-item"><h3>Q. 입력한 사업자번호가 저장되나요?</h3><p>서버에 저장하지 않습니다. 최근 조회 목록은 이 브라우저에만 남으며 브라우저 저장소를 지우면 사라집니다.</p></div>
+        </div>
+        <p class="bh-hint">더 알아보기: <a href="/register/business-registration-number-verification-hometax/">사업자등록번호로 확인할 수 있는 정보와 진위 확인 방법</a> · <a href="/tax/tax-invoice-receipt-types-guide/">세금계산서·계산서·현금영수증 차이</a></p>
+      </section>
       ${promoBanner()}
     </div>
     <aside class="bh-side">${indicatorCard()}${aiCard()}</aside>
   </div></div>`;
   return layout({
     title: `사업자등록번호 조회 · 휴폐업 확인 | ${site.name}`,
-    description: '사업자등록번호로 계속·휴업·폐업 상태와 과세유형, 국민연금 기준 직원 수·평균 급여 추정치를 무료로 확인하세요.',
+    description: '사업자등록번호나 상호로 거래처가 계속 사업 중인지, 휴업·폐업했는지와 과세유형(일반·간이)을 국세청 공공데이터로 바로 확인합니다. 국민연금 가입 사업장 기준 직원 수 추정과 확인 방법, 주의점을 함께 안내합니다.',
     path: '/lookup/',
     body,
     jsonLd: [breadcrumbLd([{ name: '홈', path: '/' }, { name: '사업자 조회', path: '/lookup/' }])],
@@ -728,7 +783,7 @@ export function bulkPage() {
   </div></div>`;
   return layout({
     title: `사업자 일괄 조회 (최대 100개) | ${site.name}`,
-    description: '거래처 사업자번호를 한 번에 최대 100개까지 휴·폐업 조회하고 CSV로 저장하세요.',
+    description: '거래처 사업자등록번호를 한 번에 최대 100개까지 넣어 계속·휴업·폐업 상태와 과세유형을 국세청 공공데이터로 조회하고 CSV로 저장합니다. 세금계산서 발행 전 거래처 정리에 씁니다.',
     path: '/lookup/bulk/',
     body,
     jsonLd: [breadcrumbLd([{ name: '홈', path: '/' }, { name: '사업자 조회', path: '/lookup/' }, { name: '일괄 조회', path: '/lookup/bulk/' }])],
@@ -753,13 +808,27 @@ export function indicatorsPage() {
         <div data-bh-commod-body><div class="bh-skel"></div><div class="bh-skel"></div></div>
         <p class="bh-hint" data-bh-commod-src></p>
       </section>
+      <section class="bh-card">
+        <div class="bh-card-h"><h2>사장님은 이 지표를 어디에 쓰나요?</h2></div>
+        <div class="bk-tbl"><table><thead><tr><th>지표</th><th>출처·갱신</th><th>활용</th></tr></thead><tbody>
+          <tr><td>환율(달러·엔·유로·위안)</td><td>한국은행 ECOS 매매기준율, 영업일 1회</td><td>수입 원자재·해외 결제 비용, 외화 견적 비교</td></tr>
+          <tr><td>휘발유·경유 전국 평균</td><td>한국석유공사 오피넷, 매일</td><td>배달·화물 차량 유류비 예산</td></tr>
+          <tr><td>기준금리</td><td>한국은행 ECOS, 금융통화위원회 결정 시</td><td>정책자금·대출 금리 변동 예상</td></tr>
+          <tr><td>금(국내 1g)</td><td>한국거래소 금시장(금융위원회 공공데이터), 영업일 다음 날</td><td>금 거래·귀금속 업종 시세 참고</td></tr>
+        </tbody></table></div>
+        <div class="faq-list">
+          <div class="faq-item"><h3>Q. 값 옆의 기준일은 무엇인가요?</h3><p>기관이 그 값을 공시한 날입니다. 환율은 전 영업일, 유가는 당일, 기준금리는 최근 결정 월로 표시되며 주말·공휴일에는 직전 값이 그대로 보입니다.</p></div>
+          <div class="faq-item"><h3>Q. 은행에서 실제로 바꾸는 환율과 같나요?</h3><p>아닙니다. 매매기준율은 기준값이고, 실제 환전·송금 환율에는 은행별 수수료(스프레드)가 붙습니다.</p></div>
+        </div>
+        <p class="bh-hint">함께 보기: <a href="/bank/business-foreign-currency-account-guide/">사업자 해외송금·외화통장</a> · <a href="/support/sbiz-loan-2026-q4-guide/">2026년 4분기 정책자금 금리</a> · <a href="/sise/">농축산물 시세</a></p>
+      </section>
       ${promoBanner()}
     </div>
     <aside class="bh-side">${lookupCard()}${ddayCard()}</aside>
   </div></div>`;
   return layout({
-    title: `실시간 환율 — 원/달러·엔·유로 환율과 유가·기준금리 | ${site.name}`,
-    description: '오늘의 원/달러·엔·유로·위안 환율, 휘발유·경유 전국 평균가, 한국은행 기준금리를 한눈에 확인하세요.',
+    title: `실시간 환율 — 환율·유가·기준금리 | ${site.name}`,
+    description: '오늘의 원/달러·엔·유로·위안 환율(한국은행), 휘발유·경유 전국 평균가(오피넷), 기준금리를 기준일과 함께 확인합니다. 사장님이 원자재·유류비·대출 금리를 가늠할 때 어떻게 쓰는지와 자주 묻는 질문을 정리했습니다.',
     path: '/indicators/',
     body,
     jsonLd: [breadcrumbLd([{ name: '홈', path: '/' }, { name: '실시간 환율', path: '/indicators/' }])],
@@ -791,6 +860,7 @@ export function newsPage() {
     </aside>
   </div></div>`;
   return layout({
+    robots: 'noindex, follow',
     title: `사업자 뉴스 — 지원금·창업·세금·폐업 소식 | ${site.name}`,
     description: '소상공인·자영업자에게 필요한 지원금, 창업, 세금 신고, 폐업 관련 최신 기사를 분류별로 모아 봅니다.',
     path: '/news/',
@@ -801,27 +871,46 @@ export function newsPage() {
 
 // 기사 읽기: 헤더·푸터는 우리 것, 가운데에 정책브리핑 원문을 iframe 으로 보여 준다 (주소는 ?u=, 제목은 ?t=)
 export function readPage() {
+  // 기사 원문을 액자(iframe)로 보여 주고, 공유는 이 화면 주소로 → 받은 사람도 비즈헬프로 들어온다.
+  // 넓게 보기를 누르면 헤더·띠를 접고 액자를 화면 가득 펼친다(다시 누르면 원래대로).
+  const ib = (attr, ic, label, tag = 'button') => tag === 'a'
+    ? `<a class="bh-ib" ${attr} target="_blank" rel="noopener" title="${label}" aria-label="${label}">${icon(ic, 18)}</a>`
+    : `<button type="button" class="bh-ib" ${attr} title="${label}" aria-label="${label}">${icon(ic, 18)}</button>`;
   const body = `<div class="bh-wrap bh-read" data-bh-read>
     <div class="bh-read-bar">
-      <a class="bh-read-back" href="/" data-bh-read-back>‹ 돌아가기</a>
-      <b class="bh-read-t" data-bh-read-title>기사 읽기</b>
+      <a class="bh-ib" href="/" data-bh-read-back title="돌아가기" aria-label="돌아가기">${icon('back', 20)}</a>
+      <div class="bh-read-tt"><b class="bh-read-t" data-bh-read-title>기사 읽기</b><small data-bh-read-src></small></div>
       <div class="bh-read-act">
-        <button type="button" class="bh-btn" data-bh-share="native">공유</button>
-        <button type="button" class="bh-btn" data-bh-share="copy">링크 복사</button>
-        <a class="bh-btn" data-bh-share="fb" target="_blank" rel="noopener">페이스북</a>
-        <a class="bh-btn" data-bh-share="x" target="_blank" rel="noopener">X</a>
-        <a class="bh-btn" data-bh-read-origin target="_blank" rel="noopener nofollow">원문 새 창</a>
+        ${ib('data-bh-share="native"', 'share', '공유')}
+        ${ib('data-bh-share="copy"', 'link', '링크 복사')}
+        ${ib('data-bh-share="fb"', 'fb', '페이스북에 공유', 'a')}
+        ${ib('data-bh-share="x"', 'x', 'X에 공유', 'a')}
+        <a class="bh-ib" data-bh-read-origin target="_blank" rel="noopener nofollow" title="원문 새 창" aria-label="원문 새 창">${icon('ext', 18)}</a>
+        <button type="button" class="bh-ib" data-bh-read-wide title="넓게 보기" aria-label="넓게 보기" aria-pressed="false"><span class="i-on">${icon('expand', 18)}</span><span class="i-off">${icon('shrink', 18)}</span></button>
       </div>
     </div>
+    <div class="bh-read-copied" data-bh-read-copied hidden>링크를 복사했습니다</div>
     <iframe class="bh-read-frame" title="기사 원문" data-bh-read-frame referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms"></iframe>
-    <p class="bh-hint" data-bh-read-note>원문은 정책브리핑(korea.kr)에서 가져와 보여 드립니다. 글·사진의 권리는 원 게시처에 있습니다. 화면이 비어 있으면 위의 '원문 새 창'을 눌러 주세요.</p>
+    <div class="bh-read-blocked" data-bh-read-blocked hidden>
+      <img data-bh-og="image" alt="" referrerpolicy="no-referrer" hidden />
+      <div class="bh-read-pv">
+        <small data-bh-read-host></small>
+        <h2 data-bh-og="title"></h2>
+        <p data-bh-og="desc"></p>
+        <a class="bh-btn accent" data-bh-read-go target="_blank" rel="noopener nofollow">원문 이어 읽기 ${icon('ext', 16)}</a>
+        <p class="bh-hint">이 언론사는 다른 사이트 안에서 기사 보기를 막아 두어 요약만 보여 드립니다. 공유 버튼은 그대로 쓸 수 있습니다.</p>
+      </div>
+    </div>
+    <p class="bh-hint bh-read-note" data-bh-read-note>글·사진의 권리는 원 게시처에 있습니다. 화면이 비어 있으면 ${icon('ext', 13)} 원문 새 창을 눌러 주세요.</p>
   </div>`;
   return layout({
     title: `기사 읽기 | ${site.name}`,
-    description: '정책브리핑 정책 뉴스를 비즈헬프 안에서 읽고 공유하세요.',
+    description: '사업자 뉴스와 정책브리핑 기사를 비즈헬프 안에서 읽고 공유하세요.',
     path: '/read/',
     body,
     robots: 'noindex, follow',
+    bodyClass: 'bh-reading',
+    slim: true,
   });
 }
 
@@ -834,6 +923,7 @@ export function sitesPage() {
       ${siteGroups.map(card).join('')}
     </div></div>`;
   return layout({
+    robots: 'noindex, follow',
     title: `사이트 모음 | ${site.name}`,
     description: '비즈헬프와 팁스피디아·애드블스·놀러가 등 함께 운영하는 사이트를 한눈에 모아 볼 수 있는 페이지입니다.',
     path: '/sites/',
@@ -842,10 +932,283 @@ export function sitesPage() {
   });
 }
 
+// 마케팅 책 허브 (/books/): 상황별 책 카드 → book.pinda.kr 서평 페이지. 구매 버튼·제휴 링크는 넣지 않는다(북핀다 쪽에서 고지).
+export function booksPage() {
+  const all = new Map(bookGroups.flatMap((g) => g.books.map((b) => [b[0], b])));
+  const count = all.size;
+  const href = (isbn) => `${BOOK_SITE}/books/${isbn}`;
+  const [y, m, d] = BOOKS_CHECKED.split('-');
+  const checked = `${y}년 ${Number(m)}월 ${Number(d)}일`;
+  const order = readingOrder.map(([isbn, why], i) => { const b = all.get(isbn); return `<li><a class="bk-cv" href="${href(isbn)}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="${BOOK_SITE}/covers/${isbn}.webp" alt="" width="46" height="64" loading="lazy" decoding="async" /></a><span><a href="${href(isbn)}" target="_blank" rel="noopener"><b>${i + 1}. ${escapeHtml(b[1])}</b></a> — ${escapeHtml(why)}</span></li>`; }).join('');
+  const table = `<div class="bk-tbl"><table><thead><tr><th>상황</th><th>이런 고민이라면</th><th>읽을 책</th></tr></thead><tbody>${bookGroups.map((g) => `<tr><td><a href="#${g.id}">${escapeHtml(g.label)}</a></td><td>${escapeHtml(g.worry)}</td><td>${g.books.map((b) => escapeHtml(b[1])).join(', ')}</td></tr>`).join('')}</tbody></table></div>`;
+  const card = (b) => `<a class="bk-card" href="${href(b[0])}" target="_blank" rel="noopener"><img class="bk-img" src="${BOOK_SITE}/covers/${b[0]}.webp" alt="${escapeHtml(b[1])} 표지" width="64" height="90" loading="lazy" decoding="async" /><span class="bk-tx"><b>${escapeHtml(b[1])}</b><span class="bk-au">${escapeHtml(b[2])}</span><span class="bk-sum">${escapeHtml(b[3])}</span><span class="bk-go">서평 보기 ↗</span></span></a>`;
+  const groups = bookGroups.map((g) => `<section class="bh-card" id="${g.id}"><div class="bh-card-h"><span class="bh-ci">${icon('book', 17)}</span><h2>${escapeHtml(g.q)}</h2></div>
+        <p class="bh-sub">${escapeHtml(g.answer)}</p>
+        <div class="bk-grid">${g.books.map(card).join('')}</div></section>`).join('\n      ');
+  const faq = `<div class="faq-list">${bookFaq.map((f) => `<div class="faq-item"><h3>Q. ${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p></div>`).join('')}</div>`;
+  const body = `<div class="bh-wrap bh-page"><div class="bh-cols">
+    <div class="bh-main">
+      <section class="bh-card"><div class="bh-card-h"><span class="bh-ci">${icon('book', 17)}</span><h1>사장님 마케팅 책 추천 ${count}권, 무엇부터 읽을까?</h1></div>
+        <p class="bk-lead"><strong>처음이라면 1페이지 마케팅 플랜 → 무기가 되는 스토리 → 스토리 설계자 순서로 읽으세요.</strong> 내 마케팅의 빈칸을 찾고, 고객이 알아듣는 메시지를 정한 뒤, 그 메시지를 카피로 옮기는 순서입니다. 손님이 늘어나면 설득의 심리학과 마케팅 설계자로 넘어가면 됩니다.</p>
+        <ol class="bk-order">${order}</ol>
+        <h2 class="bk-h2">상황별로 고르면 어떤 책?</h2>
+        ${table}
+        <p class="bh-hint">책 요지는 북핀다(book.pinda.kr) 서평 기준이며 ${checked}에 확인했습니다. 카드를 누르면 북핀다 서평 페이지가 새 창으로 열립니다.</p>
+      </section>
+      ${groups}
+      <section class="bh-card"><div class="bh-card-h"><h2>자주 묻는 질문</h2></div>${faq}
+        <p class="bk-more"><a href="${BOOK_SITE}/category/marketing" target="_blank" rel="noopener">book.pinda.kr 에서 서평·가격 보기 ↗</a> · <a href="${BOOK_SITE}/guide/psychology-marketing" target="_blank" rel="noopener">심리 마케팅 책 읽는 순서 ↗</a></p>
+      </section>
+    </div>
+    <aside class="bh-side">${lookupCard()}${ddayCard()}</aside>
+  </div></div>`;
+  const itemList = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: '사장님 마케팅·설득심리 책',
+    itemListElement: [...all.values()].map((b, i) => ({ '@type': 'ListItem', position: i + 1, url: href(b[0]), name: b[1] })),
+  };
+  const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: bookFaq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+  return layout({
+    title: `사장님 마케팅 책 추천 ${count}권, 읽는 순서와 상황별 고르기 | ${site.name}`,
+    description: `첫 손님 모으기·브랜드 메시지·카피·설득 심리 4가지 상황별로 사장님이 읽을 마케팅 책 ${count}권을 정리했습니다. 처음이라면 1페이지 마케팅 플랜부터, 읽는 순서와 책별 한 줄 요지를 확인하세요.`,
+    path: '/books/',
+    body,
+    jsonLd: [breadcrumbLd([{ name: '홈', path: '/' }, { name: '마케팅 책', path: '/books/' }]), itemList, faqLd],
+  });
+}
+
+// 농축산물 시세 (/sise/): 표는 worker-entry.js 가 KAMIS 자료로 [data-sise-ssr] 를 채운다(시세핀다와 같은 원천).
+export function sisePage() {
+  const faq = [
+    ['이 가격은 도매가인가요, 소매가인가요?', '한국농수산식품유통공사(aT) KAMIS가 전국 주요 매장에서 조사한 소매가격(전국 평균)입니다. 식당 발주에 쓰는 도매가와는 다르니 원가 계산에는 거래처 견적과 함께 보세요.'],
+    ['가격은 언제 바뀌나요?', 'KAMIS 소매가격은 평일 하루 한 번 집계되며, 이 화면은 집계가 끝난 뒤의 값을 보여 줍니다. 주말·공휴일에는 직전 평일 값이 기준입니다.'],
+  ];
+  const faqHtml = `<div class="faq-list">${faq.map(([q, a]) => `<div class="faq-item"><h3>Q. ${escapeHtml(q)}</h3><p>${escapeHtml(a)}</p></div>`).join('')}</div>`;
+  const body = `<div class="bh-wrap bh-page"><div class="bh-cols">
+    <div class="bh-main">
+      <section class="bh-card"><div class="bh-card-h"><span class="bh-ci">${icon('basket', 17)}</span><h1>오늘 농축산물 시세, 어떤 품목이 올랐을까?</h1></div>
+        <div data-sise-ssr><p class="bh-hint">시세를 잠시 불러오지 못했습니다. 잠시 후 다시 확인해 주세요. 전체 시세는 <a href="https://sise.pinda.kr" target="_blank" rel="noopener">시세핀다(sise.pinda.kr)</a>에서도 볼 수 있습니다.</p></div>
+      </section>
+      <section class="bh-card"><div class="bh-card-h"><h2>사장님은 시세를 어떻게 활용하면 좋을까?</h2></div>
+        <ul class="sz-tips">
+          <li><b>메뉴 원가 점검</b> — 전주 대비 10% 넘게 오른 재료가 주메뉴에 들어가면 1인분 원가를 다시 계산해 보세요.</li>
+          <li><b>발주 시점 조절</b> — 오르는 중인 품목은 필요한 양만, 내린 품목은 저장성이 좋다면 넉넉히 들이는 식으로 나눠 봅니다.</li>
+          <li><b>이번 주 메뉴·행사</b> — 값이 내린 제철 재료는 오늘의 메뉴나 행사 품목으로 쓰기 좋습니다.</li>
+        </ul>
+        <p class="bh-hint">품목 이름을 누르면 시세핀다의 품목 상세(평년 비교·추이)로 이동합니다.</p>
+      </section>
+      <section class="bh-card"><div class="bh-card-h"><h2>자주 묻는 질문</h2></div>${faqHtml}</section>
+    </div>
+    <aside class="bh-side">${lookupCard()}${ddayCard()}</aside>
+  </div></div>`;
+  const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+  return layout({
+    title: `오늘 농축산물 시세, 채소·과일·고기·생선 가격 전주 대비 | ${site.name}`,
+    description: '오늘 채소·과일·축산·수산 소매가격과 전일·전주·1년 전 대비 등락을 분류별 표로 확인하세요. 일주일 새 가장 많이 오른·내린 품목을 먼저 알려 드립니다. 출처 KAMIS.',
+    path: '/sise/',
+    body,
+    jsonLd: [breadcrumbLd([{ name: '홈', path: '/' }, { name: '농축산물 시세', path: '/sise/' }]), faqLd],
+  });
+}
+
+// 비즈헬프 자체 계산기 (/tools/<slug>/) — data/biz-tools.mjs. 계산은 브라우저에서만 한다.
+const TOOL_HELPERS = "const $=(i)=>document.getElementById(i);const won=(n)=>Math.round(n).toLocaleString('ko-KR');const out=(a,b)=>{$('t-res').innerHTML='<b>'+a+'</b>'+(b?'<span>'+b+'</span>':'');};";
+export function bizToolPage(t) {
+  const tPath = t.path || `/tools/${t.slug}/`;
+  const [pName, pPath] = t.parent || ['계산기 모음', '/calc/'];
+  const extra = (t.extra || '') + (t.slug === 'industry-code' ? popularCodesSection() : '');
+  const [y, m, d] = (t.path ? START_CHECKED : TOOLS_CHECKED).split('-');
+  const checked = `${y}년 ${Number(m)}월 ${Number(d)}일`;
+  const faqHtml = `<div class="faq-list">${t.faq.map(([q, a]) => `<div class="faq-item"><h3>Q. ${escapeHtml(q)}</h3><p>${escapeHtml(a)}</p></div>`).join('')}</div>`;
+  const body = `<div class="bh-wrap bh-page"><div class="bh-cols">
+    <div class="bh-main">
+      <section class="bh-card"><div class="bh-card-h"><span class="bh-ci">${icon('calc', 17)}</span><h1>${escapeHtml(t.h1)}</h1></div>
+        <p class="bt-lead">${t.answer}</p>
+        <form class="bt-form" onsubmit="return false">${t.form}<button type="button" id="t-go" class="bt-go">${t.button || '계산하기'}</button></form>
+        <div class="bt-res" id="t-res" aria-live="polite"></div>
+        <p class="bh-hint">입력값은 이 브라우저 안에서만 계산하고 저장·전송하지 않습니다. 결과는 추정치이며 실제 금액은 개별 사정에 따라 다를 수 있습니다(<a href="/disclaimer/">면책 고지</a>).</p>
+      </section>
+      ${extra}
+      <section class="bh-card"><div class="bh-card-h"><h2>어떤 기준으로 판단하나요?</h2></div>
+        <div class="bk-tbl"><table><thead><tr><th>항목</th><th>기준</th><th>근거</th></tr></thead><tbody>${t.basis.map(([a, b, c]) => `<tr><td>${escapeHtml(a)}</td><td>${escapeHtml(b)}</td><td>${escapeHtml(c)}</td></tr>`).join('')}</tbody></table></div>
+        <p class="bh-hint">기준일 ${checked} · 법령 원문: <a href="https://www.law.go.kr" target="_blank" rel="noopener">국가법령정보센터</a>. 제도가 바뀌면 이 화면의 기준을 고칩니다.</p>
+      </section>
+      <section class="bh-card"><div class="bh-card-h"><h2>예를 들면 얼마일까?</h2></div>
+        <ul class="sz-tips">${t.examples.map(([a, b]) => `<li><b>${escapeHtml(a)}</b> → ${escapeHtml(b)}</li>`).join('')}</ul>
+      </section>
+      <section class="bh-card"><div class="bh-card-h"><h2>자주 묻는 질문</h2></div>${faqHtml}</section>
+      <section class="bh-card"><div class="bh-card-h"><h2>함께 보면 좋은 글·도구</h2></div>
+        <ul class="sz-tips">${t.related.map(([h, l]) => `<li><a href="${h}">${escapeHtml(l)}</a></li>`).join('')}<li><a href="${pPath}">${pName} 보기</a></li></ul>
+      </section>
+    </div>
+    <aside class="bh-side">${lookupCard()}${ddayCard()}</aside>
+  </div></div>
+<script>(function(){${TOOL_HELPERS}${t.script}document.getElementById('t-go').addEventListener('click',f);document.querySelectorAll('.bt-form input,.bt-form select').forEach(function(i){i.addEventListener('change',f);});document.querySelector('.bt-form').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();f();}});f();})();</script>`;
+  const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: t.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+  const appLd = { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.name, applicationCategory: 'BusinessApplication', operatingSystem: 'Web', url: `${site.url}${tPath}`, offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' }, dateModified: t.path ? START_CHECKED : TOOLS_CHECKED };
+  return layout({
+    title: `${t.title} | ${site.name}`,
+    description: t.description,
+    path: tPath,
+    body,
+    jsonLd: [breadcrumbLd([{ name: '홈', path: '/' }, { name: pName, path: pPath }, { name: t.name, path: tPath }]), appLd, faqLd],
+  });
+}
+
+function popularCodesSection() {
+  return `<section class="bh-card"><div class="bh-card-h"><h2>자주 찾는 업종코드는?</h2></div>
+        <p class="bh-sub">소상공인·1인사업자가 많이 고르는 업종 24개입니다. 경비율은 2025년 귀속 소득(2026년 5월 신고)에 적용하는 값입니다.</p>
+        <div class="bk-tbl"><table><thead><tr><th>업종코드</th><th>업종</th><th>단순경비율</th><th>기준경비율</th></tr></thead><tbody>${POPULAR_CODES.map(([c, n, s1, so, k]) => `<tr><td>${c}</td><td>${escapeHtml(n)}</td><td>${s1}%${so != null ? ` (4천만원 초과분 ${so}%)` : ''}</td><td>${k}%</td></tr>`).join('')}</tbody></table></div>
+        <p class="bh-hint">출처: 국세청 고시 제2026-14호 「2025년 귀속 경비율 고시」(2026.3.30.). 업종코드 전체는 위 검색창이나 홈택스·손택스 업종코드 조회에서 확인할 수 있습니다.</p>
+      </section>
+      <section class="bh-card"><div class="bh-card-h"><h2>업종코드는 어떻게 고르나요?</h2></div>
+        <ol class="bt-steps">
+          <li><b>실제로 파는 것 기준</b> — 간판 이름이 아니라 매출이 나오는 재화·용역으로 고릅니다. 카페에서 원두를 같이 팔아도 주매출이 음료면 커피숍입니다.</li>
+          <li><b>판매 방식 확인</b> — 같은 옷이라도 매장 판매는 의류 소매, 온라인 판매는 전자상거래업처럼 코드가 다릅니다.</li>
+          <li><b>인적용역(940***)과 구분</b> — 사업장 없이 혼자 용역을 제공하는 프리랜서는 940번대(예: 940909 컴퓨터프로그래머)를 쓰는 경우가 많고, 사업자등록을 하면 사업 내용에 맞는 업종(예: 722000)을 고르기도 합니다.</li>
+          <li><b>허가 업종 확인</b> — 음식점·학원처럼 인허가가 필요한 업종은 허가 내용과 업종이 맞아야 합니다.</li>
+        </ol>
+      </section>`;
+}
+
+// 사업자등록 도우미 (/start/): 등록 전 결정 4가지 → 신청 → 등록 후 할 일
+export function startHubPage() {
+  const steps = [
+    ['1', '개인으로 할까, 법인으로 할까?', '예상 이익별 세금과 책임·비용 차이를 비교합니다.', '/start/individual-or-corporation/', '개인·법인 비교'],
+    ['2', '간이과세자가 될 수 있을까?', '연 매출 1억400만원 기준과 배제 업종, 예상 부가세를 비교합니다.', '/start/simplified-or-general/', '간이·일반 판단기'],
+    ['3', '업종코드는 무엇일까?', '국세청 경비율 표 1,542개에서 내 업종을 찾습니다.', '/start/industry-code/', '업종코드 찾기'],
+    ['4', '무엇을 준비해 어떻게 신청할까?', '내 상황별 서류 체크리스트와 홈택스 신청 순서를 봅니다.', '/start/apply/', '준비서류·신청 순서'],
+  ];
+  const after = [
+    ['사업용 계좌·카드 등록', '홈택스에 사업용 계좌·신용카드를 등록하면 경비 자료가 자동으로 모입니다(복식부기의무자는 사업용 계좌 신고 의무).', '/bank/business-bank-account-opening-guide/'],
+    ['부가가치세 신고', '일반과세자는 1월·7월 25일까지 6개월분, 간이과세자는 다음 해 1월 25일까지 1년분을 신고합니다.', '/tax/vat-filing-period-guide/'],
+    ['직원을 뽑았다면', '4대보험 사업장 성립·취득신고와 매달 원천세(지급한 달 다음 달 10일) 신고가 시작됩니다.', '/insurance/business-4major-insurance-registration-guide/'],
+    ['종합소득세', '다음 해 5월 1일~31일에 1년 소득을 신고합니다(성실신고확인 대상은 6월 30일).', '/tax/income-tax-filing-expense-guide/'],
+    ['통신판매업 신고', '온라인으로 판매하면 사업자등록 후 시·군·구(정부24)에 통신판매업을 신고합니다.', '/register/business-registration-checklist/'],
+  ];
+  const faq = [
+    ['사업을 시작하기 전에 등록해도 되나요?', '네. 신규 사업자는 사업 개시일 전에도 등록할 수 있습니다(부가가치세법 제8조 제1항 단서). 인테리어·장비를 사기 전에 등록하면 세금계산서를 사업자번호로 받아 매입세액을 공제받기 쉽습니다.'],
+    ['직장인도 사업자등록을 할 수 있나요?', '세법상 제한은 없지만 회사 취업규칙의 겸업 금지 조항을 확인해야 합니다. 사업소득은 다음 해 5월 근로소득과 합쳐 종합소득세로 신고합니다.'],
+    ['등록하는 데 돈이 드나요?', '개인사업자 등록 자체는 수수료가 없습니다. 허가 업종의 영업신고 수수료, 통신판매업 등록면허세 등은 업종별로 따로 듭니다.'],
+  ];
+  const body = `<div class="bh-wrap bh-page"><div class="bh-cols">
+    <div class="bh-main">
+      <section class="bh-card"><div class="bh-card-h"><span class="bh-ci">${icon('doc', 17)}</span><h1>사업자등록 도우미, 무엇부터 정하면 될까?</h1></div>
+        <p class="bt-lead">개인사업자 등록은 <b>사업을 시작한 날부터 20일 안에</b>(시작 전에도 가능) 홈택스나 세무서에 신청하고, 등록증은 보통 <b>2일 안에</b> 나옵니다. 신청 화면에서 막히지 않으려면 아래 네 가지를 먼저 정하세요: ① 개인·법인 ② 간이·일반과세 ③ 업종코드 ④ 준비서류.</p>
+        <div class="st-steps">${steps.map(([n, q, d, h, l]) => `<a class="st-step" href="${h}"><span class="n">${n}</span><b>${q}</b><span>${d}</span><em>${l} →</em></a>`).join('')}</div>
+      </section>
+      <section class="bh-card"><div class="bh-card-h"><h2>등록한 뒤에는 무엇을 해야 하나요?</h2></div>
+        <div class="bk-tbl"><table><thead><tr><th>할 일</th><th>내용</th><th>자세히</th></tr></thead><tbody>${after.map(([a, b, h]) => `<tr><td>${a}</td><td>${b}</td><td><a href="${h}">보기</a></td></tr>`).join('')}</tbody></table></div>
+        <p class="bh-hint">기준일 2026년 11월 14일 · 근거: 부가가치세법 제8조·제48~49조·제67조, 소득세법 제70조·제128조, 전자상거래법 제12조. 신고 일정은 <a href="/calc/">계산기 모음</a>과 오른쪽 D-day에서도 확인할 수 있습니다.</p>
+      </section>
+      <section class="bh-card"><div class="bh-card-h"><h2>자주 묻는 질문</h2></div><div class="faq-list">${faq.map(([q, a]) => `<div class="faq-item"><h3>Q. ${escapeHtml(q)}</h3><p>${escapeHtml(a)}</p></div>`).join('')}</div></section>
+      <section class="bh-card"><div class="bh-card-h"><h2>더 읽어 보기</h2></div>
+        <ul class="sz-tips"><li><a href="/register/sole-proprietor-registration-hometax/">개인사업자 등록 절차와 필요서류</a></li><li><a href="/register/business-registration-checklist/">사업자등록 후 필수 체크리스트</a></li><li><a href="/register/business-type-code-guide/">업종코드 선택과 변경 방법</a></li><li><a href="/register/">사업자등록 가이드 전체</a></li></ul>
+      </section>
+    </div>
+    <aside class="bh-side">${lookupCard()}${ddayCard()}</aside>
+  </div></div>`;
+  const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+  const howTo = { '@context': 'https://schema.org', '@type': 'HowTo', name: '개인사업자 등록 준비와 신청', step: steps.map(([n, q, d, h]) => ({ '@type': 'HowToStep', position: Number(n), name: q, text: d, url: `${site.url}${h}` })) };
+  return layout({
+    title: `사업자등록 도우미 — 개인·법인, 간이·일반, 업종코드, 준비서류 한 번에 | ${site.name}`,
+    description: '사업자등록 전에 정할 네 가지(개인·법인, 간이·일반과세, 업종코드, 준비서류)를 도구로 차례대로 정하고 홈택스 신청 순서와 등록 후 할 일까지 확인합니다. 20일 신청 기한, 2일 발급 등 근거 법령과 기준일을 함께 적었습니다.',
+    path: '/start/',
+    body,
+    jsonLd: [breadcrumbLd([{ name: '홈', path: '/' }, { name: '사업자등록 도우미', path: '/start/' }]), howTo, faqLd],
+  });
+}
+
+// 세금 신고 일정표 (/tax-calendar/): 법정 기한 규칙 표 + 다가오는 기한(브라우저에서 오늘 기준 계산, 주말은 다음 월요일로)
+const TAX_RULES = [
+  ['원천세', '직원 급여·프리랜서 대가를 지급한 사업자', '지급한 달의 다음 달 10일(반기납부 승인 시 7월 10일·1월 10일)', '소득세법 제128조'],
+  ['부가가치세(개인 일반과세자)', '일반과세자', '1기 확정 7월 25일, 2기 확정 다음 해 1월 25일(4월·10월은 세무서 예정고지 납부)', '부가가치세법 제48조·제49조'],
+  ['부가가치세(간이과세자)', '간이과세자', '1년분을 다음 해 1월 25일까지(7월은 예정부과 고지)', '부가가치세법 제66조·제67조'],
+  ['부가가치세(법인)', '법인사업자', '4월·7월·10월·다음 해 1월 25일(소규모 법인은 예정고지)', '부가가치세법 제48조·제49조'],
+  ['사업장현황신고', '부가세 면세 개인사업자(학원·병의원 등)', '다음 해 2월 10일', '소득세법 제78조'],
+  ['지급명세서(연간)', '근로·퇴직·사업소득 지급 사업자', '다음 해 3월 10일(이자·배당·기타소득은 2월 말일)', '소득세법 제164조'],
+  ['간이지급명세서(사업소득)', '프리랜서 사업소득 지급 사업자', '지급한 달의 다음 달 말일', '소득세법 제164조의3'],
+  ['종합소득세', '개인사업자·프리랜서', '다음 해 5월 31일(성실신고확인 대상 6월 30일)', '소득세법 제70조·제70조의2'],
+  ['종합소득세 중간예납', '직전 연도 종합소득이 있는 개인사업자', '11월 30일(세무서 고지서 납부)', '소득세법 제65조'],
+  ['법인세', '12월 결산 법인', '사업연도 종료일이 속한 달 말일부터 3개월(다음 해 3월 31일)', '법인세법 제60조'],
+  ['법인세 중간예납', '12월 결산 법인', '8월 31일', '법인세법 제63조'],
+];
+export function taxCalendarPage() {
+  const body = `<div class="bh-wrap bh-page"><div class="bh-cols">
+    <div class="bh-main">
+      <section class="bh-card"><div class="bh-card-h"><span class="bh-ci">${icon('clock', 17)}</span><h1>세금 신고 일정, 이번 달에는 무엇을 내야 할까?</h1></div>
+        <p class="bt-lead">직원이 있으면 <b>매달 10일 원천세</b>, 개인 일반과세자는 <b>1월·7월 25일 부가세</b>, 개인사업자는 <b>5월 31일 종합소득세</b>가 기본입니다. 기한이 토요일·일요일·공휴일이면 그다음 날까지 내면 됩니다(국세기본법 제5조). 아래는 오늘부터 다가오는 기한입니다.</p>
+        <div class="tc-list" data-tc-list><div class="bh-skel"></div><div class="bh-skel"></div><div class="bh-skel"></div></div>
+        <p class="bh-hint">주말과 양력 공휴일(신정·삼일절·어린이날·현충일·광복절·개천절·한글날·성탄절)은 다음 날로 옮겨 표시합니다. 설·추석 연휴와 대체공휴일은 반영하지 않았으니 홈택스에서 확인하세요.</p>
+      </section>
+      <section class="bh-card"><div class="bh-card-h"><h2>세목별 신고 기한은 어떻게 정해져 있나요?</h2></div>
+        <div class="bk-tbl"><table><thead><tr><th>신고</th><th>대상</th><th>기한</th><th>근거</th></tr></thead><tbody>${TAX_RULES.map(([a, b, c, d]) => `<tr><td>${a}</td><td>${b}</td><td>${c}</td><td>${d}</td></tr>`).join('')}</tbody></table></div>
+        <p class="bh-hint">기준일 2026년 11월 14일 · 국세청·국가법령정보센터 기준. 4대보험 보수총액신고(매년 3월 10일, 근로복지공단·국민건강보험공단)도 직원이 있으면 함께 챙기세요.</p>
+      </section>
+      <section class="bh-card"><div class="bh-card-h"><h2>기한을 놓치면 어떻게 되나요?</h2></div>
+        <ul class="sz-tips"><li><b>무신고가산세</b> — 신고하지 않은 세액의 20%(부정행위 40%), 기한 후 1개월 안에 신고하면 50% 감면(국세기본법 제47조의2·제48조).</li><li><b>납부지연가산세</b> — 미납 세액 × 하루 0.022%(국세기본법 제47조의4).</li><li><b>원천세</b>를 늦게 내면 원천징수 등 납부지연가산세(미납액의 3% + 하루 0.022%, 고지 전까지 합계 10% 한도, 국세기본법 제47조의5)가 붙습니다.</li></ul>
+        <p class="bh-hint">자세히: <a href="/tax/tax-penalty-types-guide/">가산세 종류와 부과 기준</a> · <a href="/tax/vat-filing-period-guide/">부가가치세 신고기간 총정리</a> · <a href="/guide/withholding-tax-rates-deadlines/">원천세 세율·기한</a></p>
+      </section>
+      <section class="bh-card"><div class="bh-card-h"><h2>자주 묻는 질문</h2></div><div class="faq-list">
+        <div class="faq-item"><h3>Q. 직원이 없어도 원천세를 신고하나요?</h3><p>급여·프리랜서 대가 등 원천징수 대상 소득을 지급하지 않은 달에는 신고할 것이 없습니다. 지급한 달이 있으면 그다음 달 10일까지 신고·납부합니다.</p></div>
+        <div class="faq-item"><h3>Q. 간이과세자도 7월에 부가세를 내나요?</h3><p>간이과세자는 1년에 한 번 1월에 신고합니다. 다만 직전 연도 납부세액이 있으면 7월에 세무서가 그 절반을 예정부과 고지할 수 있어 고지서가 오면 납부합니다.</p></div>
+      </div></section>
+    </div>
+    <aside class="bh-side">${lookupCard()}${ddayCard()}</aside>
+  </div></div>
+<script>(function(){var el=document.querySelector('[data-tc-list]');if(!el)return;var n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()),L=[];
+for(var y=t.getFullYear();y<=t.getFullYear()+1;y++){for(var m=0;m<12;m++){L.push([new Date(y,m,10),'원천세 신고·납부','직원·프리랜서에게 지급한 달의 다음 달']);L.push([new Date(y,m+1,0),'간이지급명세서(사업소득)','프리랜서 대가를 지급한 경우']);}
+L.push([new Date(y,0,25),'부가세 확정신고','2기(개인 일반·법인), 간이과세자 1년분'],[new Date(y,3,25),'부가세 예정신고','1기 법인(개인은 예정고지 납부)'],[new Date(y,6,25),'부가세 확정신고','1기(개인 일반·법인)'],[new Date(y,9,25),'부가세 예정신고','2기 법인(개인은 예정고지 납부)'],[new Date(y,1,10),'사업장현황신고','면세 개인사업자'],[new Date(y,2,10),'지급명세서(근로·사업·퇴직)','연간 제출'],[new Date(y,2,31),'법인세 신고','12월 결산 법인'],[new Date(y,4,31),'종합소득세 신고','개인사업자·프리랜서'],[new Date(y,7,31),'법인세 중간예납','12월 결산 법인'],[new Date(y,10,30),'종합소득세 중간예납','고지서 납부']);}
+var FX=['1-1','3-1','5-5','6-6','8-15','10-3','10-9','12-25'];var sh=function(d){d=new Date(d);while(d.getDay()===0||d.getDay()===6||FX.indexOf((d.getMonth()+1)+'-'+d.getDate())>=0)d.setDate(d.getDate()+1);return d;};
+el.innerHTML='<div class="bk-tbl"><table><thead><tr><th>기한</th><th>신고</th><th>대상</th><th>남은 날</th></tr></thead><tbody>'+L.map(function(x){return [sh(x[0]),x[1],x[2]];}).filter(function(x){return x[0]>=t;}).sort(function(a,b){return a[0]-b[0];}).slice(0,10).map(function(x){var d=Math.round((x[0]-t)/864e5);return '<tr><td>'+x[0].getFullYear()+'.'+(x[0].getMonth()+1)+'.'+x[0].getDate()+'</td><td>'+x[1]+'</td><td>'+x[2]+'</td><td>'+(d===0?'오늘':'D-'+d)+'</td></tr>';}).join('')+'</tbody></table></div>';})();</script>`;
+  return layout({
+    title: `세금 신고 일정 2026·2027 — 원천세·부가세·종합소득세·법인세 기한 한눈에 | ${site.name}`,
+    description: '오늘 기준으로 다가오는 세금 신고 기한 10개(원천세·부가세·종합소득세·법인세·지급명세서)를 D-day로 보여 주고, 세목별 신고 대상·기한·근거 법령을 표로 정리했습니다. 기한을 놓쳤을 때 가산세와 자주 묻는 질문도 함께 확인하세요.',
+    path: '/tax-calendar/',
+    body,
+    jsonLd: [breadcrumbLd([{ name: '홈', path: '/' }, { name: '세금 신고 일정', path: '/tax-calendar/' }])],
+  });
+}
+
+// 계산기 모음 (/calc/): 자체 계산기 + 기존 도구
+export function calcHubPage() {
+  const groups = [
+    ['세금', [['세금 신고 일정', '다가오는 기한과 세목별 기한표', '/tax-calendar/'], ['부가세 계산', '매출·매입을 넣고 납부 예상액', '/tools/vat/'], ['종합소득세 계산', '과세표준으로 산출세액·지방소득세', '/tools/income-tax/'], ['세금계산서 계산', '공급가액·부가세 나누기', '/tools/bill/']]],
+    ['직원·인건비', [['급여·3.3% 계산', '정규직·일용직·프리랜서 공제액', '/tools/payroll/'], ['주휴수당 계산', '시급·주 근무시간으로', '/tools/weekly-holiday-pay/'], ['연차 계산', '입사일 기준 연차 일수', '/tools/annual-leave/'], ['퇴직금 계산', '평균임금으로 법정 퇴직금', '/tools/severance-pay/']]],
+    ['창업·등록', [['사업자등록 도우미', '등록 전 정할 4가지', '/start/'], ['개인·법인 비교', '이익별 세금', '/start/individual-or-corporation/'], ['간이·일반 판단기', '간이과세 가능 여부·예상 부가세', '/start/simplified-or-general/'], ['업종코드 찾기', '코드·경비율 검색', '/start/industry-code/']]],
+    ['장부·조회', [['간편회계시스템', '거래만 적으면 손익·부가세', '/accounting/'], ['사업자 상태 조회', '휴·폐업과 과세 유형', '/lookup/'], ['여러 사업자 한 번에 조회', '거래처 목록 일괄 확인', '/lookup/bulk/']]],
+  ];
+  const body = `<div class="bh-wrap bh-page"><div class="bh-cols">
+    <div class="bh-main">
+      <section class="bh-card"><div class="bh-card-h"><span class="bh-ci">${icon('calc', 17)}</span><h1>사장님 계산기 모음, 세금·인건비를 바로 계산하려면?</h1></div>
+        <p class="bt-lead">부가세·종합소득세 같은 <b>세금</b>, 급여·주휴수당·연차·퇴직금 같은 <b>직원 인건비</b>를 가입 없이 계산할 수 있습니다. 계산기마다 근거 법령·고시와 기준일, 예시, 자주 묻는 질문을 함께 적어 두었습니다.</p>
+      </section>
+      ${groups.map(([g, items]) => `<section class="bh-card"><div class="bh-card-h"><h2>${g} 계산기</h2></div><div class="bh-tiles">${items.map(([t, d, h]) => `<a class="bh-tile" href="${h}"><b>${t}</b><span>${d}</span></a>`).join('')}</div></section>`).join('')}
+      <section class="bh-card"><div class="bh-card-h"><h2>계산 결과는 얼마나 믿어도 되나요?</h2></div>
+        <p>계산기는 공개된 법령·고시의 기준(세율, 최저임금, 퇴직금 산식 등)을 입력값에 적용한 추정치입니다. 감면·공제, 개별 근로계약, 기관의 결정에 따라 실제 금액은 달라질 수 있으니 신고·지급 전에는 홈택스, 고용노동부(1350), 세무 전문가에게 확인하세요.</p>
+      </section>
+    </div>
+    <aside class="bh-side">${lookupCard()}${ddayCard()}</aside>
+  </div></div>`;
+  return layout({
+    title: `사장님 계산기 모음 — 부가세·종합소득세·주휴수당·연차·퇴직금 | ${site.name}`,
+    description: '부가세·종합소득세·세금계산서 등 세금 계산기와 급여·주휴수당·연차·퇴직금 등 직원 인건비 계산기를 가입 없이 씁니다. 계산기마다 근거 법령과 기준일, 예시, 자주 묻는 질문을 함께 정리했습니다.',
+    path: '/calc/',
+    body,
+    jsonLd: [breadcrumbLd([{ name: '홈', path: '/' }, { name: '계산기 모음', path: '/calc/' }])],
+  });
+}
+
 export function menuPage() {
   const groups = [
     ['사업자 조회·지표', 'id', [['사업자 조회', '사업자번호·상호명·대표자로 찾기', '/lookup/'], ['실시간 환율', '환율·유가·기준금리', '/indicators/']]],
-    ['무료 사업 도구', 'store', [['우리 동네 가게 찾기', '내 주변 업종·가게 조회', '/local/'], ['골목상권 분석', '동네 상권 한눈에', '/insights/'], ['간편회계시스템', '가입 없이 쓰는 장부', '/accounting/'], ['부가세 계산', '매출·매입 부가세', '/tools/vat/'], ['급여·3.3% 계산', '실수령액 계산', '/tools/payroll/'], ['세금계산서 계산', '공급가액·세액', '/tools/bill/'], ['서식 자료실', `계약서·근로계약서 등 무료 서식 ${FORMS.length}종`, '/forms/'], ['파일 변환 도구', '이미지→PDF·PDF 합치기·HEIC', '/convert/'], ['영수증 정리기', '계정과목별 합계·증빙 PDF', '/convert/receipts/'], ['영수증 정리 도우미', '영수증 사진 A4 자동 배치·PDF', '/receipt/'], ['세금 블로그', '세금 실무 글', '/guide/'], ['실무 계산기 30개', '퇴직·건강·생활 도구', TOOLS_URL]]],
+    ['창업·사업자등록', 'doc', [['사업자등록 도우미', '등록 전 정할 4가지', '/start/'], ['개인·법인 비교', '이익별 세금 비교', '/start/individual-or-corporation/'], ['간이·일반 판단기', '1억400만원·업종 기준', '/start/simplified-or-general/'], ['업종코드 찾기', '국세청 경비율 표 1,542개', '/start/industry-code/'], ['준비서류·신청 순서', '홈택스 8단계', '/start/apply/']]],
+    ['세금 계산기', 'calc', [['세금 신고 일정', '다가오는 기한 D-day', '/tax-calendar/'], ['부가세 계산', '매출·매입 부가세', '/tools/vat/'], ['종합소득세 계산', '과세표준별 산출세액', '/tools/income-tax/'], ['세금계산서 계산', '공급가액·세액', '/tools/bill/'], ['계산기 모음', '세금·인건비 계산기 한곳에', '/calc/']]],
+    ['직원·인건비 계산기', 'wallet', [['급여·3.3% 계산', '실수령액 계산', '/tools/payroll/'], ['주휴수당 계산', '알바·단시간 직원', '/tools/weekly-holiday-pay/'], ['연차 계산', '입사일 기준 연차 일수', '/tools/annual-leave/'], ['퇴직금 계산', '평균임금으로 법정 퇴직금', '/tools/severance-pay/']]],
+    ['장부·상권 도구', 'store', [['간편회계시스템', '가입 없이 쓰는 장부', '/accounting/'], ['우리 동네 가게 찾기', '내 주변 업종·가게 조회', '/local/'], ['골목상권 분석', '동네 상권 한눈에', '/insights/'], ['농축산물 시세', '채소·과일·고기·생선 오늘 가격', '/sise/']]],
+    ['읽을거리', 'pen', [['세금 블로그', '세금 실무 글', '/guide/'], ['마케팅 책', '사장님 마케팅·설득심리 책 16권', '/books/'], ['실무 계산기 30개', '퇴직·건강·생활 도구(팁스피디아)', TOOLS_URL]]],
+    ['서식·파일 도구', 'folder', [['서식 자료실', `계약서·근로계약서 등 무료 서식 ${FORMS.length}종`, '/forms/'], ['파일 변환 도구', '이미지→PDF·PDF 합치기·HEIC', '/convert/'], ['영수증 정리기', '계정과목별 합계·증빙 PDF', '/convert/receipts/'], ['영수증 정리 도우미', '영수증 사진 A4 자동 배치·PDF', '/receipt/']]],
     ['분야별 실무 가이드', 'news', categories.map((c) => [c.label, c.shortDesc, `/${c.slug}/`])],
     ['서비스', 'page', [['사업소개페이지 제작', '검색에 잡히는 우리 가게 홈페이지', LANDING_URL], [`${automationService.name}·AI 상담`, '사무 업무 대행', automationService.url]]],
     ['안내', 'grid', [['사이트 모음', '함께 운영하는 사이트', '/sites/'], ['소개', '비즈헬프는', '/about/'], ['문의', '문의 방법', '/contact/'], ['개인정보처리방침', '', '/privacy/'], ['이용약관', '', '/terms/']]],
@@ -857,6 +1220,7 @@ export function menuPage() {
       ${groups.map(card).join('')}
     </div></div>`;
   return layout({
+    robots: 'noindex, follow',
     title: `전체 메뉴 | ${site.name}`,
     description: '사업자 조회, 무료 사업 도구, 분야별 실무 가이드까지 비즈헬프의 모든 메뉴를 한눈에 확인하세요.',
     path: '/menu/',
@@ -868,19 +1232,37 @@ export function menuPage() {
 export function categoryPage({ category, articles }) {
   const rows = articles.map((a) => articleRow(a, category.slug, category.label)).join('');
   const catImg = CATEGORY_IMAGES[category.slug] || '/assets/images/hero-business-korean.webp';
+  // 허브: 이 분야에서 검색자가 가장 많이 묻는 질문 → 답이 있는 글(순서대로 읽기). site.config.mjs categories[].hubQuestions
+  const bySlug = new Map(articles.map((a) => [a.slug, a]));
+  const hubQs = (category.hubQuestions || []).filter(([, slug]) => bySlug.has(slug));
+  const hubBlock = hubQs.length
+    ? `<section class="cat-hub" aria-labelledby="hub-q">
+      <h2 id="hub-q">${category.label}, 이 질문부터 확인하세요</h2>
+      <ol class="cat-hub-list">${hubQs.map(([q, slug]) => `<li><a href="/${category.slug}/${slug}/"><span class="q">${escapeHtml(q)}</span><span class="to">${escapeHtml(bySlug.get(slug).title)} →</span></a></li>`).join('')}</ol>
+    </section>`
+    : '';
+  const hubLd = hubQs.length
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        name: `${category.label} 핵심 질문`,
+        itemListElement: hubQs.map(([q, slug], i) => ({ '@type': 'ListItem', position: i + 1, name: q, url: `${site.url}/${category.slug}/${slug}/` })),
+      }
+    : null;
 
   const body = `<div class="wrap">
     <div class="category-banner">
       <div class="category-banner-copy">
         <div class="category-badge">카테고리 실무 가이드</div>
-        <h2>${category.label}</h2>
-        <p>${category.shortDesc}</p>
+        <h1 class="category-h1">${category.hubTitle || category.label}</h1>
+        <p>${category.hubIntro || category.shortDesc}</p>
         <div class="category-meta-info">공식 기관 검증 가이드 · 총 ${articles.length}편</div>
       </div>
       <div class="category-banner-thumb">
         <img src="${catImg}" alt="${category.label} 실무 안내" class="category-banner-img" width="280" height="175" fetchpriority="high" decoding="async" />
       </div>
     </div>
+    ${hubBlock}
     <div class="section-head" style="margin-top:36px;">
       <h2>${category.label} 전체 글</h2>
       <a href="/">전체 카테고리 →</a>
@@ -889,8 +1271,8 @@ export function categoryPage({ category, articles }) {
   </div>`;
 
   return layout({
-    title: `${category.label} | ${site.name}`,
-    description: `${category.shortDesc} — ${site.name}`,
+    title: `${category.hubTitle || category.label} | ${site.name}`,
+    description: category.hubIntro ? category.hubIntro.slice(0, 150) : `${category.shortDesc} — ${site.name}`,
     path: `/${category.slug}/`,
     body,
     ogImage: `${site.url}${catImg}`,
@@ -900,6 +1282,7 @@ export function categoryPage({ category, articles }) {
         { name: '홈', path: '/' },
         { name: category.label, path: `/${category.slug}/` },
       ]),
+      ...(hubLd ? [hubLd] : []),
     ],
   });
 }
@@ -971,7 +1354,7 @@ export function articlePage({ category, article, related }) {
   const sectionMidIndex = Math.max(1, Math.floor(article.sections.length / 2));
   const sections = article.sections
     .map((s, idx) => {
-      const sectionHtml = `<h2>${s.heading}</h2>\n${s.bodyHtml}`;
+      const sectionHtml = `<h2 id="sec-${idx + 1}">${s.heading}</h2>\n${s.bodyHtml}`;
       if (idx === sectionMidIndex - 1 && inbodyImg) {
         const photoBlock = `<figure class="inbody-photo-figure">
           <img src="${inbodyImg}" alt="${escapeHtml(article.title)} 실무 진행 안내" class="inbody-photo-img" width="800" height="446" loading="lazy" decoding="async" />
@@ -987,8 +1370,20 @@ export function articlePage({ category, article, related }) {
 
   const accent = accentOf(category.slug);
   const stepFigure = article.sections?.length
-    ? stepDiagram({ steps: article.sections.map((s) => s.heading), accent })
+    ? stepDiagram({ steps: article.sections.map((s) => s.heading), accent, hrefs: article.sections.map((_, i) => `#sec-${i + 1}`) })
     : '';
+  // 자주 묻는 질문(선택 필드 faq: [{q,a}]) → 본문 블록 + FAQPage 구조화 데이터
+  const faqList = Array.isArray(article.faq) ? article.faq.filter((f) => f && f.q && f.a) : [];
+  const faqBlock = faqList.length
+    ? `<h2 id="faq">자주 묻는 질문</h2>\n<div class="faq-list">${faqList.map((f) => `<div class="faq-item"><h3>Q. ${escapeHtml(f.q)}</h3><p>${escapeHtml(f.a)}</p></div>`).join('')}</div>`
+    : '';
+  const faqLd = faqList.length
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: faqList.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+      }
+    : null;
   const checklistBlock = checklistHtml(article.checklist, accent);
   const videoBlock = article.youtube
     ? `<figure class="video-figure">
@@ -1011,6 +1406,7 @@ export function articlePage({ category, article, related }) {
       <p class="summary">${article.summary}</p>
       <div class="article-meta-row">
         <span>발행일 ${fmtDate(article.publishDate)}</span>
+        ${article.updatedDate && article.updatedDate !== article.publishDate ? `<span>수정일 ${fmtDate(article.updatedDate)}</span>` : ''}
         <span>비즈헬프 편집부</span>
       </div>
       ${shareBar(pageUrl, article.title)}
@@ -1025,10 +1421,11 @@ export function articlePage({ category, article, related }) {
       <div class="article-body">
         ${
           stepFigure
-            ? `<figure class="diagram-figure"><figcaption>한눈에 보는 절차</figcaption>${stepFigure}</figure>`
+            ? `<figure class="diagram-figure"><figcaption>한눈에 보는 절차 <span class="diagram-tip">· 누르면 해당 내용으로 이동</span></figcaption>${stepFigure}</figure>`
             : ''
         }
         ${sections}
+        ${faqBlock}
         ${videoBlock}
         <div class="disclaimer">
           <strong>안내</strong>
@@ -1048,6 +1445,7 @@ export function articlePage({ category, article, related }) {
         </div>
       </aside>
     </div>
+    ${CHECK_SCRIPT}
     ${
       related.length
         ? `<div class="section-head"><h2>이어서 볼 글</h2></div><div class="article-list">${relatedRows}</div>`
@@ -1057,7 +1455,7 @@ export function articlePage({ category, article, related }) {
 
   return layout({
     title: `${article.title} | ${site.name}`,
-    description: article.metaDescription,
+    description: metaDescOf(article),
     path: `/${category.slug}/${article.slug}/`,
     body,
     ogImage: `${site.url}${ogCards[article.slug] || featuredImg}`,
@@ -1069,9 +1467,26 @@ export function articlePage({ category, article, related }) {
         { name: article.title, path: `/${category.slug}/${article.slug}/` },
       ]),
       articleLd({ category, article, featuredImg }),
+      ...(faqLd ? [faqLd] : []),
     ],
   });
 }
+
+// 체크리스트 항목을 누르면 체크 표시(무반응 클릭 시정, 2026-11-13). 상태는 이 기기에만 저장
+const CHECK_SCRIPT = `<script>
+(function () {
+  var key = 'bh-check:' + location.pathname, saved = {};
+  try { saved = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) {}
+  document.querySelectorAll('.checklist-items li').forEach(function (li, i) {
+    li.setAttribute('role', 'checkbox'); li.tabIndex = 0;
+    var set = function (on) { li.classList.toggle('done', on); li.setAttribute('aria-checked', on ? 'true' : 'false'); };
+    set(!!saved[i]);
+    var flip = function () { saved[i] = !saved[i]; set(saved[i]); try { localStorage.setItem(key, JSON.stringify(saved)); } catch (e) {} };
+    li.addEventListener('click', flip);
+    li.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } });
+  });
+})();
+</script>`;
 
 export function staticPage({ title, description, path, heading, html }) {
   const body = `<div class="wrap"><div class="page">

@@ -3,8 +3,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { bizPage, searchPage, lookupPage, bulkPage, indicatorsPage, newsPage, menuPage, sitesPage, readPage } from '../src/templates.mjs';
+import { bizPage, searchPage, lookupPage, bulkPage, indicatorsPage, newsPage, menuPage, sitesPage, readPage, booksPage, sisePage, bizToolPage, calcHubPage, startHubPage, taxCalendarPage } from '../src/templates.mjs';
 import { site } from '../site.config.mjs';
+import { bizTools } from '../data/biz-tools.mjs';
+import { startTools } from '../data/start-tools.mjs';
 import { buildMoney } from './build-money.mjs';
 import { buildForms } from './build-forms.mjs';
 import { buildConvert } from './build-convert.mjs';
@@ -29,6 +31,13 @@ const pages = [
   ['/news/', newsPage()],
   ['/menu/', menuPage()],
   ['/sites/', sitesPage()],
+  ['/books/', booksPage()],
+  ['/sise/', sisePage()],
+  ['/calc/', calcHubPage()],
+  ...bizTools.map((t) => [`/tools/${t.slug}/`, bizToolPage(t)]),
+  ['/start/', startHubPage()],
+  ['/tax-calendar/', taxCalendarPage()],
+  ...startTools.map((t) => [t.path, bizToolPage(t)]),
 ];
 for (const [url, html] of pages) write(path.join(url, 'index.html'), html);
 write('biz/index.html', bizPage());
@@ -56,11 +65,14 @@ if (fs.existsSync(path.join(root, 'apps/receipt/index.html'))) {
 }
 
 // sitemap 에 새 페이지 추가 (이미 있으면 건너뜀)
+// 외부 기사 모음·사이트 모음은 noindex 라 사이트맵에서 뺀다
+const NOINDEX = new Set(['/news/', '/sites/', '/menu/']);
 const smPath = path.join(dist, 'sitemap.xml');
 if (fs.existsSync(smPath)) {
   let sm = fs.readFileSync(smPath, 'utf8');
   const today = new Date().toISOString().slice(0, 10);
   const add = pages
+    .filter(([url]) => !NOINDEX.has(url))
     .map(([url]) => `${site.url}${url}`)
     .filter((loc) => !sm.includes(`<loc>${loc}</loc>`))
     .map((loc) => `  <url><loc>${loc}</loc><lastmod>${today}</lastmod></url>\n`)

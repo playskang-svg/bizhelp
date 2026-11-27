@@ -126,11 +126,13 @@ export async function buildMoney({ root, dist }) {
     }
     const title = rebrand(pick(html, /<title>([^<]*)<\/title>/));
     const description = rebrand(pick(html, /<meta name="description" content="([^"]*)"/));
-    const noindex = /<meta name="robots" content="noindex/.test(html);
+    // 간편회계 앱 전용 약관·개인정보 화면은 사이트 약관과 겹치므로 색인하지 않는다(제목도 구분)
+    const appLegal = from === '/terms' || from === '/privacy';
+    const noindex = appLegal || /<meta name="robots" content="noindex/.test(html);
     const main = rewriteHtml(rebrand(pick(html, /<main id="main">([\s\S]*)<\/main>/)));
     const articleLd = from.startsWith('/guide/') ? pick(html, /(<script type="application\/ld\+json">\{"@context":"https:\/\/schema.org","@type":"Article"[\s\S]*?<\/script>)/) : '';
     const page = layout({
-      title,
+      title: appLegal ? `${crumb} | ${site.name}` : title,
       description,
       path: to,
       robots: noindex ? 'noindex, nofollow' : 'index, follow',
