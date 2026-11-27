@@ -13,6 +13,21 @@ const fileName = (f) => `${(f.docTitle || f.title).replace(/[\\/:*?"<>|]/g, '')}
 const extLabel = (f) => (f.doc ? 'DOCX' : 'XLSX');
 const extHelp = (f) => (f.doc ? '한글·워드에서 열기' : '엑셀·한셀·구글시트에서 열기 (자동 계산)');
 
+// 자매 사이트 프리라이프폼(form.pinda.kr) 홍보 배너: 자료실 맨 위
+const FORM_SITE_URL = 'https://form.pinda.kr/';
+const FORM_SITE_BANNER = `<section class="bh-promo" aria-label="무료서식모음 프리라이프폼">
+      <div>
+        <span class="k">프리라이프폼 · 무료서식모음</span>
+        <h2>찾는 서식이 없다면<br class="bh-only-m" /> 무료 서식 123종 모음으로</h2>
+        <p>근로계약서·견적서·사직서부터 엑셀 계산기까지, 한글(HWP)·워드·엑셀 파일을 가입 없이 바로 받으세요.</p>
+        <ul><li>HWP·DOCX·XLSX</li><li>엑셀 계산기</li><li>가입 없이 무료</li></ul>
+      </div>
+      <div class="cta">
+        <a class="bh-btn accent" href="${FORM_SITE_URL}" target="_blank" rel="noopener">무료서식모음 바로가기 ${icon('arrow', 18)}</a>
+        <small>form.pinda.kr</small>
+      </div>
+    </section>`;
+
 const DISCLAIMER = `<section class="bh-card bh-fdisc">
   <p><b>이용 안내</b> 이 서식은 비즈헬프가 직접 만든 일반 견본입니다. 법률·세무 자문을 대신하지 않으며, 실제 계약·신고·인사 처리 전에는 상황에 맞게 고치고 필요하면 변호사·노무사·세무사 등 전문가에게 확인하세요. 법령·요율·기한은 바뀔 수 있으니 사용할 때 확인이 필요합니다.</p>
   <p>개인·회사 업무에는 자유롭게 고쳐 쓰셔도 됩니다. 서식 파일 자체를 판매하거나 다른 사이트에 다시 올리는 것은 삼가 주세요.</p>
@@ -39,6 +54,7 @@ export function formsIndexPage() {
       <div class="bh-fgrid">${forms.filter((f) => f.cat === c.slug).map(formCard).join('')}</div>
     </section>`).join('');
   const body = `<div class="bh-wrap bh-page"><div class="bh-main">
+    ${FORM_SITE_BANNER}
     <section class="bh-card">
       <div class="bh-card-h"><span class="bh-ci">${icon('folder', 17)}</span><h1>무료 서식 자료실</h1></div>
       <p class="bh-sub">비즈헬프가 직접 만든 사업 실무 서식 ${forms.length}종입니다. 문서는 한글·워드에서 여는 .docx, 표는 자동 계산되는 엑셀 .xlsx로 받거나, 화면에서 바로 인쇄해 PDF로 저장할 수 있습니다. 가입 없이 무료입니다.</p>
