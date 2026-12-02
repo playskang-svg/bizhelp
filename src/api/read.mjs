@@ -5,6 +5,11 @@ import { json, error, cached, signLink } from './util.mjs';
 
 export const isKoreaKr = (u) => /(^|\.)korea\.kr$/.test(u.hostname);
 
+// 헤더로는 액자를 허용하지만 다른 사이트 액자 안에서는 화면이 하얗게 비는 언론사(2026-12-02 노컷뉴스 확인).
+// 헤더 검사로는 못 잡으니 이름으로 막고 미리보기+원문 버튼으로 보낸다. 같은 증상 언론사가 또 나오면 여기에 더한다.
+const NO_FRAME = /(^|\.)nocutnews\.co\.kr$/;
+export const noFrameHost = (host) => NO_FRAME.test(host);
+
 export async function read({ request, env }) {
   const sp = new URL(request.url).searchParams;
   let u;
@@ -18,7 +23,8 @@ export async function read({ request, env }) {
     try {
       const res = await fetch(u.href, { signal: ctrl.signal, redirect: 'follow', headers: { 'user-agent': 'Mozilla/5.0 (compatible; bizhelp-read)' } });
       // http 원문은 https 페이지 안에 못 띄운다
-      frame = frameAllowed(res.headers) && new URL(res.url || u.href).protocol === 'https:';
+      const fin = new URL(res.url || u.href);
+      frame = frameAllowed(res.headers) && fin.protocol === 'https:' && !noFrameHost(fin.hostname);
       if (frame) res.body?.cancel().catch(() => {});
       else og = pickOg(await readHead(res), res.url || u.href);
     } catch {

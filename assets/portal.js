@@ -299,7 +299,7 @@
     $('[data-bh-read-title]', rd).textContent = title;
     document.title = `${title} | 비즈헬프`;
     const fail = (msg) => { frame.remove(); origin.remove(); blocked.hidden = false; blocked.innerHTML = `<p>${esc(msg)}</p><a class="bh-btn" href="/news/">사업자 뉴스 보기</a>`; };
-    api(`/api/read?u=${encodeURIComponent(u)}&s=${encodeURIComponent(sp.get('s') || '')}`).then((j) => {
+    api(`/api/read?v=2&u=${encodeURIComponent(u)}&s=${encodeURIComponent(sp.get('s') || '')}`).then((j) => {
       $('[data-bh-read-src]', rd).textContent = sp.get('src') || j.host;
       origin.href = u;
       if (j.frame) { frame.src = u; return; }
