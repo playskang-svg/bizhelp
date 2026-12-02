@@ -655,18 +655,19 @@ a {
 
 .article-row {
   display: grid;
-  grid-template-columns: 88px 1fr auto;
-  gap: 18px;
-  align-items: center;
+  grid-template-columns: 110px minmax(0, 1fr);
+  column-gap: 18px;
+  align-items: start;
   padding: 18px 0;
   border-bottom: 1px solid var(--line);
 }
 
 .article-row .row-thumb {
   display: block;
-  width: 88px;
-  height: 64px;
+  width: 110px;
+  height: 80px;
   border-radius: 8px;
+  grid-row: span 2;
   overflow: hidden;
   flex: none;
   background: var(--bg-alt);
@@ -702,12 +703,19 @@ a {
   margin: 0;
   color: var(--ink-soft);
   font-size: 0.9rem;
+  /* 목록에서는 요약 2줄까지만 — 전문은 글 안에 있다 */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
+/* 날짜는 오른쪽 끝에 따로 떠 있지 않게 요약 바로 아래에 */
 .article-row .meta {
+  grid-column: 2;
+  margin-top: 6px;
   font-size: 0.78rem;
   color: var(--ink-soft);
-  text-align: right;
   white-space: nowrap;
 }
 
@@ -1252,7 +1260,7 @@ a {
   .hero-footnote a { text-align: right; }
   .cat-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 34px; }
   .cat-card { padding: 8px 8px 12px; }
-  .article-row { grid-template-columns: 76px minmax(0,1fr); gap: 12px; }
+  .article-row { grid-template-columns: 76px minmax(0,1fr); column-gap: 12px; }
   .article-row .row-thumb { width: 76px; height: 56px; }
   .article-row .meta { grid-column: 2; text-align: left; }
   .category-banner { padding: 20px 16px; }
