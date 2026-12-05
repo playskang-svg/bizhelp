@@ -1428,8 +1428,7 @@ export const articles = [
     "disclaimer": "이 글은 휴업·폐업 신고와 폐업 후 세금 정리에 관한 일반적인 정보 요약이며, 법률·세무 자문을 대체하지 않습니다. 신고기한, 재고재화 간주공급 계산방법 등 관련 규정은 개별 사안과 법령 개정에 따라 달라질 수 있으므로, 실제 처리 전 국세청 홈택스 또는 세무 전문가를 통해 최신 기준을 확인하시기 바랍니다.",
     "category": "register",
     "categoryLabel": "사업자등록",
-    "publishDate": "2026-09-07"
-,
+    "publishDate": "2026-09-07",
     "updatedDate": "2026-11-13"
   },
   {
@@ -2679,8 +2678,7 @@ export const articles = [
     "category": "register",
     "categoryLabel": "사업자등록",
     "publishDate": "2026-11-14"
-  }
-,
+  },
   {
     "title": "종합소득세 세율, 내 과세표준은 몇 %일까? 구간별 세율·누진공제·계산 예시(2026)",
     "slug": "income-tax-rate-brackets-guide",
