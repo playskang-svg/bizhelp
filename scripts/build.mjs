@@ -95,7 +95,7 @@ async function build() {
       <h2>제보할 때 적어 주시면 좋은 것</h2>
       <ul><li>글 주소(URL)와 틀린 문장</li><li>바뀐 제도나 정확한 내용, 확인한 공식 출처</li></ul>
       <p>세무·법률 상담은 제공하지 않습니다. 개별 사안은 관할 세무서, 국세상담센터(126), 고용노동부 고객상담센터(1350) 등 공식 창구를 이용해 주세요.</p>
-      <h2>사업소개페이지 제작</h2>
+      <h2>개발비 없는 홈페이지 제작</h2>
       <p>사업과 서비스를 알릴 소개 페이지가 필요하다면 <a href="https://m.bizhelp.kr" target="_blank" rel="noopener noreferrer"><strong>m.bizhelp.kr</strong></a>에서 바로 제작할 수 있습니다.</p>
       `,
     })

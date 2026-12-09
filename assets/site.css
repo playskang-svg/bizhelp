@@ -2048,3 +2048,33 @@ a.bh-ind-r:hover .l { text-decoration: underline; }
 .art-faq summary { cursor: pointer; font-weight: 700; }
 .art-faq details p { margin: 8px 0 0; }
 td a { text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+
+/* 개발비 없는 홈페이지 제작: 상단 모션 배너 */
+.mx-banner{position:relative;display:block;overflow:hidden;color:#fff;text-decoration:none;background:linear-gradient(110deg,#0f1f3d 0%,#1b3566 45%,#b5461e 130%);background-size:200% 100%;animation:mx-bg 9s ease-in-out infinite alternate}
+.mx-banner:hover{color:#fff}
+.mx-glow{position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.18) 50%,transparent 70%);transform:translateX(-100%);animation:mx-shine 4.5s ease-in-out infinite}
+.mx-in{position:relative;display:flex;align-items:center;gap:16px;height:60px}
+.mx-badge{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#ffd34d;color:#0f1f3d;font-weight:900;font-size:15px;letter-spacing:-.04em;box-shadow:0 0 0 0 rgba(255,211,77,.6);animation:mx-pulse 2.2s ease-out infinite}
+.mx-copy{display:flex;flex-direction:column;min-width:0;flex:1}
+.mx-k{font-size:11px;font-weight:700;letter-spacing:.08em;opacity:.75}
+.mx-roll{display:block;height:24px;overflow:hidden;font-size:17px;font-weight:800;letter-spacing:-.03em;line-height:24px}
+.mx-roll>span{display:block;white-space:nowrap;animation:mx-roll 9s cubic-bezier(.7,0,.2,1) infinite}
+.mx-roll b{color:#ffd34d}
+.mx-shot{flex:none;width:132px;height:46px;border-radius:7px;background:#fff;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.3);transform:rotate(-3deg);animation:mx-float 3.5s ease-in-out infinite}
+.mx-dots{display:flex;gap:3px;padding:4px 6px;background:#e9edf3}.mx-dots i{width:5px;height:5px;border-radius:50%;background:#c4cbd6}
+.mx-pages{display:block;height:34px;overflow:hidden}
+.mx-pages>span{display:block;height:34px;animation:mx-roll2 9s cubic-bezier(.7,0,.2,1) infinite}
+.mx-pages .p1{background:linear-gradient(#1b3566 0 40%,#fff 40% 55%,#dfe5ee 55% 70%,#fff 70%)}
+.mx-pages .p2{background:linear-gradient(90deg,#f1e2d8 0 45%,#fff 45%),linear-gradient(#b5461e,#b5461e)}
+.mx-pages .p3{background:linear-gradient(#e8f3ec 0 50%,#2f7a4f 50% 62%,#fff 62%)}
+.mx-cta{flex:none;padding:9px 16px;border-radius:999px;background:#fff;color:#0f1f3d;font-weight:800;font-size:14px;white-space:nowrap;transition:transform .2s}
+.mx-banner:hover .mx-cta{transform:translateX(3px)}
+@keyframes mx-bg{to{background-position:100% 0}}
+@keyframes mx-shine{60%,100%{transform:translateX(100%)}}
+@keyframes mx-pulse{70%{box-shadow:0 0 0 12px rgba(255,211,77,0)}100%{box-shadow:0 0 0 0 rgba(255,211,77,0)}}
+@keyframes mx-float{50%{transform:rotate(-3deg) translateY(-3px)}}
+@keyframes mx-roll{0%,27%{transform:translateY(0)}33%,60%{transform:translateY(-24px)}66%,94%{transform:translateY(-48px)}100%{transform:translateY(-72px)}}
+@keyframes mx-roll2{0%,27%{transform:translateY(0)}33%,60%{transform:translateY(-34px)}66%,94%{transform:translateY(-68px)}100%{transform:translateY(-102px)}}
+@media (max-width:720px){.mx-in{height:54px;gap:10px}.mx-shot{display:none}.mx-badge{width:36px;height:36px;font-size:13px}.mx-roll{font-size:15px}.mx-k{font-size:10px}.mx-cta{padding:7px 12px;font-size:13px}}
+@media (max-width:380px){.mx-cta{display:none}}
+@media (prefers-reduced-motion:reduce){.mx-banner,.mx-glow,.mx-badge,.mx-shot,.mx-roll>span,.mx-pages>span{animation:none}}

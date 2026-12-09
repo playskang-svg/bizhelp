@@ -275,7 +275,19 @@ function header(activePath) {
     </div>`
     )
     .join('\n    ');
-  return `<header class="bh-hd">
+  return `<a class="mx-banner" href="${LANDING_URL}/?utm_source=bizhelp&utm_medium=top_banner&utm_campaign=nodev" target="_blank" rel="noopener" aria-label="개발비 없는 홈페이지 제작, 개발비 0원, 서버유지비 월 9,900원, 템플릿 보기">
+  <span class="mx-glow" aria-hidden="true"></span>
+  <span class="mx-in bh-wrap">
+    <span class="mx-badge" aria-hidden="true">0원</span>
+    <span class="mx-copy" aria-hidden="true">
+      <span class="mx-k">비즈헬프 웹솔루션</span>
+      <span class="mx-roll"><span>개발비 <b>0원</b> 홈페이지 제작</span><span>업종별 디자인 <b>84종</b> 중에 고르기</span><span>서버유지비 <b>월 9,900원</b>이면 끝</span><span>개발비 <b>0원</b> 홈페이지 제작</span></span>
+    </span>
+    <span class="mx-shot" aria-hidden="true"><span class="mx-dots"><i></i><i></i><i></i></span><span class="mx-pages"><span class="p1"></span><span class="p2"></span><span class="p3"></span><span class="p1"></span></span></span>
+    <span class="mx-cta">템플릿 보기 <span aria-hidden="true">→</span></span>
+  </span>
+</a>
+<header class="bh-hd">
   <div class="bh-wrap bh-hd-bar">
     <a href="/" class="bh-brand" aria-label="비즈헬프 홈">비즈<span>헬프</span></a>
     ${home ? '<span class="bh-hide-m"></span>' : `<form class="bh-search" action="/lookup/" method="get" role="search" data-bh-find data-by="auto">
@@ -283,7 +295,7 @@ function header(activePath) {
       <button type="submit" aria-label="조회">${icon('search', 20)}</button>
     </form>`}
     <div class="bh-hd-right">
-      <a class="bh-make bh-hide-m" href="${LANDING_URL}" target="_blank" rel="noopener">${icon('page', 16)} 사업소개페이지 제작</a>
+      <a class="bh-make bh-hide-m" href="${LANDING_URL}" target="_blank" rel="noopener">${icon('page', 16)} 개발비 없는 홈페이지 제작</a>
       <a class="bh-icon-btn" href="/menu/" aria-label="전체 메뉴">${icon('menu', 22)}</a>
     </div>
   </div>
@@ -316,7 +328,7 @@ function footer() {
         <li><a href="/contact/">문의</a></li>
         <li><a href="/lookup/">사업자 조회</a></li>
         <li><a href="/sites/">사이트 모음</a></li>
-        <li><a href="${LANDING_URL}">사업소개페이지 제작</a></li>
+        <li><a href="${LANDING_URL}">개발비 없는 홈페이지 제작</a></li>
         <li><a href="${automationService.url}">${automationService.name}</a></li>
         <li><a href="/privacy/">개인정보처리방침</a></li>
         <li><a href="/terms/">이용약관</a></li>
@@ -445,11 +457,11 @@ const BIZ_TOOLS = [
 ];
 
 // ---------- 포털 공용 블록 ----------
-const promoBanner = (order = 1) => `<section class="bh-promo" style="--mo:${order}" aria-label="사업소개페이지 제작">
+const promoBanner = (order = 1) => `<section class="bh-promo" style="--mo:${order}" aria-label="개발비 없는 홈페이지 제작">
       <div>
-        <span class="k">비즈헬프 · 사업소개페이지 제작</span>
-        <h2>네이버·구글에서 검색되는<br class="bh-only-m" /> 우리 가게 홈페이지</h2>
-        <p>사업자등록을 마쳤다면 이제 고객이 찾아올 차례입니다. 모바일에 맞춘 사업소개페이지를 만들어 드립니다.</p>
+        <span class="k">비즈헬프 · 개발비 없는 홈페이지 제작</span>
+        <h2>개발비 0원으로 만드는<br class="bh-only-m" /> 우리 회사 홈페이지</h2>
+        <p>업종별 디자인 84종 중에서 고르고 사진과 소개만 보내 주세요. 개발비는 0원, 서버유지비는 월 9,900원입니다.</p>
         <ul><li>모바일 최적화</li><li>검색 등록</li><li>문의·전화 연결</li><li>AI 상담 연동</li></ul>
       </div>
       <div class="cta">
@@ -1210,7 +1222,7 @@ export function menuPage() {
     ['읽을거리', 'pen', [['세금 블로그', '세금 실무 글', '/guide/'], ['마케팅 책', '사장님 마케팅·설득심리 책 16권', '/books/'], ['실무 계산기 30개', '퇴직·건강·생활 도구(팁스피디아)', TOOLS_URL]]],
     ['서식·파일 도구', 'folder', [['서식 자료실', `계약서·근로계약서 등 무료 서식 ${FORMS.length}종`, '/forms/'], ['파일 변환 도구', '이미지→PDF·PDF 합치기·HEIC', '/convert/'], ['영수증 정리기', '계정과목별 합계·증빙 PDF', '/convert/receipts/'], ['영수증 정리 도우미', '영수증 사진 A4 자동 배치·PDF', '/receipt/']]],
     ['분야별 실무 가이드', 'news', categories.map((c) => [c.label, c.shortDesc, `/${c.slug}/`])],
-    ['서비스', 'page', [['사업소개페이지 제작', '검색에 잡히는 우리 가게 홈페이지', LANDING_URL], [`${automationService.name}·AI 상담`, '사무 업무 대행', automationService.url]]],
+    ['서비스', 'page', [['개발비 없는 홈페이지 제작', '개발비 0원, 서버유지비 월 9,900원', LANDING_URL], [`${automationService.name}·AI 상담`, '사무 업무 대행', automationService.url]]],
     ['안내', 'grid', [['사이트 모음', '함께 운영하는 사이트', '/sites/'], ['소개', '비즈헬프는', '/about/'], ['문의', '문의 방법', '/contact/'], ['개인정보처리방침', '', '/privacy/'], ['이용약관', '', '/terms/']]],
   ];
   const card = ([title, ic, items]) => `<section class="bh-card"><div class="bh-card-h"><span class="bh-ci">${icon(ic, 17)}</span><h2>${title}</h2></div>
