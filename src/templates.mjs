@@ -1062,11 +1062,12 @@ export function bizToolPage(t) {
   const tPath = t.path || `/tools/${t.slug}/`;
   const [pName, pPath] = t.parent || ['계산기 모음', '/calc/'];
   const extra = (t.extra || '') + (t.slug === 'industry-code' ? popularCodesSection() : '');
-  const [y, m, d] = (t.path ? START_CHECKED : TOOLS_CHECKED).split('-');
+  const ckDate = t.checked || (t.path ? START_CHECKED : TOOLS_CHECKED);
+  const [y, m, d] = ckDate.split('-');
   const checked = `${y}년 ${Number(m)}월 ${Number(d)}일`;
   const faqHtml = `<div class="faq-list">${t.faq.map(([q, a]) => `<div class="faq-item"><h3>Q. ${escapeHtml(q)}</h3><p>${escapeHtml(a)}</p></div>`).join('')}</div>`;
   const body = `<div class="bh-wrap bh-page"><div class="bh-cols">
-    <div class="bh-main">
+    <div class="bh-main${t.large ? ' bt-xl' : ''}">
       <section class="bh-card"><div class="bh-card-h"><span class="bh-ci">${icon('calc', 17)}</span><h1>${escapeHtml(t.h1)}</h1></div>
         <p class="bt-lead">${t.answer}</p>
         <form class="bt-form" onsubmit="return false">${t.form}<button type="button" id="t-go" class="bt-go">${t.button || '계산하기'}</button></form>
@@ -1076,7 +1077,7 @@ export function bizToolPage(t) {
       ${extra}
       <section class="bh-card"><div class="bh-card-h"><h2>어떤 기준으로 판단하나요?</h2></div>
         <div class="bk-tbl"><table><thead><tr><th>항목</th><th>기준</th><th>근거</th></tr></thead><tbody>${t.basis.map(([a, b, c]) => `<tr><td>${escapeHtml(a)}</td><td>${escapeHtml(b)}</td><td>${escapeHtml(c)}</td></tr>`).join('')}</tbody></table></div>
-        <p class="bh-hint">기준일 ${checked} · 법령 원문: <a href="https://www.law.go.kr" target="_blank" rel="noopener">국가법령정보센터</a>. 제도가 바뀌면 이 화면의 기준을 고칩니다.</p>
+        <p class="bh-hint">기준일 ${checked} · ${t.sources ? `출처(${checked} 확인): ${t.sources.map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${escapeHtml(l)}</a>`).join(', ')}` : '법령 원문: <a href="https://www.law.go.kr" target="_blank" rel="noopener">국가법령정보센터</a>'}. 제도가 바뀌면 이 화면의 기준을 고칩니다.</p>
       </section>
       <section class="bh-card"><div class="bh-card-h"><h2>예를 들면 얼마일까?</h2></div>
         <ul class="sz-tips">${t.examples.map(([a, b]) => `<li><b>${escapeHtml(a)}</b> → ${escapeHtml(b)}</li>`).join('')}</ul>
@@ -1090,7 +1091,7 @@ export function bizToolPage(t) {
   </div></div>
 <script>(function(){${TOOL_HELPERS}${t.script}document.getElementById('t-go').addEventListener('click',f);document.querySelectorAll('.bt-form input,.bt-form select').forEach(function(i){i.addEventListener('change',f);});document.querySelector('.bt-form').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();f();}});f();})();</script>`;
   const faqLd = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: t.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
-  const appLd = { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.name, applicationCategory: 'BusinessApplication', operatingSystem: 'Web', url: `${site.url}${tPath}`, offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' }, dateModified: t.path ? START_CHECKED : TOOLS_CHECKED };
+  const appLd = { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.name, applicationCategory: 'BusinessApplication', operatingSystem: 'Web', url: `${site.url}${tPath}`, offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' }, dateModified: ckDate };
   return layout({
     title: `${t.title} | ${site.name}`,
     description: t.description,
@@ -1220,6 +1221,7 @@ export function calcHubPage() {
   const groups = [
     ['세금', [['세금 신고 일정', '다가오는 기한과 세목별 기한표', '/tax-calendar/'], ['부가세 계산', '매출·매입을 넣고 납부 예상액', '/tools/vat/'], ['종합소득세 계산', '과세표준으로 산출세액·지방소득세', '/tools/income-tax/'], ['세금계산서 계산', '공급가액·부가세 나누기', '/tools/bill/']]],
     ['직원·인건비', [['급여·3.3% 계산', '정규직·일용직·프리랜서 공제액', '/tools/payroll/'], ['주휴수당 계산', '시급·주 근무시간으로', '/tools/weekly-holiday-pay/'], ['연차 계산', '입사일 기준 연차 일수', '/tools/annual-leave/'], ['퇴직금 계산', '평균임금으로 법정 퇴직금', '/tools/severance-pay/']]],
+    ['가게 운영·보험료', [['배달앱 주문 1건 손익', '수수료·배달비·광고비 빼고 남는 돈', '/tools/delivery-fee/'], ['국민연금 보험료(지역가입자)', '월 소득별 2026·2027 보험료', '/tools/national-pension/']]],
     ['창업·등록', [['사업자등록 도우미', '등록 전 정할 4가지', '/start/'], ['개인·법인 비교', '이익별 세금', '/start/individual-or-corporation/'], ['간이·일반 판단기', '간이과세 가능 여부·예상 부가세', '/start/simplified-or-general/'], ['업종코드 찾기', '코드·경비율 검색', '/start/industry-code/']]],
     ['장부·조회', [['간편회계시스템', '거래만 적으면 손익·부가세', '/accounting/'], ['사업자 상태 조회', '휴·폐업과 과세 유형', '/lookup/'], ['여러 사업자 한 번에 조회', '거래처 목록 일괄 확인', '/lookup/bulk/']]],
   ];

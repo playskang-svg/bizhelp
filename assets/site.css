@@ -2282,3 +2282,27 @@ td a { text-decoration: underline; text-underline-offset: 3px; font-weight: 600;
 
 /* 기사 아래 '바로 써 볼 도구' */
 .mz-atools{margin:36px 0 0}.mz-atools h2{font-size:20px;margin:0 0 12px;letter-spacing:-.03em}.mz-atools .mz-prod{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.mz-atools .mz-prod a{min-height:44px}.mz-atools .mz-prod b{font-size:17px}.mz-atools .mz-prod span{font-size:14px;color:#5b6475}
+
+/* 매거진 기사 하단 비즈헬프 웹솔루션 안내 */
+.mz-cta{margin:36px 0 8px;padding:24px 24px 20px;border-radius:16px;background:linear-gradient(135deg,#fff7ed,#fffbeb);border:1px solid #fed7aa}
+.mz-cta-k{display:inline-block;font-size:14px;font-weight:800;color:#c2410c;letter-spacing:-.01em;margin-bottom:6px}
+.mz-cta b{display:block;font-size:21px;line-height:1.45;color:#1f2937;margin-bottom:8px}
+.mz-cta p{font-size:17px;line-height:1.75;color:#374151;margin:0 0 12px}
+.mz-cta ul{margin:0 0 16px;padding-left:20px;font-size:16px;line-height:1.8;color:#374151}
+.mz-cta-btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:#c2410c;color:#fff!important;font-weight:800;font-size:17px;text-decoration:none}
+.mz-cta-btn:hover{background:#9a3412}
+.mz-cta small{display:block;margin-top:10px;font-size:13px;color:#6b7280}
+
+/* 계산기 큰 글씨(40대 이상 가독성): bizTools 의 large: true 도구 */
+.bt-xl .bt-lead { font-size: 17.5px; line-height: 1.75; }
+.bt-xl .bt-form label { font-size: 16px; color: var(--ink); }
+.bt-xl .bt-form input[type=number] { height: 48px; font-size: 18px; }
+.bt-xl .bt-form .bt-chk input { width: 22px; height: 22px; }
+.bt-xl .bt-form .bt-note { grid-column: 1 / -1; margin: 0; font-size: 16px; line-height: 1.6; color: var(--ink-soft); }
+.bt-xl .bt-go { height: 52px; font-size: 18px; }
+.bt-xl .bt-res b { font-size: 21px; line-height: 1.5; }
+.bt-xl .bt-res span { font-size: 16.5px; line-height: 1.7; }
+.bt-xl .bk-tbl table { font-size: 16px; }
+.bt-xl .sz-tips li, .bt-xl .faq-item p { font-size: 17px; line-height: 1.75; }
+.bt-xl .faq-item h3 { font-size: 18px; }
+.bt-xl .bh-hint { font-size: 15px; line-height: 1.7; }

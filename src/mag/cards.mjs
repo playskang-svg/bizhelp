@@ -46,6 +46,8 @@ export const TOOL_LINKS = [
   { url: '/tools/severance-pay/', name: '퇴직금 계산기', genre: 'law', kw: ['퇴직금', '퇴사', '근속', '퇴직'] },
   { url: '/tools/annual-leave/', name: '연차 계산기', genre: 'law', kw: ['연차', '휴가'] },
   { url: '/tools/income-tax/', name: '종합소득세 계산기', genre: 'tax', kw: ['종합소득세', '종소세', '소득세', '경비', '노란우산'] },
+  { url: '/tools/delivery-fee/', name: '배달앱 주문 1건 손익 계산기', genre: 'marketing', kw: ['배달', '배달앱', '수수료', '광고비'] },
+  { url: '/tools/national-pension/', name: '지역가입자 국민연금 보험료 계산기', genre: 'life', kw: ['국민연금', '연금 보험료', '지역가입자'] },
   { url: '/start/simplified-or-general/', name: '간이·일반과세자 판단기', genre: 'tax', kw: ['간이과세', '일반과세', '부가세', '부가가치세', '매입세액'] },
   { url: '/start/individual-or-corporation/', name: '개인사업자·법인 비교', genre: 'tax', kw: ['법인', '법인전환', '개인사업자'] },
   { url: '/start/industry-code/', name: '업종코드 찾기', genre: 'policy', kw: ['업종코드', '업종', '사업자등록'] },
