@@ -42,7 +42,7 @@ export async function runCollect(env) {
   const r = updateLedger(items, topics, { extraExisting: await publishedAsExisting(env) });
   await saveTopics(env, r.changed);
   await DB(env).prepare('INSERT INTO research_runs (at, stat, total, candidates) VALUES (?1, ?2, ?3, ?4)').bind(r.stamp, JSON.stringify(stat), items.length, r.candidates.length).run();
-  return { ok: true, at: r.stamp, stat, total: items.length, clusters: r.clusters, candidates: r.candidates.length };
+  return { ok: true, at: r.stamp, stat, total: items.length, clusters: r.clusters, dropped: r.dropped || 0, candidates: r.candidates.length };
 }
 
 /** wrangler.jsonc triggers.crons 에서 부른다(장부 갱신만) */
