@@ -4,12 +4,37 @@ import site from './worker.js';
 import { handleApi } from './src/api/index.mjs';
 import { moneyApi, MONEY_API_PATHS } from './src/money/api.mjs';
 import { getSise, siseBlock } from './src/api/sise.mjs';
+import { handleLogin } from './src/admin/auth.mjs';
+import { researchPage, handleResearchApi, serveMagImage, researchCron, researchTrendCron } from './src/admin/research.mjs';
+import { trafficRoute } from './src/admin/traffic.mjs';
+import { magRoute, magHome, magSitemapEntries } from './src/mag/render.mjs';
 
 const MONEY = new Set(MONEY_API_PATHS.map((p) => `/api/${p}`));
 
 export default {
   async fetch(request, env, ctx) {
     const { pathname } = new URL(request.url);
+    // ---- 비공개 관리(/research, /traffic) · 매거진(/mag) ----
+    if (pathname === '/admin/login' && request.method === 'POST') return handleLogin(request, env);
+    if (pathname === '/research' || pathname === '/research/') return researchPage(request, env);
+    if (pathname.startsWith('/api/research/')) return handleResearchApi(request, env, ctx);
+    if (pathname.startsWith('/mag-img/')) return serveMagImage(request, env);
+    const tr = await trafficRoute(request, env);
+    if (tr) return tr;
+    const mg = await magRoute(request, env, ctx);
+    if (mg) return mg;
+    if (pathname === '/') return magHome(await site.fetch(request, env, ctx), env, request);
+    if (pathname === '/sitemap.xml') {
+      const res = await site.fetch(request, env, ctx);
+      if (!res.ok) return res;
+      let extra = [];
+      try { extra = await magSitemapEntries(env); } catch { /* D1 실패면 정적 사이트맵만 */ }
+      if (!extra.length) return res;
+      const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      const add = extra.map((e) => `<url><loc>${esc(e.loc)}</loc>${e.lastmod ? `<lastmod>${esc(e.lastmod)}</lastmod>` : ''}</url>`).join('');
+      const xml = (await res.text()).replace('</urlset>', `${add}</urlset>`);
+      return new Response(xml, { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=1800' } });
+    }
     // 구 money.pinda.kr API(가게 찾기·상권 분석·간편회계 사업자 확인). POST + JSON 만 받는다.
     if (MONEY.has(pathname)) return moneyApi(request, env);
     if (pathname.startsWith('/api/')) return handleApi(request, env, ctx);
@@ -42,5 +67,10 @@ export default {
       return r2;
     }
     return site.fetch(request, env, ctx);
+  },
+  // 매시 정각: 이슈 수집(장부 갱신, AI 호출 없음) / 매일 09:10 KST(00:10 UTC): 네이버 트렌드
+  async scheduled(event, env, ctx) {
+    if (event.cron === '10 0 * * *') ctx.waitUntil(researchTrendCron(env));
+    else ctx.waitUntil(researchCron(env));
   },
 };
