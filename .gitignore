@@ -10,3 +10,5 @@ dist/
 !.claude/agents/
 !.claude/commands/
 .agents/
+
+content/mag/seed.sql

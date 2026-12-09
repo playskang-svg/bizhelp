@@ -234,6 +234,7 @@ ${GA_SNIPPET}
 <meta name="robots" content="${robots}" />
 <meta name="naver-site-verification" content="${site.verification.naver}" />
 <meta name="google-site-verification" content="${site.verification.google}" />
+<meta name="google-site-verification" content="NxewoDIeoeRW7tbZ0MIIu-0BkmT1IA7R6QSMGMEP17o" />
 <meta name="google-adsense-account" content="${site.verification.adsense}" />
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${site.verification.adsense}" crossorigin="anonymous"></script>
 <link rel="canonical" href="${url}" />
