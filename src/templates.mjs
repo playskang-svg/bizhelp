@@ -493,6 +493,11 @@ const indicatorCard = () => `<section class="bh-card" style="--mo:3">
       <p class="bh-hint" data-bh-ind-src></p>
     </section>`;
 
+const nowCard = () => `<section class="bh-card bh-now-card" style="--mo:2">
+      <div class="bh-card-h"><span class="bh-ci">${icon('clock', 17)}</span><h2>이번 달 사장님 일정</h2></div>
+      <ul class="bh-now-list">${HOME_NOW.map(([t, d, go, href]) => `<li><a href="${href}"><b>${t}</b><span class="d">${d}</span><span class="go">${go} →</span></a></li>`).join('')}</ul>
+    </section>`;
+
 const ddayCard = () => `<section class="bh-card" style="--mo:4">
       <div class="bh-card-h"><span class="bh-ci">${icon('clock', 17)}</span><h2>세금 신고 D-day</h2><a class="bh-more" href="/tax-calendar/">일정표 ›</a></div>
       <div data-bh-dday><div class="bh-skel"></div><div class="bh-skel"></div></div>
@@ -579,7 +584,6 @@ const HOME_NOW = [
 
 function homeHero() {
   const icons = HOME_ICONS.map(([label, href, ic]) => `<a href="${href}" title="${HOME_ICON_TIPS[label] || label}"${href.startsWith('http') ? ' target="_blank" rel="noopener"' : ''}><span class="ic">${icon(ic, 22)}</span>${label}</a>`).join('');
-  const now = HOME_NOW.map(([t, d, go, href]) => `<li><a href="${href}"><b>${t}</b><span class="d">${d}</span><span class="go">${go} →</span></a></li>`).join('');
   return `<section class="bh-hero" aria-label="사업자 조회">
   <div class="bh-wrap">
     <h1 class="bh-sr">비즈헬프 — 사업자 조회와 사업자 실무 도구</h1>
@@ -593,7 +597,6 @@ function homeHero() {
     <p class="bh-hsum">사업자등록부터 부가세·종합소득세·4대보험·지원금까지, <b>공식 자료로 확인한 실무 가이드와 무료 계산기</b>를 한곳에 모았습니다.</p>
     <nav class="bh-htoc" aria-label="이 페이지 바로가기"><a href="#latest">최신 실무 가이드</a><a href="#faq-q">자주 묻는 질문</a><a href="/start/">사업자등록 도우미</a><a href="/calc/">계산기 모음</a><a href="/tax-calendar/">세금 신고 일정</a></nav>
     <nav class="bh-hicons" aria-label="바로가기">${icons}<a href="/menu/" title="비즈헬프 전체 메뉴"><span class="ic">${icon('grid', 22)}</span>전체</a></nav>
-    <section class="bh-now" aria-label="이번 달 사장님 일정"><h2>이번 달 사장님 일정</h2><ul>${now}</ul></section>
   </div>
 </section>`;
 }
@@ -659,6 +662,7 @@ export function homePage({ latest }) {
       </section>
     </div>
     <aside class="bh-side">
+      ${nowCard()}
       ${lookupCard()}
       ${indicatorCard()}
       ${ddayCard()}
