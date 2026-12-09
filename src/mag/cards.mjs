@@ -37,6 +37,28 @@ export const kindBadge = (k) => (KINDS[k] ? `<span class="mz-kind mz-kind-${k}">
 
 // '고민 올리기' 띠
 export const askBand = () => `<aside class="mz-askband" aria-label="고민 올리기"><div><b>가게 운영하다 막힌 문제가 있나요?</b><span>세금·법률·마케팅·지원금, 어떤 문제든 올려 주세요. 편집팀이 조사해 해결 글로 나눕니다.</span></div><a href="/mag/ask/">고민 올리기 →</a></aside>`;
+// 기사 끝 띠: 그 글의 분야를 미리 고른 고민 올리기
+export const askAfter = (genre) => `<aside class="mz-askband" aria-label="비슷한 고민 올리기"><div><b>이 글이 도움이 됐나요?</b><span>우리 가게 사정은 조금 다르다면, 비슷한 고민을 올려 주세요. 편집팀이 조사해 해결 글로 답합니다.</span></div><a href="/mag/ask/?genre=${esc(genre)}">비슷한 고민 올리기 →</a></aside>`;
+
+// 기사 아래 '바로 써 볼 도구': 비즈헬프 계산기·판단기. kw 가 글 제목·키워드에 있을 때만 보여 준다.
+export const TOOL_LINKS = [
+  { url: '/tools/weekly-holiday-pay/', name: '주휴수당 계산기', genre: 'law', kw: ['주휴', '알바', '시급', '최저임금', '근로시간', '단시간'] },
+  { url: '/tools/severance-pay/', name: '퇴직금 계산기', genre: 'law', kw: ['퇴직금', '퇴사', '근속', '퇴직'] },
+  { url: '/tools/annual-leave/', name: '연차 계산기', genre: 'law', kw: ['연차', '휴가'] },
+  { url: '/tools/income-tax/', name: '종합소득세 계산기', genre: 'tax', kw: ['종합소득세', '종소세', '소득세', '경비', '노란우산'] },
+  { url: '/start/simplified-or-general/', name: '간이·일반과세자 판단기', genre: 'tax', kw: ['간이과세', '일반과세', '부가세', '부가가치세', '매입세액'] },
+  { url: '/start/individual-or-corporation/', name: '개인사업자·법인 비교', genre: 'tax', kw: ['법인', '법인전환', '개인사업자'] },
+  { url: '/start/industry-code/', name: '업종코드 찾기', genre: 'policy', kw: ['업종코드', '업종', '사업자등록'] },
+  { url: '/start/apply/', name: '사업자등록 준비서류·홈택스 신청', genre: 'policy', kw: ['사업자등록', '개업', '창업', '홈택스'] },
+  { url: '/tax-calendar/', name: '세금 신고 일정', genre: 'tax', kw: ['신고기한', '납부기한', '신고', '원천세', '부가세'] },
+  { url: '/lookup/', name: '거래처 휴·폐업 조회', genre: 'law', kw: ['거래처', '폐업', '휴업', '사업자번호', '세금계산서'] },
+];
+export function toolsFor(text, n = 3) {
+  const t = String(text || '');
+  const hit = TOOL_LINKS.map((x) => ({ x, s: x.kw.filter((k) => t.includes(k)).length })).filter((o) => o.s).sort((a, b) => b.s - a.s).map((o) => o.x);
+  return hit.slice(0, n); // 맞는 도구가 없으면 상자를 그리지 않는다(관련 없는 도구 노출 금지)
+}
+export const toolBox = (list) => (list.length ? `<section class="mz-atools" aria-labelledby="tools-h"><h2 id="tools-h">바로 써 볼 도구</h2><div class="mz-prod">${list.map((x) => `<a href="${esc(x.url)}"><b>${esc(x.name)}</b><span>비즈헬프 무료 도구 · 입력값은 저장하지 않습니다</span></a>`).join('')}</div></section>` : '');
 
 // 오늘의 트렌드 칸(데이터는 portal.js 가 /api/research/trend-public 에서 채운다)
 export const trendBlock = () => `<section class="mz-trend" aria-labelledby="trend-h" data-mag-trend>

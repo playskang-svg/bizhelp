@@ -2279,3 +2279,6 @@ td a { text-decoration: underline; text-underline-offset: 3px; font-weight: 600;
 .mz-ask-msg{font-size:16px;line-height:1.6;margin:12px 0 0}.mz-ask-msg.ok{color:#17603b;font-weight:700}.mz-ask-msg.err{color:#b42318;font-weight:700}
 .mz-ask-side{background:#f6f7fa;border-radius:18px;padding:22px;font-size:16px;line-height:1.7}.mz-ask-side h2{font-size:19px;margin:0 0 10px}.mz-ask-side ol{padding-left:20px;margin:0 0 14px}.mz-ask-side li{margin-bottom:8px}.mz-ask-side li b{display:block}
 @media (max-width:860px){.mz-ask-grid{grid-template-columns:1fr}.mz-askband{flex-direction:column;align-items:flex-start;padding:20px}.mz-askband a{width:100%;justify-content:center}.mz-f2{grid-template-columns:1fr}.mz-ask-h1{font-size:26px}}
+
+/* 기사 아래 '바로 써 볼 도구' */
+.mz-atools{margin:36px 0 0}.mz-atools h2{font-size:20px;margin:0 0 12px;letter-spacing:-.03em}.mz-atools .mz-prod{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.mz-atools .mz-prod a{min-height:44px}.mz-atools .mz-prod b{font-size:17px}.mz-atools .mz-prod span{font-size:14px;color:#5b6475}

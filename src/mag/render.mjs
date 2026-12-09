@@ -1,7 +1,7 @@
 // 매거진 화면(워커 SSR): /mag/, /mag/<섹션>/, /mag/industry/<업종>/, /mag/product/<제품>/, /mag/<slug>/
 // /mag/ask/(고민 올리기)도 여기서 그린다. 헤더·푸터·스타일은 빌드 때 만든 껍데기(dist/mag/_shell/index.html)를 그대로 쓰고 본문만 채운다.
 // 기사 데이터: D1 env.BIZDB mag_articles(status='published'). 글이 적을 때는 기존 실무 가이드(guides.json)로 같은 틀을 채운다.
-import { esc, MAG_CATS, MAG_TOP, INDUSTRIES, PRODUCTS, CAT_ALIAS, KINDS, catOf, topOf, inTop, subsOf, kindBadge, askBand, catArt, frontBlock, sectionBlock, featCard, leadCard, itemListLd, industryTiles, productTiles } from './cards.mjs';
+import { esc, MAG_CATS, MAG_TOP, INDUSTRIES, PRODUCTS, CAT_ALIAS, KINDS, catOf, topOf, inTop, subsOf, kindBadge, askBand, askAfter, toolsFor, toolBox, catArt, frontBlock, sectionBlock, featCard, leadCard, itemListLd, industryTiles, productTiles } from './cards.mjs';
 import { isAdmin } from '../admin/auth.mjs';
 
 const SITE = 'https://bizhelp.kr';
@@ -161,7 +161,14 @@ async function article(tpl, env, request, slug, url) {
     ? `<figure class="mz-hero"><img src="${esc(it.img)}" alt="${esc(it.imgAlt)}" width="1200" height="675" fetchpriority="high" />${it.credit ? `<figcaption>이미지: ${esc(it.credit)}</figcaption>` : ''}</figure>`
     : `<figure class="mz-hero">${catArt(it.cat, it.artWord, { w: 1200, h: 460 })}</figure>`;
   const rel = (await published(env, 'AND category = ? AND slug != ?', [r.category || it.cat, r.slug], 3));
-  const relG = (await guides(env, request)).filter((x) => x.cat === it.cat).slice(0, 3 - Math.min(rel.length, 3));
+  // 같은 섹션 글이 모자라면: 같은 분류 실무 가이드 → 키워드가 겹치는 실무 가이드 순으로 채운다
+  const gAll = await guides(env, request);
+  const kwText = `${r.title} ${it.keywords.join(' ')}`;
+  const kwList = it.keywords.flatMap((k) => String(k).split(/\s+/)).filter((w) => w.length >= 2);
+  const byCat = gAll.filter((x) => x.cat === it.cat);
+  const byKw = gAll.filter((x) => !byCat.includes(x) && kwList.some((w) => `${x.title} ${x.dek}`.includes(w)));
+  const relG = [...byCat, ...byKw].slice(0, 3 - Math.min(rel.length, 3));
+  const tools = toolsFor(kwText);
   const top = topOf(it.cat);
   const crumbs = [['홈', '/'], ['매거진', '/mag/'], [top.full || top.label, `/mag/${top.slug}/`], ...(cat.parent ? [[cat.label, `/mag/${cat.slug}/`]] : []), [r.title, path]];
   const body = `<article class="mz-art-wrap">
@@ -177,7 +184,8 @@ async function article(tpl, env, request, slug, url) {
       ${faq.length ? `<section class="mz-faqs"><h2 id="faq">자주 묻는 질문</h2>${faq.map((f) => `<details open><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</section>` : ''}
       ${sources.length ? `<section class="mz-src"><h2 id="src">출처와 확인 날짜</h2><ul>${sources.map((s) => `<li>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener nofollow">${esc(s.name || s.url)}</a>` : esc(s.name)}${s.checked ? ` (확인 ${esc(s.checked)})` : ''}</li>`).join('')}</ul></section>` : ''}
       <p class="mz-note">이 글은 공식 자료를 바탕으로 비즈헬프가 다시 조사해 쓴 정보입니다. 제도와 금액은 바뀔 수 있으니 신청 전 해당 기관 공고를 확인하세요.</p>
-      ${askBand()}
+      ${toolBox(tools)}
+      ${askAfter(topOf(it.cat).slug)}
     </div>
     ${toc.length > 1 ? `<aside class="mz-toc" aria-label="목차"><b>이 글의 순서</b><ol>${toc.map(([id, t]) => `<li><a href="#${id}">${esc(t)}</a></li>`).join('')}${faq.length ? '<li><a href="#faq">자주 묻는 질문</a></li>' : ''}</ol></aside>` : '<span></span>'}
   </div>
@@ -217,7 +225,7 @@ function askPage(tpl) {
   <aside class="mz-ask-side"><h2>이렇게 답합니다</h2><ol><li><b>문제 정리</b> 같은 고민이 얼마나 많은지 확인합니다.</li><li><b>원인 분석</b> 법령·국세청·공단 자료와 공개 통계로 원인을 짚습니다.</li><li><b>해결 노트</b> 단계·숫자·기한을 넣어 바로 따라 할 수 있게 씁니다.</li></ol><p>먼저 볼 만한 섹션</p><nav class="mz-chips">${MAG_TOP.map((c) => `<a href="/mag/${c.slug}/">${esc(c.full)}</a>`).join('')}</nav></aside>
   </div></div>
 <script>
-(function(){var f=document.getElementById('askForm'),m=document.getElementById('askMsg');f.addEventListener('submit',function(e){e.preventDefault();var d=Object.fromEntries(new FormData(f));d.agree=!!f.agree.checked;
+(function(){var f=document.getElementById('askForm'),m=document.getElementById('askMsg');try{var q=new URLSearchParams(location.search);['genre','industry'].forEach(function(k){var v=q.get(k),s=f.elements[k];if(v&&s&&[].some.call(s.options,function(o){return o.value===v}))s.value=v})}catch(_){}f.addEventListener('submit',function(e){e.preventDefault();var d=Object.fromEntries(new FormData(f));d.agree=!!f.agree.checked;
 if(!d.industry||!d.genre){m.textContent='업종과 분야를 골라 주세요.';return}if((d.problem||'').trim().length<20){m.textContent='문제를 20자 이상 적어 주세요.';return}if(!d.agree){m.textContent='동의에 체크해 주세요.';return}
 var b=f.querySelector('button');b.disabled=true;m.textContent='보내는 중입니다…';
 fetch('/api/mag/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)}).then(function(r){return r.json()}).catch(function(){return{ok:false,error:'잠시 후 다시 시도해 주세요.'}}).then(function(j){b.disabled=false;
