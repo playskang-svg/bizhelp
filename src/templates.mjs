@@ -13,7 +13,7 @@ import { startTools, POPULAR_CODES, START_CHECKED } from '../data/start-tools.mj
 import { GUIDES as MONEY_GUIDES } from './money/guides.generated.js';
 import { forms as FORMS } from '../data/forms.mjs';
 import { NEWSPIC_CATS } from '../data/newspic.mjs';
-import { MAG_TOP, MAG_SUBS, GUIDE_TO_MAG, catOf, frontBlock, sectionBlock, industryTiles, productTiles, itemListLd, trendBlock } from './mag/cards.mjs';
+import { MAG_TOP, MAG_CATS, GUIDE_TO_MAG, catOf, frontBlock, sectionBlock, industryTiles, productTiles, itemListLd, trendBlock, askBand } from './mag/cards.mjs';
 
 const LANDING_URL = 'https://m.bizhelp.kr';
 const TOOLS_URL = 'https://tools.tipspedia.kr/';
@@ -647,21 +647,22 @@ export function homePage() {
   const front = all.slice(0, 7);
   const used = new Set(front.map((x) => x.url));
   const money = MONEY_GUIDES.map(moneyGuideItem);
-  const secs = MAG_SUBS.filter((c) => c.guide.length).map((c) => {
+  const secs = MAG_CATS.filter((c) => c.guide.length).map((c) => {
     const items = [...all.filter((x) => x.cat === c.slug && !used.has(x.url)), ...money.filter((x) => x.cat === c.slug && !used.has(x.url))].slice(0, 5);
     items.forEach((x) => used.add(x.url));
     return sectionBlock(c, items, `/mag/${c.slug}/`);
   }).join('');
   const secNav = MAG_TOP.map((c) => `<a href="/mag/${c.slug}/">${c.full}</a>`).join('');
-  const body = `<h1 class="bh-sr">비즈헬프 매거진 — 돈·건강·정책·라이프, 그리고 사장님 실무</h1>
+  const body = `<h1 class="bh-sr">비즈헬프 매거진 — 사장님의 문제를 어떻게 풀까: 세무·법률·마케팅·정책·경제</h1>
 <nav class="mz-secnav" aria-label="매거진 섹션"><div class="bh-wrap"><a href="/mag/" class="on">전체</a>${secNav}</div></nav>
 <div class="bh-wrap mz-home">
   <div data-mag-front>${frontBlock(front)}</div>
   ${trendBlock()}
   <div data-mag-secs></div>
+  ${askBand()}
   <div class="mz-grid">
     <div class="mz-main">
-      <header class="mz-band-h mz-biz-h"><span class="mz-eyebrow">FOR OWNERS</span><h2>사장님 실무</h2><p>세무·지원금·노무·창업, 공식 자료로 다시 확인해 정리했습니다.</p></header>
+      <header class="mz-band-h mz-biz-h"><span class="mz-eyebrow">FOR OWNERS</span><h2>실무 가이드</h2><p>세무·노무·창업·지원금·금융, 신고와 신청을 단계별로 정리했습니다.</p></header>
       <div class="mz-secs">${secs}</div>
       <section class="mz-band" aria-labelledby="ind-h">
         <header class="mz-band-h"><span class="mz-eyebrow">DEEP DIVE</span><h2 id="ind-h">업종 리포트</h2><p>손님 리뷰가 반복해서 말하는 것, 원가·인허가·운영 체크포인트를 업종별로 깊게 봅니다.</p></header>
