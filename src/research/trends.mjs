@@ -1,18 +1,19 @@
 // 장르별 '오늘의 트렌드' — 네이버 공식 API만 쓴다(데이터랩 화면은 robots 전체 차단이라 긁지 않는다).
 //   데이터랩 검색어트렌드 API(/v1/datalab/search): 키워드별 최근 15일 상대 검색 추이 → 전일·전주 대비, 연속 상승일
-//   데이터랩 쇼핑인사이트 API(/v1/datalab/shopping/categories): 라이프 분야 쇼핑 클릭 추이
+//   데이터랩 쇼핑인사이트 API(/v1/datalab/shopping/categories): 경제(소비 흐름) 장르에 분야별 쇼핑 클릭 추이
 //   검색광고 keywordstool: 월간 검색량(PC+모바일)
 //   쇼핑 검색 API(/v1/search/shop.json): 라이프 키워드 가격대(최저·중간)
-// 하위 요청: 데이터랩 10 + 쇼핑인사이트 1 + 검색량 10 + 쇼핑검색 5 = 26 (워커 한도 50). AI 호출 없음.
+// 하위 요청: 장르 6개 × (데이터랩 2 + 검색량 2) + 쇼핑인사이트 1 = 25 (워커 한도 50). AI 호출 없음.
 import { GENRES, GENRE_IDS, tokens, matchExisting, kstDay } from './collect-core.mjs';
 
 // 장르별 기본 관찰 키워드(검색어트렌드 그룹 1개 = 키워드 1개). 수집 후보 키워드가 앞에 붙는다.
 export const TREND_SEEDS = {
-  money: ['예금금리', '연금저축', '연말정산', '주택담보대출', '퇴직연금', 'ISA', '청약', '절세'],
-  health: ['건강검진', '고혈압', '당뇨', '치매예방', '갱년기', '영양제', '대상포진', '실손보험'],
-  policy: ['기초연금', '국민연금', '근로장려금', '에너지바우처', '노인일자리', '주거급여', '장기요양', '건강보험료'],
-  life: ['국내여행', '김장', '제철음식', '에어프라이어', '안마의자', '캠핑', '온천여행', '가습기'],
-  biz: ['소상공인지원금', '정책자금', '부가세신고', '종합소득세', '최저임금', '카드수수료', '배달앱수수료', '폐업지원'],
+  tax: ['부가세신고', '종합소득세', '간이과세자', '세금계산서', '경정청구', '현금영수증', '간편장부', '원천세', '노란우산공제 소득공제', '세무조사'],
+  law: ['상가임대차보호법', '권리금', '계약갱신요구권', '내용증명', '주휴수당', '퇴직금', '근로계약서', '개인정보보호법', '노쇼', '영업정지'],
+  marketing: ['스마트플레이스', '네이버 리뷰', '배달앱 광고', '인스타 마케팅', '체험단', '숏폼', '검색광고', '당근 광고', '상세페이지', '단골 관리'],
+  policy: ['소상공인 지원금', '정책자금', '특례보증', '희망리턴패키지', '폐업지원금', '배달비 지원', '스마트상점', '두루누리', '온누리상품권 가맹', '소상공인24'],
+  economy: ['기준금리', '환율', '소비자물가', '외식물가', '자영업자 폐업', '공실률', '카드승인액', '최저임금', '가계대출', '프랜차이즈 창업'],
+  life: ['노란우산공제', '국민연금 지역가입자', '건강보험료 지역가입자', '자영업자 실업급여', '연금저축', 'IRP', '건강검진', '실손보험', '가업승계', '자영업자 노후'],
 };
 // 쇼핑인사이트 분야(네이버 쇼핑 카테고리 코드)
 const SHOP_CATS = [
@@ -111,8 +112,8 @@ export async function computeTrends(env, { get = fetch, topics = [], existing = 
         }
       }
     }
-    // 3) 라이프: 쇼핑 검색으로 가격대(앞 5개)
-    if (nv && genre === 'life') {
+    // 3) 쇼핑 검색 가격대: 사업자 장르 개편(2026-12) 뒤로는 쓰지 않음(하위 요청 절약). 필요하면 장르를 지정해 켠다
+    if (nv && genre === env.TREND_PRICE_GENRE) {
       for (const k of kws.slice(0, 5)) {
         const j = await safe(`쇼핑 ${k}`, async () => {
           const r = await get(`https://openapi.naver.com/v1/search/shop.json?query=${encodeURIComponent(k)}&display=20&sort=sim`, { headers: nv });
@@ -142,7 +143,7 @@ export async function computeTrends(env, { get = fetch, topics = [], existing = 
     });
     for (const res of (j && j.results) || []) {
       const series = (res.data || []).map((d) => d.ratio);
-      const row = { day, genre: 'life', keyword: `쇼핑:${res.title}`, ...trendStats(series), series: series.slice(-15), source: ['shopping-insight'], detail_candidate: 0 };
+      const row = { day, genre: 'economy', keyword: `쇼핑:${res.title}`, ...trendStats(series), series: series.slice(-15), source: ['shopping-insight'], detail_candidate: 0 };
       row.note = `쇼핑 클릭 ${trendNote(row)}`;
       rows.push(row);
     }

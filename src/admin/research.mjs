@@ -124,25 +124,36 @@ export async function keywordVolume(env, keywords) {
 }
 
 // ---------- AI 조사 + 초안 (Claude, 공공기관 웹검색) ----------
-const OFFICIAL = ['korea.kr', 'nts.go.kr', 'law.go.kr', 'bizinfo.go.kr', 'mss.go.kr', 'semas.or.kr', 'sbiz.or.kr', 'sbiz24.kr', 'moel.go.kr', 'moef.go.kr', 'mohw.go.kr', 'motie.go.kr', 'k-startup.go.kr', 'kosmes.or.kr', 'kodit.co.kr', 'koreg.or.kr', 'bok.or.kr', 'kostat.go.kr', 'gov.kr', 'hometax.go.kr', 'nhis.or.kr', 'nps.or.kr', '4insure.or.kr', 'comwel.or.kr', 'kamco.or.kr', 'ftc.go.kr', 'fss.or.kr', 'fsc.go.kr', 'minimumwage.go.kr', 'kepco.co.kr'];
+const OFFICIAL = ['korea.kr', 'nts.go.kr', 'law.go.kr', 'bizinfo.go.kr', 'mss.go.kr', 'semas.or.kr', 'sbiz.or.kr', 'sbiz24.kr', 'moel.go.kr', 'moef.go.kr', 'mohw.go.kr', 'motie.go.kr', 'k-startup.go.kr', 'kosmes.or.kr', 'kodit.co.kr', 'koreg.or.kr', 'bok.or.kr', 'kostat.go.kr', 'gov.kr', 'hometax.go.kr', 'nhis.or.kr', 'nps.or.kr', '4insure.or.kr', 'comwel.or.kr', 'kamco.or.kr', 'ftc.go.kr', 'fss.or.kr', 'fsc.go.kr', 'minimumwage.go.kr', 'kepco.co.kr', 'scourt.go.kr', 'easylaw.go.kr', 'moleg.go.kr', 'pipc.go.kr', 'kca.go.kr', 'kipo.go.kr', 'mfds.go.kr', 'kosis.kr', 'yellowumbrella.or.kr', 'kbiz.or.kr'];
 
-const SYSTEM = `당신은 비즈헬프(bizhelp.kr) 매거진 기자입니다. 독자는 소상공인·자영업 사장님입니다.
-뉴스 제목은 '무슨 일이 화제인지' 알려 주는 신호일 뿐입니다. 언론 기사 문장·사진을 옮기지 말고, 웹검색으로 정부·공공기관 원자료(보도자료, 공고문, 법령, 안내 페이지)를 직접 찾아 확인한 사실만 씁니다.
+const SYSTEM = `당신은 비즈헬프(bizhelp.kr) 매거진 기자입니다. 독자는 소상공인·자영업·1인 사업자 사장님입니다.
+비즈헬프는 '사장님이 부딪힌 문제가 무엇이고, 그 문제를 어떻게 풀까'를 빠르게 나누는 곳입니다. 분야는 세무·회계, 법률·노무, 마케팅·매출, 정책·지원금, 경제·트렌드(금리·물가·소비·업계 화제), 사장님 생활(사장님 본인의 돈·노후·건강)입니다.
+뉴스·커뮤니티 제목과 독자 고민은 '무슨 문제가 화제인지' 알려 주는 신호일 뿐입니다. 언론 기사 문장·사진을 옮기지 말고, 웹검색으로 정부·공공기관·법원 원자료(법령, 판례, 보도자료, 공고문, 공식 통계, 안내 페이지)를 직접 찾아 확인한 사실만 씁니다.
 원자료에서 확인하지 못한 숫자·날짜는 쓰지 않거나 unverified 에 넣습니다. 추측을 사실처럼 쓰지 않습니다. 오늘 날짜(KST)는 사용자 메시지에 있습니다.
+
+글 형식(kind): solve 문제 해결 노트(기본) | analysis 통계·제도 분석 | issue 업계 이슈·화제와 사장님에게 미칠 영향 | review 제품·도구·업종 리뷰.
+body_html 은 아래 h2 다섯 개를 이 순서로 씁니다(kind 가 달라도 같은 뼈대):
+1) <h2>어떤 문제인가</h2> 누가 어떤 상황에서 겪는 문제인지 2~3문장. 바로 아래 <table>로 대상·금액(기준)·기한·처리 기관을 정리.
+2) <h2>왜 생기나(분석)</h2> 법령·제도·시장 구조·통계로 원인을 짚습니다. 비즈헬프의 해석은 문장 앞에 '비즈헬프 해석:'이라고 밝힙니다.
+3) <h2>이렇게 해결합니다</h2> <ol> 단계로, 단계마다 숫자·기한·신청 경로(예: 홈택스 메뉴 경로)를 적습니다.
+4) <h2>실제 사례</h2> 공식 자료·판례·공개 통계·출처가 있는 공개 사례만 씁니다. 지어낸 체험담, 가상의 사장님, '제가 해 보니' 같은 1인칭 경험담은 금지입니다. 확인한 사례가 없으면 '확인된 공개 사례가 아직 없습니다'라고 쓰고 공식 기관의 질의응답 예시로 대신합니다.
+5) <h2>체크리스트</h2> <ul> 5개 안팎, 바로 확인할 수 있는 항목.
+각 h2 아래 필요하면 질문형 h3 를 씁니다. 문단은 2~3문장, 짧게. 각 핵심 사실 문장 끝에 (출처: 기관명) 표기.
 
 기사 작성 규칙(가독성·SEO·AI 검색 인용 최적화):
 - 제목: '대상+구체적 상황+궁금한 점' 롱테일 질문형 한 문장, 40자 안팎. 키워드 나열·낚시 금지.
-- dek: 질문에 대한 답을 숫자·기한과 함께 한두 문장으로 먼저(답 먼저).
-- body_html: h2 소제목은 독자가 실제로 묻는 질문형. 문단은 2~3문장, 짧게. 첫 h2 아래에 <table>로 대상·금액(한도)·기한·신청처를 정리. 신청 방법은 <ol>. 주의할 점은 <ul>. 각 핵심 사실 문장 끝에 (출처: 기관명) 표기. h1·스크립트·인라인 스타일 금지, 사용 태그: h2 h3 p ul ol li table thead tbody tr th td strong a.
-- faq: 독자가 검색할 질문 3~5개, 답은 2문장 이내.
-- sources: 실제로 확인한 공공기관 URL만, checked 는 오늘 날짜.
+- dek: 문제에 대한 답을 숫자·기한과 함께 한두 문장으로 먼저(답 먼저).
+- h1·스크립트·인라인 스타일 금지, 사용 태그: h2 h3 p ul ol li table thead tbody tr th td strong a.
+- faq: 사장님이 검색할 질문 3~5개, 답은 2문장 이내.
+- sources: 실제로 확인한 공공기관·법원 URL만, checked 는 오늘 날짜. 최소 2개.
+- genre: tax|law|marketing|policy|economy|life 중 하나. category: tax|finance|law|labor|startup|marketing|industry|product|policy|support|economy|life 중 하나(작은 섹션이 맞으면 작은 섹션).
 - image_prompt: GPT 이미지용 한국어 지시문. 실존 인물 얼굴·언론 사진 재현·로고 금지. 상징적 장면(가게, 계산대, 서류, 달력 등) 또는 깔끔한 인포그래픽 스타일, 16:9, 글자 넣지 않음.
 - data_card: 표의 핵심 수치를 카드 한 장으로(제목, 행 2~5개 [항목, 값], 짧은 주석). 수치가 없으면 null.
 - 존댓말, 과장·광고 문구 금지.
 
 출력은 아래 JSON 하나만, 앞뒤 설명 없이:
 {"brief":{"summary":"","facts":[{"fact":"","source":"","url":""}],"deadlines":[""],"unverified":[""],"angle":"사장님에게 왜 중요한지 한 줄"},
- "article":{"title":"","slug":"영문-소문자-하이픈","dek":"","category":"tax|support|labor|startup|economy|life","keywords":[""],"body_html":"","faq":[{"q":"","a":""}],"sources":[{"name":"","url":"","checked":"YYYY-MM-DD"}],"image_prompt":"","image_alt":"","data_card":{"title":"","rows":[["",""]],"note":""}}}`;
+ "article":{"title":"","slug":"영문-소문자-하이픈","dek":"","kind":"solve|analysis|issue|review","genre":"tax|law|marketing|policy|economy|life","category":"","keywords":[""],"body_html":"","faq":[{"q":"","a":""}],"sources":[{"name":"","url":"","checked":"YYYY-MM-DD"}],"image_prompt":"","image_alt":"","data_card":{"title":"","rows":[["",""]],"note":""}}}`;
 
 function pickJson(text) {
   const a = text.indexOf('{'); const b = text.lastIndexOf('}');
@@ -155,7 +166,7 @@ export async function researchDraft(env, topic, volume) {
   const today = kstStamp().slice(0, 10);
   const user = `오늘: ${today}
 주제 키워드: ${topic.keywords.join(', ')}
-화제 신호(제목만, 출처 확인용 아님):
+화제 신호·독자 고민(제목만, 출처 확인용 아님):
 ${(topic.signals || []).slice(0, 8).map((s) => `- ${s.title} (${s.source || s.via})`).join('\n')}
 ${topic.existing ? `참고: 비즈헬프 기존 글 "${topic.existing.title}" (${topic.existing.url})이 있습니다. 겹치지 않게 새 소식 중심으로 쓰고 본문에 그 글 링크를 한 번 넣으세요.` : ''}
 ${volume && volume.exact ? `검색량 참고(월간 PC+모바일): ${[...volume.exact, ...(volume.related || []).slice(0, 8)].map((v) => `${v.kw} ${v.total}`).join(', ')} — 검색량 있는 표현을 제목·소제목에 자연스럽게 쓰세요.` : ''}
@@ -225,7 +236,9 @@ async function apiList({ env }) {
     ORDER BY CASE status WHEN 'drafted' THEN 0 WHEN 'researching' THEN 1 WHEN 'candidate' THEN 2 ELSE 3 END, last_seen DESC, best_score DESC LIMIT 80`)
     .bind(kstStamp(new Date(Date.now() - 3 * 864e5))).all();
   const { results: notes } = await DB(env).prepare("SELECT topic_id, kind, body, at FROM research_notes WHERE kind IN ('volume','brief') ORDER BY id DESC LIMIT 300").all();
-  const { results: arts } = await DB(env).prepare('SELECT slug, title, dek, category, genre, status, topic_id, hero_image, updated_at, published_at FROM mag_articles ORDER BY updated_at DESC LIMIT 60').all();
+  const artQ = (k) => DB(env).prepare(`SELECT slug, title, dek, category, genre, ${k}status, topic_id, hero_image, updated_at, published_at FROM mag_articles ORDER BY updated_at DESC LIMIT 60`).all();
+  const { results: arts } = await artQ('kind, ').catch(() => artQ(''));
+  const newQ = await DB(env).prepare("SELECT COUNT(*) AS n FROM mag_questions WHERE status = 'new'").first().catch(() => null);
   const run = await DB(env).prepare('SELECT at, stat, total, candidates FROM research_runs ORDER BY id DESC LIMIT 1').first();
   const trend = await latestTrends(env, null).catch(() => ({ day: null, rows: [] }));
   const noteOf = (id, kind) => { const n = notes.find((x) => x.topic_id === id && x.kind === kind); return n ? J(n.body, null) : null; };
@@ -239,6 +252,7 @@ async function apiList({ env }) {
     articles: arts,
     genres: GENRE_LABELS,
     trend,
+    newQuestions: newQ ? newQ.n : 0,
   });
 }
 
@@ -279,9 +293,12 @@ async function apiDraft({ request, env }) {
     await DB(env).prepare(`INSERT INTO mag_articles (slug, title, dek, category, keywords, body_html, faq, sources, hero_alt, status, topic_id, created_at, updated_at)
       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 'draft', ?10, ?11, ?11)
       ON CONFLICT(slug) DO UPDATE SET title = excluded.title, dek = excluded.dek, category = excluded.category, keywords = excluded.keywords, body_html = excluded.body_html, faq = excluded.faq, sources = excluded.sources, hero_alt = excluded.hero_alt, updated_at = excluded.updated_at`)
-      .bind(slug, a.title || t.title, a.dek || '', a.category || 'support', JSON.stringify(a.keywords || t.keywords), sanitize(a.body_html), JSON.stringify(a.faq || []), JSON.stringify(a.sources || []), a.image_alt || '', t.id, now).run();
+      .bind(slug, a.title || t.title, a.dek || '', a.category || t.genre || 'tax', JSON.stringify(a.keywords || t.keywords), sanitize(a.body_html), JSON.stringify(a.faq || []), JSON.stringify(a.sources || []), a.image_alt || '', t.id, now).run();
     await DB(env).prepare("UPDATE research_topics SET status = 'drafted', article_slug = ?2 WHERE id = ?1").bind(t.id, slug).run();
-    if (t.genre) await DB(env).prepare('UPDATE mag_articles SET genre = ?2 WHERE slug = ?1').bind(slug, t.genre).run();
+    const gen = GENRE_IDS.includes(a.genre) ? a.genre : t.genre;
+    if (gen) await DB(env).prepare('UPDATE mag_articles SET genre = ?2 WHERE slug = ?1').bind(slug, gen).run();
+    await setKind(env, slug, a.kind);
+    if (String(t.id).startsWith('q')) await DB(env).prepare("UPDATE mag_questions SET article_slug = ?2 WHERE topic_id = ?1").bind(t.id, slug).run().catch(() => {});
     return { ok: true, slug, brief: out.brief, article: { ...a, slug }, image_prompt: a.image_prompt, data_card: a.data_card };
   });
 }
@@ -308,13 +325,51 @@ async function apiSave({ request, env }, publish = false) {
     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?14, ?15)
     ON CONFLICT(slug) DO UPDATE SET title = excluded.title, dek = excluded.dek, category = excluded.category, keywords = excluded.keywords, body_html = excluded.body_html, faq = excluded.faq, sources = excluded.sources,
       hero_image = excluded.hero_image, hero_alt = excluded.hero_alt, hero_credit = excluded.hero_credit, status = excluded.status, updated_at = excluded.updated_at, published_at = excluded.published_at`)
-    .bind(slug, String(b.title).slice(0, 120), b.dek || '', b.category || 'support', JSON.stringify(b.keywords || []), sanitize(b.body_html), JSON.stringify(b.faq || []), JSON.stringify(b.sources || []),
+    .bind(slug, String(b.title).slice(0, 120), b.dek || '', b.category || 'tax', JSON.stringify(b.keywords || []), sanitize(b.body_html), JSON.stringify(b.faq || []), JSON.stringify(b.sources || []),
       b.hero_image || null, b.hero_alt || '', b.hero_credit || '', status, b.topic_id || (old && old.topic_id) || null, now,
       status === 'published' ? ((old && old.published_at) || now) : null).run();
   const tid = b.topic_id || (old && old.topic_id);
   if (GENRE_IDS.includes(b.genre)) await DB(env).prepare('UPDATE mag_articles SET genre = ?2 WHERE slug = ?1').bind(slug, b.genre).run();
+  await setKind(env, slug, b.kind);
   if (tid) await DB(env).prepare('UPDATE research_topics SET status = ?2, article_slug = ?3 WHERE id = ?1').bind(tid, status === 'published' ? 'published' : 'drafted', slug).run();
   return json({ ok: true, slug, status, url: `/mag/${slug}/` });
+}
+
+const KINDS = ['solve', 'analysis', 'issue', 'review'];
+// kind 칸은 0003 마이그레이션 뒤에 생긴다. 없으면 조용히 넘어간다
+async function setKind(env, slug, kind) {
+  if (!KINDS.includes(kind)) return;
+  try { await DB(env).prepare('UPDATE mag_articles SET kind = ?2 WHERE slug = ?1').bind(slug, kind).run(); } catch { /* 0003 적용 전 */ }
+}
+
+// ---------- 독자 고민(/mag/ask 로 들어온 것) ----------
+const Q_STATUS = ['new', 'picked', 'answered', 'skip'];
+async function apiQuestions({ env }) {
+  try {
+    const { results } = await DB(env).prepare("SELECT id, at, industry, genre, problem, tried, status, topic_id, article_slug FROM mag_questions ORDER BY CASE status WHEN 'new' THEN 0 WHEN 'picked' THEN 1 WHEN 'answered' THEN 2 ELSE 3 END, id DESC LIMIT 200").all();
+    return json({ ok: true, questions: results || [] });
+  } catch (e) { return json({ ok: false, error: '독자 고민 표가 없습니다(0003 마이그레이션 필요): ' + (e.message || e) }, 500); }
+}
+async function apiQuestionStatus({ request, env }) {
+  const b = await body(request);
+  if (!Q_STATUS.includes(b.status)) return json({ ok: false, error: 'status 는 ' + Q_STATUS.join('|') }, 400);
+  await DB(env).prepare('UPDATE mag_questions SET status = ?2, article_slug = COALESCE(?3, article_slug) WHERE id = ?1').bind(Number(b.id), b.status, b.article_slug || null).run();
+  return json({ ok: true });
+}
+// 고민 → 리서치 후보(research_topics). 조사+초안 버튼으로 이어서 쓴다
+async function apiQuestionTopic({ request, env }) {
+  const b = await body(request);
+  const q = await DB(env).prepare('SELECT * FROM mag_questions WHERE id = ?1').bind(Number(b.id)).first();
+  if (!q) return json({ ok: false, error: '없는 고민' }, 404);
+  const id = q.topic_id || `q${q.id}`;
+  const kw = tokens(q.problem).slice(0, 6);
+  const now = kstStamp();
+  const sig = [{ title: q.problem.slice(0, 160), source: '독자 고민', via: '독자 고민', link: '' }, ...(q.tried ? [{ title: `해 본 것: ${q.tried.slice(0, 120)}`, source: '독자 고민', via: '독자 고민', link: '' }] : [])];
+  await DB(env).prepare(`INSERT INTO research_topics (id, keywords, title, first_seen, last_seen, seen, best_score, status, signals, genre)
+    VALUES (?1, ?2, ?3, ?4, ?4, 1, 50, 'candidate', ?5, ?6) ON CONFLICT(id) DO UPDATE SET last_seen = excluded.last_seen, status = CASE WHEN research_topics.status = 'skip' THEN 'candidate' ELSE research_topics.status END`)
+    .bind(id, JSON.stringify(kw.length ? kw : ['독자고민']), q.problem.slice(0, 80), now, JSON.stringify(sig), q.genre || 'tax').run();
+  await DB(env).prepare("UPDATE mag_questions SET status = 'picked', topic_id = ?2 WHERE id = ?1").bind(q.id, id).run();
+  return json({ ok: true, topic_id: id });
 }
 
 async function apiSkip({ request, env }) {
@@ -359,6 +414,9 @@ export const RESEARCH_ROUTES = {
   'POST /api/research/publish': (c) => apiSave(c, true),
   'POST /api/research/skip': apiSkip,
   'POST /api/research/image': apiImage,
+  'GET /api/research/questions': apiQuestions,
+  'POST /api/research/question-status': apiQuestionStatus,
+  'POST /api/research/question-topic': apiQuestionTopic,
 };
 
 /** /api/research/* 진입점 (worker-entry 에서 handleApi 보다 먼저) */
@@ -394,7 +452,8 @@ main{max-width:1240px;margin:0 auto;padding:18px 16px 60px}.bar{display:flex;fle
 .card{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
 .row{display:grid;grid-template-columns:92px 1fr 70px 64px auto;gap:12px;align-items:center;padding:12px 14px}
 .gtabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.gtabs button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}.gtabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}.gtabs em{font-style:normal;font-weight:500;opacity:.7;margin-left:4px}
-.g{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border-radius:5px;margin-right:6px;background:#eef1f6;color:#33415c;vertical-align:1px}.g-money{background:#fff3d6;color:#7a5200}.g-health{background:#e3f4ea;color:#1f6b45}.g-policy{background:#e5eefc;color:#1f4f9c}.g-life{background:#fde8ef;color:#9c2f57}.g-biz{background:#ece9f8;color:#4a3a8c}
+.g{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border-radius:5px;margin-right:6px;background:#eef1f6;color:#33415c;vertical-align:1px}.g-tax{background:#fdeadf;color:#9a3412}.g-law{background:#e6ebf7;color:#27407a}.g-marketing{background:#fbe6f1;color:#9d2667}.g-policy{background:#e3f4ea;color:#1f6b45}.g-economy{background:#fff3d6;color:#7a5200}.g-life{background:#f6e7ee;color:#8a2d4f}
+.qcard{padding:14px}.qcard p{margin:6px 0;white-space:pre-wrap}.qcard .qmeta{font-size:13px;color:var(--soft)}.qs{font-size:12px;font-weight:800;padding:2px 8px;border-radius:6px;background:#eef1f6}.qs-new{background:#fff1e8;color:var(--acc)}.qs-picked{background:#e7eefc;color:#2a4fa8}.qs-answered{background:#e8f3ec;color:var(--ok)}
 .dc{white-space:nowrap;display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border-radius:5px;margin-left:6px;background:var(--acc);color:#fff;vertical-align:1px}
 table.tr{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:16px}table.tr th,table.tr td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}table.tr th{background:#f8f9fb;font-size:12px;color:var(--soft)}@media (max-width:820px){table.tr th:last-child,table.tr td:last-child{display:none}table.tr th,table.tr td{padding:8px 6px}table.tr td .dc{display:block;width:max-content;margin:3px 0 0}}
 table.tr td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.up{color:#c0392b}.dn{color:#2563eb}
@@ -419,7 +478,7 @@ table.tr td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 <header><h1>비즈헬프 리서치</h1><a href="/traffic/">트래픽</a><a href="/" target="_blank">사이트</a></header>
 <main>
 <div class="bar"><button class="btn p" id="run">지금 수집</button><span class="muted" id="runinfo">불러오는 중…</span><span style="flex:1"></span>
-<div class="tabs"><button data-t="all" class="on">후보</button><button data-t="drafted">초안</button><button data-t="art">기사</button></div></div>
+<div class="tabs"><button data-t="all" class="on">후보</button><button data-t="drafted">초안</button><button data-t="art">기사</button><button data-t="ask">독자 고민<em id="qn" style="font-style:normal;margin-left:4px;color:var(--acc)"></em></button></div></div>
 <div class="gtabs" id="gtabs"></div>
 <div id="list"></div>
 </main>
@@ -427,7 +486,8 @@ table.tr td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 <div>
 <label>제목 (대상+상황+궁금한 점)</label><input id="f_title">
 <label>한 줄 결론 (답 먼저)</label><textarea id="f_dek" style="min-height:60px"></textarea>
-<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px"><div><label>주소(slug)</label><input id="f_slug"></div><div><label>장르</label><select id="f_genre"><option value="money">돈</option><option value="health">건강</option><option value="policy">정책</option><option value="life">라이프</option><option value="biz">사장님</option></select></div><div><label>분류</label><select id="f_cat"><option value="support">지원·정책자금</option><option value="tax">세금</option><option value="labor">고용·노무</option><option value="startup">창업</option><option value="economy">경제·물가</option><option value="life">가게 운영</option></select></div></div>
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px"><div><label>주소(slug)</label><input id="f_slug"></div><div><label>장르</label><select id="f_genre"><option value="tax">세무</option><option value="law">법률</option><option value="marketing">마케팅</option><option value="policy">정책</option><option value="economy">경제</option><option value="life">사장님 생활</option></select></div><div><label>섹션</label><select id="f_cat"><option value="tax">세무·회계</option><option value="finance">└ 금융·대출</option><option value="law">법률·노무</option><option value="labor">└ 노무·4대보험</option><option value="startup">└ 창업·인허가</option><option value="marketing">마케팅·매출</option><option value="industry">└ 업종 리포트</option><option value="product">└ 제품·도구 분석</option><option value="policy">정책·지원금</option><option value="support">└ 지원금·정책자금</option><option value="economy">경제·트렌드</option><option value="life">사장님 생활</option></select></div></div>
+<label>글 형식</label><select id="f_kind"><option value="solve">해결 — 문제 해결 노트</option><option value="analysis">분석 — 통계·제도 분석</option><option value="issue">이슈 — 업계 이슈·화제</option><option value="review">리뷰 — 제품·업종 리뷰</option></select>
 <label>본문 HTML (h2·p·table·ol·ul)</label><textarea id="f_body"></textarea>
 <label>FAQ (한 줄에 하나: 질문 | 답)</label><textarea id="f_faq"></textarea>
 <label>출처 (한 줄에 하나: 기관명 | URL | 확인일)</label><textarea id="f_src"></textarea>
@@ -452,7 +512,9 @@ const $=s=>document.querySelector(s);const esc=s=>String(s??'').replace(/[&<>"]/
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',3200)};
 async function api(p,b,method){const r=await fetch(p,{method:method||(b?'POST':'GET'),headers:b instanceof FormData?{}:{'content-type':'application/json'},body:b instanceof FormData?b:b?JSON.stringify(b):undefined});if(r.status===401){location.reload();return{}}const t=(await r.text()).trim();try{return JSON.parse(t)}catch{return{ok:false,error:t.slice(0,200)}}}
 let D={topics:[],articles:[],genres:{},trend:{rows:[]}},tab='all',g='all',cur=null;
-const GL={all:'전체',money:'돈',health:'건강',policy:'정책',life:'라이프',biz:'사장님',trend:'트렌드'};
+const GL={all:'전체',tax:'세무',law:'법률',marketing:'마케팅',policy:'정책',economy:'경제',life:'생활',trend:'트렌드'};
+const IND={restaurant:'음식점',cafe:'카페·베이커리',beauty:'미용·네일',academy:'학원·교습소',seller:'온라인 셀러',clinic:'병의원·약국',interior:'인테리어·시공',lodging:'숙박·펜션',etc:'기타'};
+const QS={new:'새 고민',picked:'후보로 넘김',answered:'답변 완료',skip:'보류'};let QL=null;
 const gb=x=>x?'<span class="g g-'+x+'">'+esc(GL[x]||x)+'</span>':'';
 // 상세 기사 후보: 트렌드 키워드(3일 연속 상승·검색량 기준·기존 글과 비중복)가 이 주제 키워드나 제목에 들어 있으면
 function dcOf(t){const tr=(D.trend&&D.trend.rows||[]).filter(r=>r.detail_candidate);const txt=(t.keywords||[]).join(' ')+' '+(t.title||'');return tr.find(r=>r.genre===t.genre&&txt.replace(/\s+/g,'').includes(String(r.keyword).replace(/\s+/g,'')))}
@@ -461,16 +523,18 @@ $('#gtabs').innerHTML=Object.keys(GL).map(k=>'<button data-g="'+k+'" class="'+(g
 const pctH=v=>v==null?'-':'<span class="'+(v>0?'up':v<0?'dn':'')+'">'+(v>0?'+':'')+v+'%</span>';
 function trendHtml(){const T=D.trend||{rows:[]};const rows=T.rows||[];if(!rows.length)return'<p class="muted">아직 트렌드 기록이 없습니다. 네이버 API 키(NAVER_CLIENT_ID/SECRET, NAVER_AD_*)가 있으면 [트렌드 갱신]으로 만듭니다.</p><button class="btn p" id="trun">트렌드 갱신</button>';
 let h='<div class="bar"><span class="muted">'+esc(T.day)+' 기준 (데이터랩은 하루 늦게 집계) · <b>상세 기사 후보</b> = 3일 연속 상승 + 월 검색량 기준 이상 + 기존 글과 겹치지 않음</span><span style="flex:1"></span><button class="btn n" id="trun">트렌드 갱신</button></div>';
-for(const k of ['money','health','policy','life','biz']){const R=rows.filter(r=>r.genre===k);if(!R.length)continue;
+for(const k of ['tax','law','marketing','policy','economy','life']){const R=rows.filter(r=>r.genre===k);if(!R.length)continue;
 h+='<h3 style="margin:14px 0 8px">'+gb(k)+'오늘의 트렌드</h3><table class="tr"><tr><th>키워드</th><th>전일</th><th>전주</th><th>연속상승</th><th>월 검색</th><th>메모</th></tr>'+R.map(r=>'<tr><td><b>'+esc(r.keyword)+'</b>'+(r.detail_candidate?'<span class="dc">상세 기사 후보</span>':'')+'</td><td class="n">'+pctH(r.change_day)+'</td><td class="n">'+pctH(r.change_week)+'</td><td class="n">'+(r.rise_days||0)+'일</td><td class="n">'+(r.volume!=null?Number(r.volume).toLocaleString():'-')+'</td><td class="muted">'+esc(r.note||'')+'</td></tr>').join('')+'</table>'}
 return h}
 const KIND={candidate:['새 주제','k-new'],researching:['조사 중','k-draft'],drafted:['초안','k-draft'],published:['발행','k-pub']};
-function kindOf(t){if(t.status!=='candidate')return KIND[t.status]||['-',''];return t.existing?['보강','k-ext']:(t.seen>1?['장부','']:['새 주제','k-new'])}
+function kindOf(t){if(String(t.id).startsWith('q')&&t.status==='candidate')return['독자 고민','k-new'];if(t.status!=='candidate')return KIND[t.status]||['-',''];return t.existing?['보강','k-ext']:(t.seen>1?['장부','']:['새 주제','k-new'])}
 async function load(){D=await api('/api/research/list');if(!D.ok){$('#list').innerHTML='<p>'+esc(D.error||'불러오기 실패')+'</p>';return}
-const r=D.run;$('#runinfo').textContent=r?('마지막 수집 '+r.at+' · 신호 '+r.total+'건 · 후보 '+r.candidates+'개'):'아직 수집 기록이 없습니다';render()}
+$('#qn').textContent=D.newQuestions?D.newQuestions:'';const r=D.run;$('#runinfo').textContent=r?('마지막 수집 '+r.at+' · 신호 '+r.total+'건 · 후보 '+r.candidates+'개'):'아직 수집 기록이 없습니다';render()}
 function volHtml(v){if(!v)return'';const all=[...(v.exact||[]),...(v.related||[]).slice(0,10)];return'<div class="vol">'+all.map(x=>'<span>'+esc(x.kw)+' <b>'+x.total.toLocaleString()+'</b></span>').join('')+'</div>'}
 function render(){const L=$('#list');gtabs();
 if(g==='trend'){L.innerHTML=trendHtml();return}
+if(tab==='ask'){if(!QL){L.innerHTML='<p class="muted">불러오는 중…</p>';api('/api/research/questions').then(r=>{QL=r.ok?r.questions:[];if(!r.ok)toast(r.error);render()});return}
+L.innerHTML=QL.filter(q=>g==='all'||q.genre===g).map(q=>'<div class="card qcard" data-q="'+q.id+'"><div class="qmeta">'+gb(q.genre)+'<span class="qs qs-'+esc(q.status)+'">'+esc(QS[q.status]||q.status)+'</span> · '+esc(IND[q.industry]||q.industry||'')+' · '+esc(q.at)+(q.article_slug?' · <a href="/mag/'+esc(q.article_slug)+'/?preview=1" target="_blank">답한 글</a>':'')+'</div><p><b>'+esc(q.problem)+'</b></p>'+(q.tried?'<p class="muted">해 본 것: '+esc(q.tried)+'</p>':'')+'<div class="acts" style="justify-content:flex-start">'+(q.topic_id?'<button class="btn n" data-qgo="'+esc(q.topic_id)+'">후보 보기</button>':'<button class="btn p" data-qtopic>후보로 넘기기</button>')+'<button class="btn n" data-qs="answered">답변 완료</button><button class="btn n" data-qs="skip">보류</button>'+(q.status!=='new'?'<button class="btn n" data-qs="new">새 고민으로</button>':'')+'</div></div>').join('')||'<p class="muted">아직 올라온 고민이 없습니다. 공개 페이지: <a href="/mag/ask/" target="_blank">/mag/ask/</a></p>';return}
 if(tab==='art'){L.innerHTML=(D.articles||[]).filter(a=>g==='all'||a.genre===g).map(a=>'<div class="card"><div class="row"><span class="kind '+(a.status==='published'?'k-pub':'k-draft')+'">'+(a.status==='published'?'발행':'초안')+'</span><div class="kw">'+esc(a.title)+'<small>'+esc(a.dek||'')+'</small></div><div class="num"><span>수정</span>'+esc((a.updated_at||'').slice(5))+'</div><div></div><div class="acts"><button class="btn" data-edit="'+esc(a.slug)+'">편집</button><a class="btn n" href="/mag/'+esc(a.slug)+'/" target="_blank" style="text-decoration:none">보기</a></div></div></div>').join('')||'<p class="muted">아직 기사가 없습니다.</p>';return}
 const list=D.topics.filter(t=>(g==='all'||t.genre===g)&&(tab==='all'?t.status==='candidate'||t.status==='researching':t.status==='drafted')).sort((a,b)=>(dcOf(b)?1:0)-(dcOf(a)?1:0));
 L.innerHTML=list.map(t=>{const [k,c]=kindOf(t);const v=t.volume&&t.volume.exact&&t.volume.exact[0];return'<div class="card" data-id="'+t.id+'"><div class="row"><span class="kind '+c+'">'+k+'</span>'+
@@ -482,23 +546,27 @@ L.innerHTML=list.map(t=>{const [k,c]=kindOf(t);const v=t.volume&&t.volume.exact&
 (t.existing?'<p>보강 대상 기존 글: <a href="'+esc(t.existing.url)+'" target="_blank">'+esc(t.existing.title)+'</a></p>':'')+volHtml(t.volume)+
 '<p>마피아넷: <a href="'+esc(t.mapia.assoc)+'" target="_blank" rel="noopener">연관 키워드</a> · <a href="'+esc(t.mapia.analysis)+'" target="_blank" rel="noopener">상세 분석</a></p></div></div>'}).join('')||'<p class="muted">후보가 없습니다. [지금 수집]을 눌러 주세요.</p>'}
 $('#gtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;g=b.dataset.g;render()});
-$('#list').addEventListener('click',async e=>{if(e.target.id==='trun'){const b=e.target;b.disabled=true;b.textContent='갱신 중…';const r=await api('/api/research/trend-run',{});b.disabled=false;b.textContent='트렌드 갱신';if(!r.ok)return toast((r.errors&&r.errors[0])||r.error||'트렌드 키가 없습니다');toast('트렌드 '+r.rows+'건, 상세 기사 후보 '+r.candidates+'개');return load()}const c=e.target.closest('.card');const id=c&&c.dataset.id;
+$('#list').addEventListener('click',async e=>{const qc=e.target.closest('[data-q]');if(qc){const qid=qc.dataset.q;const qb=e.target.closest('button');if(!qb)return;
+if(qb.hasAttribute('data-qtopic')){qb.disabled=true;const r=await api('/api/research/question-topic',{id:qid});if(!r.ok){qb.disabled=false;return toast(r.error)}toast('후보로 넘겼습니다. [후보] 탭에서 조사+초안을 누르세요');QL=null;return load()}
+if(qb.dataset.qgo){document.querySelector('.tabs button[data-t="all"]').click();return}
+if(qb.dataset.qs){const r=await api('/api/research/question-status',{id:qid,status:qb.dataset.qs});if(!r.ok)return toast(r.error);QL=null;render();return}return}
+if(e.target.id==='trun'){const b=e.target;b.disabled=true;b.textContent='갱신 중…';const r=await api('/api/research/trend-run',{});b.disabled=false;b.textContent='트렌드 갱신';if(!r.ok)return toast((r.errors&&r.errors[0])||r.error||'트렌드 키가 없습니다');toast('트렌드 '+r.rows+'건, 상세 기사 후보 '+r.candidates+'개');return load()}const c=e.target.closest('.card');const id=c&&c.dataset.id;
 if(e.target.closest('[data-tog]')){c.classList.toggle('open');return}
 const ed=e.target.closest('[data-edit]');if(ed){openEd(ed.dataset.edit);return}
 const b=e.target.closest('button');if(!b||!id)return;
 if(b.hasAttribute('data-vol')){b.disabled=true;const r=await api('/api/research/volume',{topic_id:id});b.disabled=false;if(!r.ok)return toast(r.error);const t=D.topics.find(x=>x.id===id);t.volume=r.volume;render();document.querySelector('[data-id="'+id+'"]').classList.add('open')}
 if(b.hasAttribute('data-skip')){await api('/api/research/skip',{topic_id:id});D.topics=D.topics.filter(x=>x.id!==id);render();toast('보류했습니다')}
 if(b.hasAttribute('data-draft')){b.disabled=true;b.textContent='조사 중… (1~2분)';const r=await api('/api/research/draft',{topic_id:id});b.disabled=false;if(!r.ok){b.textContent='조사+초안';return toast(r.error)}toast('초안을 만들었습니다');await load();openEd(r.slug)}});
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');tab=b.dataset.t;render()});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');tab=b.dataset.t;if(tab==='ask')QL=null;if(g==='trend')g='all';render()});
 $('#run').onclick=async()=>{const b=$('#run');b.disabled=true;b.textContent='수집 중…';const r=await api('/api/research/run',{});b.disabled=false;b.textContent='지금 수집';if(!r.ok)return toast(r.error||'수집 실패');toast('신호 '+r.total+'건, 후보 '+r.candidates+'개');load()};
 async function openEd(slug){const r=await api('/api/research/article?slug='+encodeURIComponent(slug));if(!r.ok)return toast(r.error);const a=r.article;cur=a;
-$('#f_title').value=a.title||'';$('#f_dek').value=a.dek||'';$('#f_slug').value=a.slug;$('#f_cat').value=a.category||'support';$('#f_genre').value=a.genre||((D.topics.find(t=>t.id===a.topic_id)||{}).genre)||'biz';$('#f_body').value=a.body_html||'';
+$('#f_title').value=a.title||'';$('#f_dek').value=a.dek||'';$('#f_slug').value=a.slug;$('#f_cat').value=a.category||'tax';$('#f_genre').value=a.genre||((D.topics.find(t=>t.id===a.topic_id)||{}).genre)||'tax';$('#f_kind').value=a.kind||'solve';$('#f_body').value=a.body_html||'';
 $('#f_faq').value=(a.faq||[]).map(x=>x.q+' | '+x.a).join('\\n');$('#f_src').value=(a.sources||[]).map(x=>[x.name,x.url,x.checked].join(' | ')).join('\\n');$('#f_kw').value=(a.keywords||[]).join(', ');
 $('#f_credit').value=a.hero_credit||'';$('#f_alt').value=a.hero_alt||'';const hp=$('#heroprev');if(a.hero_image){hp.src=a.hero_image;hp.style.display='block'}else hp.style.display='none';
 $('#p_img').textContent=r.image_prompt||'-';$('#p_card').textContent=r.data_card?JSON.stringify(r.data_card,null,1):'-';
 const br=r.brief;$('#p_brief').innerHTML=br?('<p>'+esc(br.summary||'')+'</p><ul>'+(br.facts||[]).map(f=>'<li>'+esc(f.fact)+' <a href="'+esc(f.url)+'" target="_blank">'+esc(f.source)+'</a></li>').join('')+'</ul>'+((br.unverified||[]).length?'<p><b>미확인</b></p><ul>'+br.unverified.map(u=>'<li>'+esc(u)+'</li>').join('')+'</ul>':'')):'-';
 $('#prev').href='/mag/'+a.slug+'/';$('#edmsg').textContent=a.status==='published'?'발행됨 '+(a.published_at||''):'초안';$('#ed').classList.add('on')}
-function form(){return{slug:$('#f_slug').value.trim(),title:$('#f_title').value.trim(),dek:$('#f_dek').value.trim(),category:$('#f_cat').value,genre:$('#f_genre').value,body_html:$('#f_body').value,
+function form(){return{slug:$('#f_slug').value.trim(),title:$('#f_title').value.trim(),dek:$('#f_dek').value.trim(),category:$('#f_cat').value,genre:$('#f_genre').value,kind:$('#f_kind').value,body_html:$('#f_body').value,
 faq:$('#f_faq').value.split('\\n').map(l=>l.split('|')).filter(x=>x.length>1).map(([q,...a])=>({q:q.trim(),a:a.join('|').trim()})),
 sources:$('#f_src').value.split('\\n').map(l=>l.split('|').map(s=>s.trim())).filter(x=>x[0]).map(([name,url,checked])=>({name,url:url||'',checked:checked||''})),
 keywords:$('#f_kw').value.split(',').map(s=>s.trim()).filter(Boolean),hero_image:$('#heroprev').style.display==='block'?$('#heroprev').getAttribute('src'):null,hero_alt:$('#f_alt').value.trim(),hero_credit:$('#f_credit').value.trim(),topic_id:cur&&cur.topic_id,status:cur&&cur.status}}

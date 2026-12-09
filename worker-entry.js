@@ -8,6 +8,7 @@ import { handleLogin } from './src/admin/auth.mjs';
 import { researchPage, handleResearchApi, serveMagImage, researchCron, researchTrendCron } from './src/admin/research.mjs';
 import { trafficRoute } from './src/admin/traffic.mjs';
 import { magRoute, magHome, magSitemapEntries } from './src/mag/render.mjs';
+import { handleAskApi } from './src/mag/ask.mjs';
 
 const MONEY = new Set(MONEY_API_PATHS.map((p) => `/api/${p}`));
 
@@ -19,6 +20,7 @@ export default {
     if (pathname === '/research' || pathname === '/research/') return researchPage(request, env);
     if (pathname.startsWith('/api/research/')) return handleResearchApi(request, env, ctx);
     if (pathname.startsWith('/mag-img/')) return serveMagImage(request, env);
+    if (pathname === '/api/mag/ask' || pathname === '/api/mag/ask/') return handleAskApi(request, env);
     const tr = await trafficRoute(request, env);
     if (tr) return tr;
     const mg = await magRoute(request, env, ctx);
