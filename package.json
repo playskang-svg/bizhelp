@@ -9,6 +9,7 @@
     "check": "node scripts/build.mjs --check && node scripts/build-portal.mjs",
     "optimize:images": "node scripts/optimize-images.mjs",
     "serve": "node scripts/serve.mjs",
+    "mag:seed": "node scripts/mag-seed.mjs",
     "indexnow": "node scripts/indexnow-submit.mjs",
     "sns": "node scripts/sns-post.mjs",
     "test": "node --test tests/money/calc.test.mjs tests/money/store.test.mjs tests/news.test.mjs tests/read.test.mjs tests/forms.test.mjs tests/convert.test.mjs tests/market.test.mjs tests/biz-sources.test.mjs"
