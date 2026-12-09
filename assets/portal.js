@@ -203,8 +203,27 @@
 
   // ---------- 주제별 뉴스 상자 (홈): 썸네일 n개 + 제목 목록, 원문 언론사로 이동 ----------
   // 'pic' 상자는 뉴스픽 경제·이슈 기사만, 다른 상자는 목록 사이에 뉴스픽 기사 2건을 상자마다 다르게 끼운다
-  $$('[data-bh-newsbox]').forEach((box, bi) => {
-    const n = +box.dataset.n || 2;
+
+  // ---------- 오늘의 트렌드 (메인 [data-mag-trend]) : /api/research/trend-public?genre= ----------
+  $('[data-mag-trend]').forEach((box) => {
+    const list = box.querySelector('[data-trend-list]');
+    const tabs = [...box.querySelectorAll('[data-genre]')];
+    const cache = {};
+    const show = (genre) => {
+      tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.genre === genre)));
+      const draw = (j) => {
+        const items = (j && j.items) || [];
+        if (!items.length) { list.innerHTML = '<li class="mz-trend-empty">이 분야 트렌드를 정리하고 있습니다. 잠시 후 다시 확인해 주세요.</li>'; return; }
+        list.innerHTML = items.slice(0, 8).map((x, i) => `<li><a href="${esc(x.href || '/mag/' + genre + '/')}"><b>${i + 1}</b><span class="k">${esc(x.keyword)}</span>${x.change ? `<span class="c">${esc(x.change)}</span>` : ''}${x.note ? `<small>${esc(x.note)}</small>` : ''}</a></li>`).join('');
+      };
+      if (cache[genre]) return draw(cache[genre]);
+      fetch('/api/research/trend-public?genre=' + encodeURIComponent(genre)).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => { cache[genre] = j; draw(j); });
+    };
+    tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.genre)));
+    if (tabs[0]) show(tabs[0].dataset.genre);
+  });
+  $('[data-bh-newsbox]').forEach((box, bi) => {
+    const n = box.dataset.n === '0' ? 0 : (+box.dataset.n || 2); // 0 이면 사진 없이 제목만
     const key = box.dataset.bhNewsbox;
     const src = (k) => (k === 'pic' ? loadNewspic().then((items) => { if (!items.length) throw new Error('none'); return { items }; })
       : api(k.startsWith('policy:') ? `/api/policy?dept=${k.slice(7)}` : `/api/news?topic=${k}&v=2`));

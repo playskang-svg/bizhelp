@@ -4,7 +4,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { site, categories } from '../site.config.mjs';
 import { articles } from '../data/articles.mjs';
-import { homePage, categoryPage, articlePage, staticPage, notFoundPage } from '../src/templates.mjs';
+import { homePage, categoryPage, articlePage, staticPage, notFoundPage, magShellPage, magGuideItems, moneyGuideItem } from '../src/templates.mjs';
+import { GUIDES as MONEY_GUIDES } from '../src/money/guides.generated.js';
 import { pickRelated } from '../src/lib/related.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -30,6 +31,10 @@ async function build() {
 
   // Home
   await writeHtml('.', homePage({ latest: sorted.slice(0, 8) }));
+
+  // 매거진(/mag/) SSR 껍데기와 가벼운 글 목록. 워커가 읽어 화면을 그린다(직접 접근은 워커가 막음)
+  await writeHtml('mag/_shell', magShellPage());
+  await writeFile(path.join(dist, 'mag/_shell/guides.json'), JSON.stringify([...magGuideItems(), ...MONEY_GUIDES.map(moneyGuideItem)]), 'utf8');
 
   // Category pages + article pages
   for (const category of categories) {

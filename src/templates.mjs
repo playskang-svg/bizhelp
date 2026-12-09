@@ -13,6 +13,7 @@ import { startTools, POPULAR_CODES, START_CHECKED } from '../data/start-tools.mj
 import { GUIDES as MONEY_GUIDES } from './money/guides.generated.js';
 import { forms as FORMS } from '../data/forms.mjs';
 import { NEWSPIC_CATS } from '../data/newspic.mjs';
+import { MAG_TOP, MAG_SUBS, GUIDE_TO_MAG, catOf, frontBlock, sectionBlock, industryTiles, productTiles, itemListLd, trendBlock } from './mag/cards.mjs';
 
 const LANDING_URL = 'https://m.bizhelp.kr';
 const TOOLS_URL = 'https://tools.tipspedia.kr/';
@@ -290,7 +291,7 @@ function header(activePath) {
 <header class="bh-hd">
   <div class="bh-wrap bh-hd-bar">
     <a href="/" class="bh-brand" aria-label="비즈헬프 홈">비즈<span>헬프</span></a>
-    ${home ? '<span class="bh-hide-m"></span>' : `<form class="bh-search" action="/lookup/" method="get" role="search" data-bh-find data-by="auto">
+    ${`<form class="bh-search" action="/lookup/" method="get" role="search" data-bh-find data-by="auto">
       <input name="b_no" autocomplete="off" placeholder="사업자번호 또는 상호명으로 조회" aria-label="사업자번호 또는 상호명" />
       <button type="submit" aria-label="조회">${icon('search', 20)}</button>
     </form>`}
@@ -628,44 +629,63 @@ function newsCard() {
       </section>`;
 }
 
-export function homePage({ latest }) {
-  const heroImg = '/assets/images/hero-business-korean.webp';
-  const catCards = categories.map((c) => {
-    const img = (CATEGORY_IMAGES[c.slug] || heroImg).replace('.webp', '-card.webp');
-    return `<a href="/${c.slug}/"><img src="${img}" alt="${c.label} 실무 가이드" width="200" height="125" loading="lazy" decoding="async" /><div><b>${c.label}</b><span>${c.shortDesc}</span></div></a>`;
+// ---------- 메인: 매거진형 앞면 ----------
+// 외부 기사를 나열하지 않는다. 비즈헬프가 조사해 쓴 글(실무 가이드·세금 블로그, 이후 /mag/ 자체 기사)을 위계 있게 보여 준다.
+// [data-mag-front] 자리는 워커(src/mag/render.mjs magHome)가 D1 발행 기사로 다시 채운다.
+export const guideItem = (a) => ({
+  url: `/${a.category}/${a.slug}/`, title: a.title, dek: a.metaDescription || a.summary || '', cat: GUIDE_TO_MAG[a.category] || 'tax',
+  img: getArticleThumbnail(a).replace('.webp', '-card.webp'), imgAlt: `${a.categoryLabel || ''} 실무 가이드`, date: a.publishDate,
+});
+export const moneyGuideItem = (g) => ({ url: `/guide/${g.slug}/`, title: g.title, dek: g.desc || '', cat: /지원|자금/.test(g.category || '') ? 'support' : /급여|노무|보험/.test(g.category || '') ? 'labor' : 'tax', kicker: g.category, img: `/m/img/guide/${g.slug}.webp`, imgAlt: g.title, date: g.date || '' });
+
+export function magGuideItems() {
+  return [...allArticles].sort((x, y) => (y.publishDate || '').localeCompare(x.publishDate || '')).map(guideItem);
+}
+
+export function homePage() {
+  const all = magGuideItems();
+  const front = all.slice(0, 7);
+  const used = new Set(front.map((x) => x.url));
+  const money = MONEY_GUIDES.map(moneyGuideItem);
+  const secs = MAG_SUBS.filter((c) => c.guide.length).map((c) => {
+    const items = [...all.filter((x) => x.cat === c.slug && !used.has(x.url)), ...money.filter((x) => x.cat === c.slug && !used.has(x.url))].slice(0, 5);
+    items.forEach((x) => used.add(x.url));
+    return sectionBlock(c, items, `/mag/${c.slug}/`);
   }).join('');
-  const body = `${homeHero()}
-<div class="bh-wrap bh-page bh-home">
-  <div class="bh-cols bh-cols-home">
-    <div class="bh-main">
-      ${newsCard()}
-      <section class="bh-card" id="latest" style="--mo:2">
-        <div class="bh-card-h"><span class="bh-ci">${icon('pen', 17)}</span><h2>새로 쓰거나 고친 실무 가이드</h2><a class="bh-more" href="/register/">전체 ›</a></div>
-        <p class="bh-sub">비즈헬프가 국세청·근로복지공단·중소벤처기업부 등 공식 자료를 확인해 직접 정리한 글입니다. 글마다 출처와 확인 날짜를 적어 둡니다.</p>
-        <div class="article-list">${latest.map((a) => articleRow(a, a.category, categories.find((c) => c.slug === a.category)?.label || '')).join('')}</div>
+  const secNav = MAG_TOP.map((c) => `<a href="/mag/${c.slug}/">${c.full}</a>`).join('');
+  const body = `<h1 class="bh-sr">비즈헬프 매거진 — 돈·건강·정책·라이프, 그리고 사장님 실무</h1>
+<nav class="mz-secnav" aria-label="매거진 섹션"><div class="bh-wrap"><a href="/mag/" class="on">전체</a>${secNav}</div></nav>
+<div class="bh-wrap mz-home">
+  <div data-mag-front>${frontBlock(front)}</div>
+  ${trendBlock()}
+  <div data-mag-secs></div>
+  <div class="mz-grid">
+    <div class="mz-main">
+      <header class="mz-band-h mz-biz-h"><span class="mz-eyebrow">FOR OWNERS</span><h2>사장님 실무</h2><p>세무·지원금·노무·창업, 공식 자료로 다시 확인해 정리했습니다.</p></header>
+      <div class="mz-secs">${secs}</div>
+      <section class="mz-band" aria-labelledby="ind-h">
+        <header class="mz-band-h"><span class="mz-eyebrow">DEEP DIVE</span><h2 id="ind-h">업종 리포트</h2><p>손님 리뷰가 반복해서 말하는 것, 원가·인허가·운영 체크포인트를 업종별로 깊게 봅니다.</p></header>
+        ${industryTiles()}
       </section>
-      <section class="bh-card" id="faq-q" style="--mo:3">
-        <div class="bh-card-h"><span class="bh-ci">${icon('list', 17)}</span><h2>사장님이 가장 많이 묻는 질문</h2></div>
-        <ul class="bh-faqlinks">${categories.flatMap((c) => (c.hubQuestions || []).slice(0, 2).map(([q, slug]) => `<li><a href="/${c.slug}/${slug}/"><span class="cat-label" style="color:${accentOf(c.slug)}">${c.label}</span> ${escapeHtml(q)}</a></li>`)).join('')}</ul>
+      <section class="mz-band mz-band-alt" aria-labelledby="prod-h">
+        <header class="mz-band-h"><span class="mz-eyebrow">REVIEW</span><h2 id="prod-h">제품 분석</h2><p>가게에서 매일 쓰는 장비와 서비스, 요금 구조와 조건을 사장님 입장에서 비교합니다.</p></header>
+        ${productTiles()}
       </section>
-      <section class="bh-card" style="--mo:5">
-        <div class="bh-card-h"><span class="bh-ci">${icon('store', 17)}</span><h2>가입 없이 쓰는 사업 도구</h2><a class="bh-more" href="/accounting/">간편회계 ›</a></div>
-        <div class="bh-tiles">${MONEY_TOOLS.map(([t, d, h]) => `<a class="bh-tile" href="${h}"><b>${t}</b><span>${d}</span></a>`).join('')}</div>
+      <section class="mz-band" aria-labelledby="tool-h">
+        <header class="mz-band-h"><span class="mz-eyebrow">TOOLS</span><h2 id="tool-h">가입 없이 쓰는 사업 도구</h2></header>
+        <div class="mz-tools">${MONEY_TOOLS.map(([t, d, h]) => `<a href="${h}"><b>${t}</b><span>${d}</span></a>`).join('')}${BIZ_TOOLS.slice(0, 5).map(([, t, d, h]) => `<a href="${h}"><b>${t}</b><span>${d}</span></a>`).join('')}<a href="${TOOLS_URL}"><b>계산기 30개 전체</b><span>퇴직·건강·생활 도구까지</span></a></div>
       </section>
-      <section class="bh-card" style="--mo:6">
-        <div class="bh-card-h"><span class="bh-ci">${icon('calc', 17)}</span><h2>사업자 실무 계산기</h2><a class="bh-more" href="${TOOLS_URL}">30개 전체 ›</a></div>
-        <div class="bh-tiles">${BIZ_TOOLS.map(([, t, d, h]) => `<a class="bh-tile" href="${h}"><b>${t}</b><span>${d}</span></a>`).join('')}<a class="bh-tile" href="${TOOLS_URL}"><b>전체 계산기 30개</b><span>퇴직·건강·생활 도구까지</span></a></div>
-      </section>
-      <section class="bh-card" style="--mo:7">
-        <div class="bh-card-h"><span class="bh-ci">${icon('grid', 17)}</span><h2>분야별 실무 가이드</h2></div>
-        <div class="bh-cats">${catCards}</div>
+      <section class="mz-band" id="faq-q" aria-labelledby="faq-h">
+        <header class="mz-band-h"><span class="mz-eyebrow">Q&amp;A</span><h2 id="faq-h">사장님이 가장 많이 묻는 질문</h2></header>
+        <ul class="mz-faq">${categories.flatMap((c) => (c.hubQuestions || []).slice(0, 2).map(([q, slug]) => `<li><a href="/${c.slug}/${slug}/"><span class="mz-kick" style="--h:${catOf(GUIDE_TO_MAG[c.slug]).hue[0]}">${c.label}</span><strong>${escapeHtml(q)}</strong></a></li>`)).join('')}</ul>
       </section>
     </div>
-    <aside class="bh-side">
-      ${nowCard()}
+    <aside class="mz-rail" aria-label="사장님 도구">
       ${lookupCard()}
-      ${indicatorCard()}
+      ${nowCard()}
       ${ddayCard()}
+      ${indicatorCard()}
+      <section class="bh-card mz-outside"><div class="bh-card-h"><span class="bh-ci">${icon('news', 17)}</span><h2>바깥 소식</h2><a class="bh-more" href="/news/">더보기 ›</a></div><div data-bh-newsbox="policy:all,biz,tax,support" data-n="0" data-stack="1"><div class="bh-skel"></div><div class="bh-skel"></div></div><p class="bh-hint">제목만 모아 원문으로 연결합니다.</p></section>
       ${aiCard()}
     </aside>
   </div>
@@ -676,8 +696,14 @@ export function homePage({ latest }) {
     description: site.description,
     path: '/',
     body,
-    ogImage: `${site.url}${heroImg}`,
+    ogImage: `${site.url}/assets/images/hero-business-korean.webp`,
+    jsonLd: [itemListLd(front, '비즈헬프 주요 기사')],
   });
+}
+
+// 매거진 SSR 틀: 워커가 /mag/ 화면을 그릴 때 헤더·푸터·스타일을 그대로 쓰도록 빌드 때 껍데기를 만든다
+export function magShellPage() {
+  return layout({ title: '__MAG_TITLE__', description: '__MAG_DESC__', path: '__MAG_PATH__', body: '<!--MAG_BODY-->', ogImage: '__MAG_OG__', robots: '__MAG_ROBOTS__', extraHead: '<!--MAG_HEAD-->', bodyClass: 'bh-reading mz-page' });
 }
 
 // ---------- 사업자 상세 /biz/{번호} — 같은 화면을 Worker 가 번호별로 열고 portal.js 가 채움 ----------
