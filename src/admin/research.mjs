@@ -153,6 +153,7 @@ body_html 은 아래 h2 다섯 개를 이 순서로 씁니다(kind 가 달라도
 - data_card: 표의 핵심 수치를 카드 한 장으로(제목, 행 2~5개 [항목, 값], 짧은 주석). 수치가 없으면 null.
 - 존댓말, 과장·광고 문구 금지.
 
+JSON 문자열 안에서는 큰따옴표를 쓰지 않습니다: body_html 의 HTML 속성은 작은따옴표(<a href='...'>)로, 인용은 ‘ ’ 또는 「 」로 씁니다. 줄바꿈 없이 한 줄로 씁니다.
 출력은 아래 JSON 하나만, 앞뒤 설명 없이:
 {"brief":{"summary":"","facts":[{"fact":"","source":"","url":""}],"deadlines":[""],"unverified":[""],"angle":"사장님에게 왜 중요한지 한 줄"},
  "article":{"title":"","slug":"영문-소문자-하이픈","dek":"","kind":"solve|analysis|issue|review","genre":"tax|law|marketing|policy|economy|life","category":"","keywords":[""],"body_html":"","faq":[{"q":"","a":""}],"sources":[{"name":"","url":"","checked":"YYYY-MM-DD"}],"image_prompt":"","image_alt":"","data_card":{"title":"","rows":[["",""]],"note":""}}}`;
@@ -160,7 +161,31 @@ body_html 은 아래 h2 다섯 개를 이 순서로 씁니다(kind 가 달라도
 function pickJson(text) {
   const a = text.indexOf('{'); const b = text.lastIndexOf('}');
   if (a < 0 || b <= a) throw new Error('AI 응답에서 JSON 을 찾지 못했습니다');
-  return JSON.parse(text.slice(a, b + 1));
+  const raw = text.slice(a, b + 1);
+  try { return JSON.parse(raw); } catch (e) {
+    try { return JSON.parse(repairJson(raw)); } catch { throw e; }
+  }
+}
+
+// AI 가 문자열 안에 큰따옴표(HTML 속성·인용)나 줄바꿈을 그대로 넣어 깨진 JSON 을 고친다.
+// 문자열 안의 " 는 뒤에 , } ] : 가 오지 않으면 내용으로 보고 이스케이프한다.
+export function repairJson(s) {
+  let out = ''; let inStr = false;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (!inStr) { if (ch === '"') inStr = true; out += ch; continue; }
+    if (ch === '\\') { out += ch + (s[i + 1] ?? ''); i++; continue; }
+    if (ch === '"') {
+      let j = i + 1; while (j < s.length && /\s/.test(s[j])) j++;
+      if (j >= s.length || ',}]:'.includes(s[j])) { inStr = false; out += ch; } else out += '\\"';
+      continue;
+    }
+    if (ch === '\n') { out += '\\n'; continue; }
+    if (ch === '\r') continue;
+    if (ch === '\t') { out += '\\t'; continue; }
+    out += ch;
+  }
+  return out;
 }
 
 export async function researchDraft(env, topic, volume) {
@@ -177,8 +202,8 @@ ${volume && volume.exact ? `검색량 참고(월간 PC+모바일): ${[...volume.
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
     body: JSON.stringify({
-      model: env.RESEARCH_MODEL || 'claude-sonnet-4-5',
-      max_tokens: 8000,
+      model: env.RESEARCH_MODEL || 'claude-sonnet-5-5',
+      max_tokens: 16000,
       system: SYSTEM,
       tools: [{ type: 'web_search_20250305', name: 'web_search', max_uses: 6, allowed_domains: OFFICIAL }],
       messages: [{ role: 'user', content: user }],
@@ -186,7 +211,8 @@ ${volume && volume.exact ? `검색량 참고(월간 PC+모바일): ${[...volume.
   });
   if (!r.ok) throw new Error(`Claude ${r.status}: ${(await r.text()).slice(0, 200)}`);
   const data = await r.json();
-  const text = (data.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('\n');
+  // 웹검색을 쓰면 답이 인용 단위로 여러 text 블록으로 쪼개져 온다. 사이에 줄바꿈을 넣으면 JSON 문자열이 깨지므로 그대로 잇는다.
+  const text = (data.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
   return pickJson(text);
 }
 
