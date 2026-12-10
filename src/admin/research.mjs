@@ -312,7 +312,10 @@ async function apiDraft({ request, env }) {
   await DB(env).prepare("UPDATE research_topics SET status = 'researching' WHERE id = ?1").bind(t.id).run();
   const v = await DB(env).prepare("SELECT body FROM research_notes WHERE topic_id = ?1 AND kind = 'volume' ORDER BY id DESC LIMIT 1").bind(t.id).first();
   return streamJson(async () => {
-    const out = await researchDraft(env, t, v ? J(v.body, null) : null);
+    let out;
+    // 실패하면 '조사 중'에 멈춰 있지 않게 원래 상태로 되돌린다
+    try { out = await researchDraft(env, t, v ? J(v.body, null) : null); }
+    catch (e) { await DB(env).prepare("UPDATE research_topics SET status = ?2 WHERE id = ?1 AND status = 'researching'").bind(t.id, t.status && t.status !== 'researching' ? t.status : 'candidate').run().catch(() => {}); throw e; }
     const a = out.article || {};
     await note(env, t.id, 'brief', out.brief || {});
     await note(env, t.id, 'draft', a);

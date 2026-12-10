@@ -3,7 +3,7 @@
 //   데이터랩 쇼핑인사이트 API(/v1/datalab/shopping/categories): 경제(소비 흐름) 장르에 분야별 쇼핑 클릭 추이
 //   검색광고 keywordstool: 월간 검색량(PC+모바일)
 //   쇼핑 검색 API(/v1/search/shop.json): 라이프 키워드 가격대(최저·중간)
-// 하위 요청: 장르 6개 × (데이터랩 2 + 검색량 2) + 쇼핑인사이트 1 = 25 (워커 한도 50). AI 호출 없음.
+// 하위 요청: 장르 6개 × (데이터랩 2 + 검색량 2) + 쇼핑인사이트 2 = 26 (워커 한도 50). AI 호출 없음.
 import { GENRES, GENRE_IDS, tokens, matchExisting, kstDay } from './collect-core.mjs';
 
 // 장르별 기본 관찰 키워드(검색어트렌드 그룹 1개 = 키워드 1개). 수집 후보 키워드가 앞에 붙는다.
@@ -134,14 +134,19 @@ export async function computeTrends(env, { get = fetch, topics = [], existing = 
     }
   }
   // 4) 쇼핑인사이트: 라이프 분야 클릭 추이(분야명을 키워드 칸에)
-  if (nv) {
+  // 네이버 API 는 한 번에 분야 3개까지만 받는다(4개면 HTTP 400). 3개씩 나눠 부른다.
+  const shopResults = [];
+  for (let i = 0; nv && i < SHOP_CATS.length; i += 3) {
     const j = await safe('쇼핑인사이트', async () => {
       const r = await get('https://openapi.naver.com/v1/datalab/shopping/categories', { method: 'POST', headers: { ...nv, 'content-type': 'application/json' },
-        body: JSON.stringify({ startDate: start, endDate: day, timeUnit: 'date', category: SHOP_CATS }) });
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        body: JSON.stringify({ startDate: start, endDate: day, timeUnit: 'date', category: SHOP_CATS.slice(i, i + 3) }) });
+      if (!r.ok) throw new Error(`HTTP ${r.status} ${(await r.text().catch(() => '')).slice(0, 120)}`);
       return r.json();
     });
-    for (const res of (j && j.results) || []) {
+    shopResults.push(...((j && j.results) || []));
+  }
+  {
+    for (const res of shopResults) {
       const series = (res.data || []).map((d) => d.ratio);
       const row = { day, genre: 'economy', keyword: `쇼핑:${res.title}`, ...trendStats(series), series: series.slice(-15), source: ['shopping-insight'], detail_candidate: 0 };
       row.note = `쇼핑 클릭 ${trendNote(row)}`;
