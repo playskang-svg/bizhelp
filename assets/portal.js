@@ -205,7 +205,7 @@
   // 'pic' 상자는 뉴스픽 경제·이슈 기사만, 다른 상자는 목록 사이에 뉴스픽 기사 2건을 상자마다 다르게 끼운다
 
   // ---------- 오늘의 트렌드 (메인 [data-mag-trend]) : /api/research/trend-public?genre= ----------
-  $('[data-mag-trend]').forEach((box) => {
+  $$('[data-mag-trend]').forEach((box) => {
     const list = box.querySelector('[data-trend-list]');
     const tabs = [...box.querySelectorAll('[data-genre]')];
     const cache = {};
@@ -222,7 +222,7 @@
     tabs.forEach((t) => t.addEventListener('click', () => show(t.dataset.genre)));
     if (tabs[0]) show(tabs[0].dataset.genre);
   });
-  $('[data-bh-newsbox]').forEach((box, bi) => {
+  $$('[data-bh-newsbox]').forEach((box, bi) => {
     const n = box.dataset.n === '0' ? 0 : (+box.dataset.n || 2); // 0 이면 사진 없이 제목만
     const key = box.dataset.bhNewsbox;
     const src = (k) => (k === 'pic' ? loadNewspic().then((items) => { if (!items.length) throw new Error('none'); return { items }; })
