@@ -214,7 +214,7 @@
       const draw = (j) => {
         const items = (j && j.items) || [];
         if (!items.length) { list.innerHTML = '<li class="mz-trend-empty">이 분야 트렌드를 정리하고 있습니다. 잠시 후 다시 확인해 주세요.</li>'; return; }
-        list.innerHTML = items.slice(0, 8).map((x, i) => `<li><a href="${esc(x.href || '/mag/' + genre + '/')}"><b>${i + 1}</b><span class="k">${esc(x.keyword)}</span>${x.change ? `<span class="c">${esc(x.change)}</span>` : ''}${x.note ? `<small>${esc(x.note)}</small>` : ''}</a></li>`).join('');
+        list.innerHTML = items.slice(0, 8).map((x, i) => `<li><a href="${esc(x.href || '/mag/' + genre + '/')}"><b>${i + 1}</b><span class="k">${esc(x.keyword)}</span>${x.change != null ? `<span class="c ${x.change > 0 ? 'up' : x.change < 0 ? 'down' : ''}">${x.change > 0 ? '▲' : x.change < 0 ? '▼' : ''}${esc(Math.abs(x.change))}%</span>` : ''}${x.note ? `<small>${esc(x.note)}</small>` : ''}</a></li>`).join('');
       };
       if (cache[genre]) return draw(cache[genre]);
       fetch('/api/research/trend-public?genre=' + encodeURIComponent(genre)).then((r) => (r.ok ? r.json() : null)).catch(() => null).then((j) => { cache[genre] = j; draw(j); });

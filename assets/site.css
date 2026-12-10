@@ -2306,3 +2306,6 @@ td a { text-decoration: underline; text-underline-offset: 3px; font-weight: 600;
 .bt-xl .sz-tips li, .bt-xl .faq-item p { font-size: 17px; line-height: 1.75; }
 .bt-xl .faq-item h3 { font-size: 18px; }
 .bt-xl .bh-hint { font-size: 15px; line-height: 1.7; }
+
+.mz-trend-list .c.down{color:#1d4ed8}
+

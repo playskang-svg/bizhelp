@@ -4,7 +4,7 @@
 // 언론 기사·게시글 본문과 사진은 복제하지 않는다. 사진은 AI 생성(상징 장면·인포그래픽) 또는 공공누리 1유형만 올린다.
 import { guard, html, json } from './auth.mjs';
 import { collect, updateLedger, tokens, kstStamp, kstDay, hash, mapiaLinks, GENRE_IDS } from '../research/collect-core.mjs';
-import { computeTrends, rankTrends, GENRE_LABELS } from '../research/trends.mjs';
+import { computeTrends, rankTrends, GENRE_LABELS, TREND_SEEDS } from '../research/trends.mjs';
 
 const DB = (env) => env.BIZDB;
 const J = (s, d) => { try { return s ? JSON.parse(s) : d; } catch { return d; } };
@@ -95,7 +95,9 @@ export async function trendPublic(request, env, ctx) {
   if (cache) { const hit = await cache.match(key); if (hit) return hit; }
   const [{ day, rows }, pubs, run] = await Promise.all([latestTrends(env, genre), publishedAsExisting(env), DB(env).prepare('SELECT MAX(at) AS at FROM trend_daily').first()]);
   const res = pub({ genre, label: GENRE_LABELS[genre], day, updated: run && run.at || null,
-    items: rows.filter((x) => !String(x.keyword).startsWith('쇼핑:')).slice(0, 10).map((x) => ({ keyword: x.keyword, change: x.change_week ?? x.change_day ?? null, note: x.note, href: articleHref(x.keyword, pubs) })) });
+    items: rows.filter((x) => !String(x.keyword).startsWith('쇼핑:')).map((x) => ({ keyword: x.keyword, change: x.change_week ?? x.change_day ?? null, note: x.note, href: articleHref(x.keyword, pubs) }))
+      // 독자에게는 사장님 관련 기본 키워드와 우리 글이 있는 키워드만 보여 준다(수집 후보의 지명·기관명 같은 잡음 제외)
+      .filter((x) => (TREND_SEEDS[genre] || []).includes(x.keyword) || x.href).slice(0, 10) });
   if (cache && ctx && ctx.waitUntil) ctx.waitUntil(cache.put(key, res.clone()));
   return res;
 }
