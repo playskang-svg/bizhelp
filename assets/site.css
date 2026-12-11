@@ -2364,7 +2364,8 @@ td a { text-decoration: underline; text-underline-offset: 3px; font-weight: 600;
 @media (max-width:900px){.mz-a-grid{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){
 .mz-body table,.article-body table{display:table;width:100%;max-width:100%;white-space:normal;font-size:14px}
-.mz-body th,.mz-body td,.article-body th,.article-body td{padding:8px 7px;word-break:normal;overflow-wrap:anywhere;white-space:normal}
+.mz-body th,.mz-body td,.article-body th,.article-body td{padding:8px 6px;word-break:normal;overflow-wrap:break-word;white-space:normal}
+.mz-body,.article-body{overflow-x:auto}
 .bh-table td,.bh-table th,.gr-tbl td,.gr-tbl th{overflow-wrap:anywhere}
 .article-body .tbl-scroll table{min-width:0}
 }
