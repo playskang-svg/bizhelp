@@ -2354,3 +2354,17 @@ td a { text-decoration: underline; text-underline-offset: 3px; font-weight: 600;
 .gr-slot{margin:28px 0;padding:16px;border:1px solid #dfe5f2;border-radius:14px;background:#f8faff}.gr-slot .gr-list{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.gr-slot .gr-note{margin-top:10px}
 .wrap>.gr-slot{margin-top:24px}
 @media (max-width:640px){.gr-head h1{font-size:23px}.gr-dhead h1{font-size:22px}.gr-list,.gr-slot .gr-list{grid-template-columns:1fr}.gr-tbl th{width:84px;font-size:13px}.gr-filter select{flex:1 1 30%}.gr-sec-h{flex-wrap:wrap}}
+
+/* 모바일 반응형 보강 (2026-12-11): 표·그리드 가로 넘침 방지 */
+.mz-grid>*,.mz-a-grid>*,.article-layout>*,.bh-two>*,.gr-list>*{min-width:0}
+.mz-body img,.article-body img,.mz-body iframe,.article-body iframe,.mz-body video,.article-body video{max-width:100%;height:auto}
+.mz-body pre,.article-body pre{max-width:100%;overflow-x:auto}
+.mz-body a,.article-body a{overflow-wrap:anywhere}
+@media (max-width:1024px){.mz-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:900px){.mz-a-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){
+.mz-body table,.article-body table{display:table;width:100%;max-width:100%;white-space:normal;font-size:14px}
+.mz-body th,.mz-body td,.article-body th,.article-body td{padding:8px 7px;word-break:normal;overflow-wrap:anywhere;white-space:normal}
+.bh-table td,.bh-table th,.gr-tbl td,.gr-tbl th{overflow-wrap:anywhere}
+.article-body .tbl-scroll table{min-width:0}
+}
