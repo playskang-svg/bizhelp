@@ -3,6 +3,7 @@
 // 헤더·푸터·스타일은 매거진과 같은 빌드 껍데기(dist/mag/_shell/)를 쓴다.
 import { FIELDS, REGIONS, kstToday, kstNow } from './core.mjs';
 import { robotsFull, orgRef } from '../seo.mjs';
+import { APPLY_PROGRAMS, APPLY_HUB, applyGuidesFor, formUrl, FORM_TITLES } from '../../data/apply-guides-meta.mjs';
 
 const SITE = 'https://bizhelp.kr';
 const BASE = '/support/grants/';
@@ -26,6 +27,11 @@ const GUIDES = {
   생활: [['지자체 소상공인 지원사업 찾는 법', '/support/local-government-sbiz-support-guide/']],
   기타: [['지자체 소상공인 지원사업 찾는 법', '/support/local-government-sbiz-support-guide/']],
 };
+// 분야별 '신청 방법·준비 서류' 가이드를 앞에 붙이고, 공통 제출서류 체크리스트는 모든 분야에 넣는다(2026-12-11)
+for (const f of Object.keys(GUIDES)) {
+  const own = APPLY_PROGRAMS.filter((p) => p.field === f).slice(0, 4).map((p) => [`${p.short} 신청방법·준비 서류`, `/support/${p.slug}/`]);
+  GUIDES[f] = [...own, ...GUIDES[f], ['정부지원사업 공통 제출서류 체크리스트', `/support/${APPLY_HUB.slug}/`]];
+}
 
 const daysTo = (d, today) => Math.round((Date.parse(`${d}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 864e5);
 function stateOf(g, today = kstToday()) {
@@ -221,6 +227,11 @@ async function detailPage(env, request, id) {
     [`어디서 신청하나요?`, `${g.apply_url ? `온라인 신청 주소(${g.apply_url})` : '원문 공고에 안내된 접수처'}에서 신청합니다.${g.how_to ? ` 신청 방법: ${g.how_to.replace(/\s+/g, ' ').slice(0, 200)}` : ''} 원문 공고: ${g.source_url}`],
   ].filter(Boolean);
   const guides = GUIDES[g.field] || GUIDES.기타;
+  const matched = applyGuidesFor(g.title).slice(0, 2);
+  const forms = [...new Set([...matched.flatMap((p) => p.forms), 'gov-support-document-checklist'])].slice(0, 4);
+  const applyBox = `<section class="gr-box gr-apply"><h2>${matched.length ? `${esc(matched[0].short)} 신청 절차·준비 서류` : '준비 서류와 사업계획서 미리 챙기기'}</h2>`
+    + (matched.length ? `<p>이 공고와 같은 사업의 신청 순서, 제출서류, 사업계획서 구성, 탈락 사유를 공고 원문 기준으로 정리한 비즈헬프 가이드입니다. 올해 공고와 다른 부분이 있을 수 있으니 원문 공고와 함께 보세요.</p><ul>${matched.map((p) => `<li><a href="/support/${p.slug}/">${esc(p.title)}</a></li>`).join('')}</ul>` : '<p>대부분의 지원사업은 사업자등록증명, 국세·지방세 납세증명서, 4대보험 완납증명서, 매출 증빙, 중소기업·소상공인확인서를 요구합니다. 발급처와 유효기간을 먼저 확인하세요.</p>')
+    + `<ul><li><a href="/support/${APPLY_HUB.slug}/">정부지원사업 공통 제출서류 체크리스트와 발급처</a></li>${forms.map((f) => `<li><a href="${formUrl(f)}" target="_blank" rel="noopener">${esc(FORM_TITLES[f] || f)}</a> (무료 서식, 프리라이프폼)</li>`).join('')}</ul></section>`;
   const body = `<div class="bh-wrap gr-page">${crumbHtml([['홈', '/'], ['정부지원금', '/support/'], ['지원사업 공고', BASE], [g.title.length > 28 ? `${g.title.slice(0, 28)}…` : g.title, path]])}
   <article class="gr-detail">
     <header class="gr-dhead">
@@ -240,9 +251,10 @@ async function detailPage(env, request, id) {
     </tbody></table></section>
     ${g.summary ? `<section class="gr-box"><h2>사업 내용</h2>${nl2p(g.summary)}</section>` : ''}
     ${g.how_to ? `<section class="gr-box"><h2>신청 방법 · 제출 서류</h2>${nl2p(g.how_to)}</section>` : ''}
+    ${applyBox}
     <section class="gr-box gr-check"><h2>신청 전 확인할 것</h2><ul>
       <li>원문 공고의 <b>지원 제외 대상</b>(휴·폐업, 세금 체납, 중복 수혜 등)에 해당하지 않는지 먼저 봅니다.</li>
-      <li>사업자등록증명·부가세 과세표준증명·4대보험 가입자 명부 등 기본 서류는 홈택스·정부24에서 미리 발급해 둡니다.</li>
+      <li>사업자등록증명·부가세 과세표준증명·4대보험 가입자 명부 등 기본 서류는 홈택스·정부24에서 미리 발급해 둡니다(<a href="/support/${APPLY_HUB.slug}/">서류별 발급처·유효기간</a>).</li>
       <li>마감일 당일은 접수 시스템이 몰리니 하루 이틀 먼저 제출하고, 예산 소진 시 조기 마감될 수 있습니다.</li>
       ${g.field === '금융' ? '<li>정책자금은 신용점수·업력·매출 기준과 보증 심사가 있습니다. <a href="/support/policy-fund-rejection-reasons/">거절되는 이유</a>를 먼저 확인하세요.</li>' : ''}
       ${g.field === '창업' ? '<li>예비창업자 공고는 신청일 기준 사업자등록이 없어야 하는 경우가 많습니다. 등록 시점을 공고와 맞추세요.</li>' : ''}

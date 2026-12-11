@@ -1,4 +1,5 @@
 // 44개 글 + 관련도 기반 연관 글 추천 + 검증된 유튜브 영상 임베드(34개), 2026-09-12
+import { applyArticles } from './apply-guides.mjs';
 export const articles = [
   {
     "title": "개인사업자 등록 절차와 필요서류",
@@ -3442,3 +3443,6 @@ export const articles = [
     "publishDate": "2026-12-11"
   }
 ];
+
+// 지원사업별 신청 방법·준비 서류 가이드(2026-12-11, data/apply-guides.mjs)
+articles.push(...applyArticles);
