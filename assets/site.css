@@ -2309,3 +2309,11 @@ td a { text-decoration: underline; text-underline-offset: 3px; font-weight: 600;
 
 .mz-trend-list .c.down{color:#1d4ed8}
 
+
+/* 서식 작성 가이드 (data/form-guides) */
+.bh-table { width: 100%; border-collapse: collapse; font-size: 14.5px; line-height: 1.5; }
+.bh-table th, .bh-table td { border: 1px solid var(--bh-soft, #e5e7eb); padding: 8px 10px; text-align: left; vertical-align: top; }
+.bh-table th { background: #f6f7f9; font-weight: 700; white-space: nowrap; }
+.bh-faq { border-bottom: 1px solid var(--bh-soft, #e5e7eb); padding: 10px 0; }
+.bh-faq summary { cursor: pointer; font-weight: 700; line-height: 1.5; }
+.bh-faq p { margin: 8px 0 0; line-height: 1.7; }

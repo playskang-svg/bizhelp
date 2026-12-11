@@ -3,6 +3,7 @@ import { layout, breadcrumbLd, icon } from '../templates.mjs';
 import { site } from '../../site.config.mjs';
 import { forms, FORM_CATS, OFFICIAL } from '../../data/forms.mjs';
 import { previewHtml, fileExt } from './render.mjs';
+import { formGuides } from '../../data/form-guides/index.mjs';
 
 // 영수증 정리 도우미(저장소 playskang-svg/receipt). scripts/sync-receipt-app.mjs 가 /receipt/ 로 빌드해 넣는다
 const RECEIPT_APP = '/receipt/';
@@ -88,8 +89,25 @@ export function formsIndexPage() {
   });
 }
 
+function guideHtml(g) {
+  if (!g) return '';
+  const sec = (s) => `<section class="bh-card"><div class="bh-card-h"><h2>${esc(s.h)}</h2></div>
+      ${(s.p || []).map((t) => `<p>${esc(t)}</p>`).join('')}
+      ${s.ul?.length ? `<ul class="bh-ftips">${s.ul.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+      ${s.table ? `<div class="fp-scroll"><table class="bh-table"><thead><tr>${s.table.head.map((t) => `<th>${esc(t)}</th>`).join('')}</tr></thead><tbody>${s.table.rows.map((r) => `<tr>${r.map((t) => `<td>${esc(t)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}
+    </section>`;
+  const faq = g.faq?.length
+    ? `<section class="bh-card"><div class="bh-card-h"><h2>자주 묻는 질문</h2></div>${g.faq.map((x) => `<details class="bh-faq"><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join('')}</section>`
+    : '';
+  const links = g.links?.length
+    ? `<section class="bh-card"><div class="bh-card-h"><h2>함께 보면 좋은 가이드</h2></div><div class="bh-tiles">${g.links.map((l) => `<a class="bh-tile" href="${esc(l.href)}"><b>${esc(l.label)}</b></a>`).join('')}</div></section>`
+    : '';
+  return (g.sections || []).map(sec).join('') + faq + links;
+}
+
 export function formPage(f) {
   const cat = catOf(f.cat);
+  const g = formGuides[f.slug];
   const related = forms.filter((x) => x.cat === f.cat && x.slug !== f.slug).slice(0, 6);
   const official = f.official?.length
     ? `<section class="bh-card"><div class="bh-card-h"><span class="bh-ci">${icon('doc', 17)}</span><h2>정부 공식 서식·신고처</h2></div>
@@ -99,7 +117,7 @@ export function formPage(f) {
     <nav class="bh-crumb" aria-label="현재 위치"><a href="/">홈</a> › <a href="/forms/">서식 자료실</a> › <a href="/forms/#${cat.slug}">${cat.label}</a></nav>
     <section class="bh-card">
       <h1 class="bh-title">${esc(f.title)}</h1>
-      <p class="bh-sub" style="margin:4px 0 16px">${esc(f.desc)}</p>
+      <p class="bh-sub" style="margin:4px 0 16px">${esc(g?.intro || f.desc)}</p>${g?.updated ? `<p class="bh-hint">내용 기준일 ${esc(g.updated)}</p>` : ''}
       <div class="bh-chips bh-fact">
         <a class="bh-btn accent" href="${fileUrl(f)}" download="${esc(fileName(f))}">${icon('download', 18)} ${extLabel(f)} 받기</a>
         <button type="button" class="bh-btn ghost" data-bh-print>${icon('print', 18)} 인쇄 · PDF 저장</button>
@@ -114,6 +132,7 @@ export function formPage(f) {
       <div class="bh-card-h"><h2>미리보기</h2><span class="bh-more">받는 파일과 같은 구성</span></div>
       <div class="fp-scroll" data-bh-paper>${previewHtml(f)}</div>
     </section>
+    ${guideHtml(g)}
     ${official}
     <section class="bh-card">
       <div class="bh-card-h"><h2>${cat.label} 서식 더 보기</h2><a class="bh-more" href="/forms/#${cat.slug}">전체 ›</a></div>
@@ -122,8 +141,8 @@ export function formPage(f) {
     ${DISCLAIMER}
   </div></div>`;
   return layout({
-    title: `${f.title} 양식 무료 다운로드 (${extLabel(f)}) | ${site.name}`,
-    description: `${f.desc}. 비즈헬프가 만든 ${f.docTitle || f.title} 서식을 ${extLabel(f)} 파일로 무료로 받거나 바로 인쇄해 PDF로 저장하세요.`,
+    title: g?.title ? `${g.title} | ${site.name}` : `${f.title} 양식 무료 다운로드 (${extLabel(f)}) | ${site.name}`,
+    description: g?.description || `${f.desc}. 비즈헬프가 만든 ${f.docTitle || f.title} 서식을 ${extLabel(f)} 파일로 무료로 받거나 바로 인쇄해 PDF로 저장하세요.`,
     path: `/forms/${f.slug}/`,
     body,
     jsonLd: [breadcrumbLd([{ name: '홈', path: '/' }, { name: '서식 자료실', path: '/forms/' }, { name: f.title, path: `/forms/${f.slug}/` }])],
