@@ -23,7 +23,7 @@ export const SOLVE_H2 = ['어떤 문제인가', '왜 생기나', '이렇게 해�
 // 과장·낚시 낱말(본문·제목·dek). '최고 5억 원'처럼 법정 상한을 말하는 '최고'는 허용하고 '최고의·최고로'만 막는다.
 export const BANNED = ['무조건', '100%', '최고의', '최고로', '역대급', '대박', '완벽하게', '확실하게 돈', '누구나 받', '절대 손해'];
 // 공식 출처: 정부·공공기관 도메인
-const OFFICIAL_OR = ['nhis.or.kr', 'nps.or.kr', 'semas.or.kr', 'kosmes.or.kr', 'kodit.co.kr', 'koreg.or.kr', 'klac.or.kr', 'kca.go.kr', 'kofair.or.kr', 'comwel.or.kr', '4insure.or.kr', 'kbiz.or.kr', 'sbiz.or.kr', 'noranumbrella.kr', 'kibo.or.kr', 'kosbi.re.kr'];
+const OFFICIAL_OR = ['nhis.or.kr', 'nps.or.kr', 'semas.or.kr', 'kosmes.or.kr', 'kodit.co.kr', 'koreg.or.kr', 'klac.or.kr', 'kca.go.kr', 'kofair.or.kr', 'comwel.or.kr', '4insure.or.kr', 'kbiz.or.kr', 'sbiz.or.kr', 'noranumbrella.kr', 'kibo.or.kr', 'kosbi.re.kr', 'energy.or.kr', 'energyv.or.kr'];
 export function isOfficial(u) {
   let h = '';
   try { h = new URL(String(u)).hostname.toLowerCase(); } catch { return false; }
