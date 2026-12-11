@@ -9,6 +9,11 @@ import { researchPage, handleResearchApi, serveMagImage, researchCron, researchT
 import { trafficRoute } from './src/admin/traffic.mjs';
 import { magRoute, magHome, magSitemapEntries } from './src/mag/render.mjs';
 import { handleAskApi } from './src/mag/ask.mjs';
+import { grantsRoute, grantsBlock, grantsSitemapEntries } from './src/grants/render.mjs';
+import { grantsCron } from './src/grants/core.mjs';
+
+// 정부지원금 글 → 끼워 넣을 공고 분야
+const GRANT_FIELD = (slug) => (/rnd|tech/.test(slug) ? '기술' : /youth|startup|changup/.test(slug) ? '창업' : /fund|loan|credit/.test(slug) ? '금융' : /closure|insurance|restart/.test(slug) ? '경영' : /employ|hire|job/.test(slug) ? '인력' : '');
 
 const MONEY = new Set(MONEY_API_PATHS.map((p) => `/api/${p}`));
 
@@ -23,6 +28,22 @@ export default {
     if (pathname === '/api/mag/ask' || pathname === '/api/mag/ask/') return handleAskApi(request, env);
     const tr = await trafficRoute(request, env);
     if (tr) return tr;
+    if (pathname.startsWith('/support/grants')) {
+      const gr = await grantsRoute(request, env);
+      if (gr) return gr;
+    }
+    // 정부지원금 허브·글: 지금 신청할 수 있는 공고를 끼워 넣는다(D1 실패·빈 결과면 원본 그대로)
+    if (pathname === '/support/' || /^\/support\/[a-z0-9-]+\/$/.test(pathname)) {
+      const res = await site.fetch(request, env, ctx);
+      if (!res.ok || !(res.headers.get('content-type') || '').includes('text/html')) return res;
+      const hub = pathname === '/support/';
+      const block = await grantsBlock(env, hub ? { limit: 8, title: '마감 임박 정부 지원사업 공고' } : { field: GRANT_FIELD(pathname.split('/')[2]), limit: 5, title: '이 글과 함께 볼 진행 중인 지원사업' });
+      if (!block) return res;
+      const out = new HTMLRewriter().on(hub ? '.category-banner' : '.article-body > .disclaimer', { element(e) { if (hub) e.after(block, { html: true }); else e.before(block, { html: true }); } }).transform(res);
+      const r2 = new Response(out.body, out);
+      r2.headers.set('cache-control', 'public, max-age=600');
+      return r2;
+    }
     const mg = await magRoute(request, env, ctx);
     if (mg) return mg;
     if (pathname === '/') return magHome(await site.fetch(request, env, ctx), env, request);
@@ -31,6 +52,7 @@ export default {
       if (!res.ok) return res;
       let extra = [];
       try { extra = await magSitemapEntries(env); } catch { /* D1 실패면 정적 사이트맵만 */ }
+      try { extra = extra.concat(await grantsSitemapEntries(env)); } catch { /* 공고 표가 없으면 건너뜀 */ }
       if (!extra.length) return res;
       const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;');
       const add = extra.map((e) => `<url><loc>${esc(e.loc)}</loc>${e.lastmod ? `<lastmod>${esc(e.lastmod)}</lastmod>` : ''}</url>`).join('');
@@ -71,8 +93,10 @@ export default {
     return site.fetch(request, env, ctx);
   },
   // 매시 정각: 이슈 수집(장부 갱신, AI 호출 없음) / 매일 09:10 KST(00:10 UTC): 네이버 트렌드
+  // 매시 20분: 정부 지원사업 공고 수집(기업마당·K-Startup, KST 03시대에 보조금24 전체)
   async scheduled(event, env, ctx) {
-    if (event.cron === '10 0 * * *') ctx.waitUntil(researchTrendCron(env));
+    if (event.cron === '20 * * * *') ctx.waitUntil(grantsCron(env));
+    else if (event.cron === '10 0 * * *') ctx.waitUntil(researchTrendCron(env));
     else ctx.waitUntil(researchCron(env));
   },
 };

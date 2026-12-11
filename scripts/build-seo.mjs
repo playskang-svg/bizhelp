@@ -45,6 +45,7 @@ export function buildSeo() {
   const tools = toolPaths.map((p) => [p, metaOf(p)]).filter(([, m]) => m);
   if (tools.length) {
     out.push('## 계산기·조회·자료실');
+    out.push('- [정부 지원사업 공고 모음](https://bizhelp.kr/support/grants/): 기업마당·K-Startup·보조금24 공식 API로 매시간 모은 정부 지원사업 공고(마감 임박순, 공고별 신청 기간·대상·방법·원문 링크)');
     out.push('');
     for (const [p, m] of tools) out.push(line(p, m.title, m.desc));
     out.push('');

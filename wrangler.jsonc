@@ -23,7 +23,7 @@
     { "binding": "BIZDB", "database_name": "bizhelp-biz", "database_id": "fd39231f-463f-408a-878b-c620a44f05cc" }
   ],
   // 매거진 수집: 매시 이슈 수집, 매일 09:10 KST 네이버 트렌드
-  "triggers": { "crons": ["0 * * * *", "10 0 * * *"] },
+  "triggers": { "crons": ["0 * * * *", "10 0 * * *", "20 * * * *"] },
   "observability": {
     "enabled": true
   }
