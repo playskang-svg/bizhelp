@@ -3,6 +3,7 @@
 // 기사 데이터: D1 env.BIZDB mag_articles(status='published'). 글이 적을 때는 기존 실무 가이드(guides.json)로 같은 틀을 채운다.
 import { esc, MAG_CATS, MAG_TOP, INDUSTRIES, PRODUCTS, CAT_ALIAS, KINDS, catOf, topOf, inTop, subsOf, kindBadge, askBand, askAfter, toolsFor, toolBox, catArt, frontBlock, sectionBlock, featCard, leadCard, itemListLd, industryTiles, productTiles } from './cards.mjs';
 import { isAdmin } from '../admin/auth.mjs';
+import { isoKst, robotsFull, keywordsOf, citationsOf, orgRef, editorRef, EDITOR } from '../seo.mjs';
 
 const SITE = 'https://bizhelp.kr';
 let SHELL = null;
@@ -20,11 +21,11 @@ async function guides(env, request) {
 
 const ldScript = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 
-function render(tpl, { title, desc, path, og, robots = 'index, follow', head = '', body }) {
+function render(tpl, { title, desc, path, og, robots = 'index, follow', head = '', body, ogType = 'website' }) {
   const t = esc(title); const d = esc(desc || '');
   return tpl
     .replaceAll('__MAG_TITLE__', t).replaceAll('__MAG_DESC__', d).replaceAll('__MAG_PATH__', path)
-    .replaceAll('__MAG_OG__', og || `${SITE}/assets/images/hero-business-korean.webp`).replaceAll('__MAG_ROBOTS__', robots)
+    .replaceAll('__MAG_OG__', og || `${SITE}/assets/images/hero-business-korean.webp`).replaceAll('__MAG_ROBOTS__', robotsFull(robots)).replaceAll('__MAG_OGTYPE__', ogType)
     .replace('<!--MAG_HEAD-->', head).replace('<!--MAG_BODY-->', body);
 }
 
@@ -206,13 +207,24 @@ async function article(tpl, env, request, slug, url) {
   ${rel.length + relG.length ? `<section class="mz-related"><h2>함께 읽으면 좋은 글</h2><div class="mz-rel">${[...rel, ...relG].slice(0, 3).map(featCard).join('')}</div></section>` : ''}
 </article>`;
   const ogImg = it.img ? (it.img.startsWith('http') ? it.img : `${SITE}${it.img}`) : undefined;
+  const pubAt = r.published_at || r.created_at || '';
+  const modAt = r.updated_at || pubAt;
+  const tags = keywordsOf(r.title, it.keywords || [], [cat.full || cat.label]);
+  const cites = citationsOf(sources);
   const ld = [
-    { '@context': 'https://schema.org', '@type': 'Article', headline: r.title, description: r.dek || '', datePublished: r.published_at || r.created_at, dateModified: r.updated_at || r.published_at, inLanguage: 'ko-KR', mainEntityOfPage: `${SITE}${path}`, articleSection: cat.full || cat.label, keywords: it.keywords.join(', '), ...(ogImg ? { image: [ogImg] } : {}), author: { '@type': 'Organization', name: '비즈헬프 편집팀', url: `${SITE}/about/` }, publisher: { '@type': 'Organization', name: '비즈헬프', url: SITE }, citation: sources.filter((s) => s.url).map((s) => s.url) },
+    { '@context': 'https://schema.org', '@type': 'Article', '@id': `${SITE}${path}#article`, headline: r.title, description: r.dek || '', datePublished: isoKst(pubAt), dateModified: isoKst(modAt), inLanguage: 'ko-KR', mainEntityOfPage: { '@type': 'WebPage', '@id': `${SITE}${path}` }, isPartOf: { '@id': `${SITE}/#website` }, articleSection: cat.full || cat.label, keywords: tags.join(', '), ...(ogImg ? { image: [{ '@type': 'ImageObject', url: ogImg, ...(r.hero_alt ? { caption: r.hero_alt } : {}) }], thumbnailUrl: ogImg } : {}), isAccessibleForFree: true, author: editorRef(), publisher: orgRef(), ...(cites.length ? { citation: cites } : {}), speakable: { '@type': 'SpeakableSpecification', cssSelector: ['.mz-a-head h1', '.mz-a-head .mz-dek'] } },
     crumbLd(crumbs),
     ...(faq.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : []),
   ];
-  const head = ld.map(ldScript).join('') + `<meta property="article:published_time" content="${esc(r.published_at || '')}" /><meta property="article:modified_time" content="${esc(r.updated_at || '')}" />`;
-  return page(render(tpl, { title: `${r.title} | 비즈헬프`, desc: r.dek || r.title, path, og: ogImg, robots: preview && r.status !== 'published' ? 'noindex, nofollow' : 'index, follow', head, body }), 200, preview ? { 'cache-control': 'no-store' } : {});
+  const head = ld.map(ldScript).join('') + [
+    pubAt ? `<meta property="article:published_time" content="${esc(isoKst(pubAt))}" />` : '',
+    modAt ? `<meta property="article:modified_time" content="${esc(isoKst(modAt))}" /><meta property="og:updated_time" content="${esc(isoKst(modAt))}" />` : '',
+    `<meta property="article:section" content="${esc(cat.full || cat.label)}" />`,
+    `<meta property="article:author" content="${SITE}/about/" />`,
+    ...tags.slice(0, 8).map((t) => `<meta property="article:tag" content="${esc(t)}" />`),
+    `<meta name="author" content="${EDITOR}" />`,
+  ].join('');
+  return page(render(tpl, { ogType: 'article', title: `${r.title} | 비즈헬프`, desc: r.dek || r.title, path, og: ogImg, robots: preview && r.status !== 'published' ? 'noindex, nofollow' : 'index, follow', head, body }), 200, preview ? { 'cache-control': 'no-store' } : {});
 }
 
 // ---------- 고민 올리기 /mag/ask/ ----------

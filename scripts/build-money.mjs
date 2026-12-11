@@ -8,6 +8,51 @@ import { renderPage } from '../src/money/pages.js';
 import { GUIDES } from '../src/money/guides.generated.js';
 import { layout, breadcrumbLd } from '../src/templates.mjs';
 import { site } from '../site.config.mjs';
+import { keywordsOf, citationsOf, orgRef, editorRef } from '../src/seo.mjs';
+
+// 세금 블로그(/guide/) 글의 Article 구조화 데이터: 주소는 이 사이트 주소(끝 슬래시 포함)로, 출처는 citation 으로 넣는다
+// 계산기·조회 화면: 무료 웹 도구(WebApplication)로 알린다
+function appLd(to, title, description) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: String(title).replace(/\s*\|\s*[^|]+$/, ''),
+    url: `${site.url}${to}`,
+    description,
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Web',
+    browserRequirements: 'Requires JavaScript',
+    inLanguage: 'ko-KR',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'KRW' },
+    publisher: { '@id': `${site.url}/#organization` },
+  };
+}
+
+function guideLd(from, to, title, description) {
+  const g = GUIDES.find((x) => `/guide/${x.slug}` === from);
+  const url = `${site.url}${to}`;
+  const cites = citationsOf(g?.sources || []);
+  const ld = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    '@id': `${url}#article`,
+    headline: String(title).replace(/\s*\|\s*[^|]+$/, ''),
+    description,
+    inLanguage: 'ko-KR',
+    articleSection: g?.category || '세금',
+    keywords: keywordsOf(String(title).replace(/\s*\|\s*[^|]+$/, ''), [], [g?.category].filter(Boolean)).join(', '),
+    image: [`${site.url}/assets/images/hero-business-korean.webp`],
+    isAccessibleForFree: true,
+    author: editorRef(),
+    publisher: orgRef(),
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    isPartOf: { '@id': `${site.url}/#website` },
+    ...(cites.length ? { citation: cites } : {}),
+    speakable: { '@type': 'SpeakableSpecification', cssSelector: ['.mp h1', '.mp .prose > p:first-of-type'] },
+  };
+  return ld;
+}
 
 // [money 경로, bizhelp 경로, 빵부스러기 이름]
 export const ROUTES = [
@@ -130,14 +175,15 @@ export async function buildMoney({ root, dist }) {
     const appLegal = from === '/terms' || from === '/privacy';
     const noindex = appLegal || /<meta name="robots" content="noindex/.test(html);
     const main = rewriteHtml(rebrand(pick(html, /<main id="main">([\s\S]*)<\/main>/)));
-    const articleLd = from.startsWith('/guide/') ? pick(html, /(<script type="application\/ld\+json">\{"@context":"https:\/\/schema.org","@type":"Article"[\s\S]*?<\/script>)/) : '';
+    const isGuide = from.startsWith('/guide/');
     const page = layout({
       title: appLegal ? `${crumb} | ${site.name}` : title,
       description,
       path: to,
       robots: noindex ? 'noindex, nofollow' : 'index, follow',
-      extraHead: `<link rel="stylesheet" href="/m/site.css" />${rewriteHtml(rebrand(articleLd))}`,
-      jsonLd: crumb ? [breadcrumbLd([{ name: '홈', path: '/' }, ...(from.startsWith('/guide/') ? [{ name: '세금 블로그', path: '/guide/' }] : []), { name: crumb, path: to }])] : [],
+      extraHead: `<link rel="stylesheet" href="/m/site.css" />`,
+      ...(isGuide ? { ogType: 'article' } : {}),
+      jsonLd: [...(isGuide && !noindex ? [guideLd(from, to, title, description)] : []), ...(!noindex && (to.startsWith('/tools/') || to === '/lookup/') ? [appLd(to, title, description)] : []), ...(crumb ? [breadcrumbLd([{ name: '홈', path: '/' }, ...(from.startsWith('/guide/') ? [{ name: '세금 블로그', path: '/guide/' }] : []), { name: crumb, path: to }])] : [])],
       body: `<div class="mp">${main}</div>\n<script type="module" src="/m/js/site.js"></script>`,
     });
     write(path.join(to, 'index.html'), page);

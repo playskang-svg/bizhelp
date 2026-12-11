@@ -10,6 +10,7 @@ import { startTools } from '../data/start-tools.mjs';
 import { buildMoney } from './build-money.mjs';
 import { buildForms } from './build-forms.mjs';
 import { buildConvert } from './build-convert.mjs';
+import { buildSeo } from './build-seo.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(root, 'dist');
@@ -80,4 +81,6 @@ if (fs.existsSync(smPath)) {
   if (add) fs.writeFileSync(smPath, sm.replace('</urlset>', `${add}</urlset>`));
 }
 
+const seo = buildSeo();
+console.log(`llms.txt ${seo.llmsLines}줄(도구 ${seo.tools}개) 생성`);
 console.log(`포털·간편회계 페이지 ${pages.length}개(색인 대상) + js/portal.js·m/ 자원 생성`);

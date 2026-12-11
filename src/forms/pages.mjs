@@ -145,6 +145,25 @@ export function formPage(f) {
     description: g?.description || `${f.desc}. 비즈헬프가 만든 ${f.docTitle || f.title} 서식을 ${extLabel(f)} 파일로 무료로 받거나 바로 인쇄해 PDF로 저장하세요.`,
     path: `/forms/${f.slug}/`,
     body,
-    jsonLd: [breadcrumbLd([{ name: '홈', path: '/' }, { name: '서식 자료실', path: '/forms/' }, { name: f.title, path: `/forms/${f.slug}/` }])],
+    jsonLd: [
+      breadcrumbLd([{ name: '홈', path: '/' }, { name: '서식 자료실', path: '/forms/' }, { name: f.title, path: `/forms/${f.slug}/` }]),
+      // 내려받는 서식 파일 자체(무료 문서) + 작성 가이드의 자주 묻는 질문
+      {
+        '@context': 'https://schema.org',
+        '@type': 'DigitalDocument',
+        name: f.docTitle || f.title,
+        description: g?.intro || f.desc,
+        url: `${site.url}/forms/${f.slug}/`,
+        encodingFormat: ({ docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', hwpx: 'application/hwp+zip', pdf: 'application/pdf' })[fileExt(f)] || extLabel(f),
+        inLanguage: 'ko-KR',
+        isAccessibleForFree: true,
+        ...(g?.updated && /^\d{4}-\d{2}-\d{2}$/.test(g.updated) ? { dateModified: `${g.updated}T00:00:00+09:00` } : {}),
+        publisher: { '@id': `${site.url}/#organization` },
+        associatedMedia: { '@type': 'MediaObject', contentUrl: `${site.url}${fileUrl(f)}`, name: fileName(f) },
+      },
+      ...(g?.faq?.length
+        ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: g.faq.map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })) }]
+        : []),
+    ],
   });
 }

@@ -13,6 +13,7 @@ import { startTools, POPULAR_CODES, START_CHECKED } from '../data/start-tools.mj
 import { GUIDES as MONEY_GUIDES } from './money/guides.generated.js';
 import { forms as FORMS } from '../data/forms.mjs';
 import { NEWSPIC_CATS } from '../data/newspic.mjs';
+import { isoKst, robotsFull, keywordsOf, citationsOf, textLen, orgRef, editorRef, LOGO_URL, EDITOR } from './seo.mjs';
 import { MAG_TOP, MAG_CATS, GUIDE_TO_MAG, catOf, frontBlock, sectionBlock, industryTiles, productTiles, itemListLd, trendBlock, askBand } from './mag/cards.mjs';
 
 const LANDING_URL = 'https://m.bizhelp.kr';
@@ -159,7 +160,10 @@ function organizationLd() {
     '@id': `${site.url}/#organization`,
     name: site.name,
     url: site.url,
-    logo: `${site.url}/favicon.svg`,
+    logo: { '@type': 'ImageObject', url: LOGO_URL, width: 512, height: 512 },
+    description: site.description,
+    areaServed: 'KR',
+    knowsLanguage: 'ko',
   };
 }
 
@@ -201,25 +205,59 @@ export function metaDescOf(a) {
   return out || m;
 }
 
+// 글 검색어: 제목 덩어리 + 카테고리 (article.keywords 가 있으면 그것을 앞에 둔다)
+function articleKeywords(category, article) {
+  return keywordsOf(article.title, Array.isArray(article.keywords) ? article.keywords : [], [category.label]);
+}
+
+// Article 구조화 데이터: 검색(구글·네이버) 리치 결과 + AI 답변 엔진이 인용할 근거(citation)·요약 위치(speakable)를 함께 준다
 function articleLd({ category, article, featuredImg }) {
+  const url = `${site.url}/${category.slug}/${article.slug}/`;
+  const images = [];
+  if (ogCards[article.slug]) images.push({ '@type': 'ImageObject', url: `${site.url}${ogCards[article.slug]}`, width: 1200, height: 630 });
+  if (featuredImg) images.push({ '@type': 'ImageObject', url: `${site.url}${featuredImg}`, width: 800, height: 446, caption: article.title });
+  const cites = citationsOf(article.sources);
   return {
     '@context': 'https://schema.org',
     '@type': 'Article',
+    '@id': `${url}#article`,
     headline: article.title,
     description: metaDescOf(article),
-    image: featuredImg ? [`${site.url}${featuredImg}`] : undefined,
+    abstract: String(article.summary || '').replace(/<[^>]+>/g, '').trim() || undefined,
+    image: images.length ? images : undefined,
+    thumbnailUrl: featuredImg ? `${site.url}${featuredImg}` : undefined,
     inLanguage: 'ko-KR',
-    datePublished: article.publishDate,
-    dateModified: article.updatedDate || article.publishDate,
+    datePublished: isoKst(article.publishDate),
+    dateModified: isoKst(article.updatedDate || article.publishDate),
     articleSection: category.label,
-    author: { '@id': `${site.url}/#organization` },
-    publisher: { '@id': `${site.url}/#organization` },
-    mainEntityOfPage: `${site.url}/${category.slug}/${article.slug}/`,
+    keywords: articleKeywords(category, article).join(', '),
+    wordCount: (article.sections || []).reduce((n, s) => n + textLen(s.bodyHtml), 0),
+    isAccessibleForFree: true,
+    author: editorRef(),
+    publisher: orgRef(),
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    isPartOf: { '@id': `${site.url}/#website` },
+    citation: cites.length ? cites : undefined,
+    speakable: { '@type': 'SpeakableSpecification', cssSelector: ['.article-head h1', '.article-head .summary'] },
   };
 }
 
-function head({ title, description, path, ogImage, preloadImage, jsonLd = [], robots = 'index, follow', extraHead = '' }) {
+// ogType: 'website' | 'article' (매거진 틀은 '__MAG_OGTYPE__' 자리표시자)
+// articleMeta: { published, modified, section, tags[] } → article:* 메타(ISO 8601)
+function head({ title, description, path, ogImage, ogImageAlt, preloadImage, jsonLd = [], robots = 'index, follow', extraHead = '', ogType = 'website', articleMeta }) {
   const url = `${site.url}${path}`;
+  const attr = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  const artMeta = articleMeta
+    ? [
+        articleMeta.published ? `<meta property="article:published_time" content="${isoKst(articleMeta.published)}" />` : '',
+        articleMeta.modified ? `<meta property="article:modified_time" content="${isoKst(articleMeta.modified)}" />` : '',
+        articleMeta.modified ? `<meta property="og:updated_time" content="${isoKst(articleMeta.modified)}" />` : '',
+        articleMeta.section ? `<meta property="article:section" content="${attr(articleMeta.section)}" />` : '',
+        `<meta property="article:author" content="${site.url}/about/" />`,
+        ...(articleMeta.tags || []).slice(0, 8).map((t) => `<meta property="article:tag" content="${attr(t)}" />`),
+        `<meta name="author" content="${EDITOR}" />`,
+      ].filter(Boolean).join('\n')
+    : '';
   const graph = jsonLdScript({
     '@context': 'https://schema.org',
     '@graph': [organizationLd(), websiteLd()],
@@ -231,7 +269,7 @@ ${GA_SNIPPET}
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>${title}</title>
 <meta name="description" content="${description}" />
-<meta name="robots" content="${robots}" />
+<meta name="robots" content="${robotsFull(robots)}" />
 <meta name="naver-site-verification" content="${site.verification.naver}" />
 <meta name="google-site-verification" content="${site.verification.google}" />
 <meta name="google-site-verification" content="NxewoDIeoeRW7tbZ0MIIu-0BkmT1IA7R6QSMGMEP17o" />
@@ -240,14 +278,18 @@ ${GA_SNIPPET}
 <link rel="canonical" href="${url}" />
 <link rel="alternate" type="application/rss+xml" title="${site.name}" href="${site.url}/rss.xml" />
 <meta name="theme-color" content="${site.themeColor}" />
-<meta property="og:type" content="website" />
+<meta property="og:type" content="${ogType}" />
 <meta property="og:locale" content="ko_KR" />
 <meta property="og:site_name" content="${site.name}" />
 <meta property="og:title" content="${title}" />
 <meta property="og:description" content="${description}" />
 <meta property="og:url" content="${url}" />
 ${ogImage ? `<meta property="og:image" content="${ogImage}" />
+<meta property="og:image:alt" content="${attr(ogImageAlt || title)}" />
 <meta name="twitter:image" content="${ogImage}" />` : ''}
+<meta name="twitter:title" content="${title}" />
+<meta name="twitter:description" content="${description}" />
+${artMeta}
 ${ogImage?.includes('/assets/og/') ? `<meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />` : ''}
 <meta name="twitter:card" content="summary_large_image" />
@@ -345,10 +387,10 @@ function footer() {
 // 기사 읽기 화면용 한 줄 푸터
 const slimFooter = () => `<footer class="bh-slim-ft"><div class="bh-wrap">© 2026 ${site.name} · <a href="/about/">소개</a> · <a href="/privacy/">개인정보처리방침</a> · <a href="/terms/">이용약관</a></div></footer>`;
 
-export function layout({ title, description, path, body, ogImage, preloadImage, jsonLd, robots, extraHead, bodyClass = '', slim = false }) {
+export function layout({ title, description, path, body, ogImage, ogImageAlt, preloadImage, jsonLd, robots, extraHead, bodyClass = '', slim = false, ogType, articleMeta }) {
   return `<!doctype html>
 <html lang="${site.locale}">
-${head({ title, description, path, ogImage, preloadImage, jsonLd, robots, extraHead })}
+${head({ title, description, path, ogImage, ogImageAlt, preloadImage, jsonLd, robots, extraHead, ogType, articleMeta })}
 <body class="bh${bodyClass ? ` ${bodyClass}` : ''}">
 ${header(path)}
 ${body}
@@ -705,7 +747,7 @@ export function homePage() {
 
 // 매거진 SSR 틀: 워커가 /mag/ 화면을 그릴 때 헤더·푸터·스타일을 그대로 쓰도록 빌드 때 껍데기를 만든다
 export function magShellPage() {
-  return layout({ title: '__MAG_TITLE__', description: '__MAG_DESC__', path: '__MAG_PATH__', body: '<!--MAG_BODY-->', ogImage: '__MAG_OG__', robots: '__MAG_ROBOTS__', extraHead: '<!--MAG_HEAD-->', bodyClass: 'bh-reading mz-page' });
+  return layout({ title: '__MAG_TITLE__', description: '__MAG_DESC__', path: '__MAG_PATH__', body: '<!--MAG_BODY-->', ogImage: '__MAG_OG__', robots: '__MAG_ROBOTS__', ogType: '__MAG_OGTYPE__', extraHead: '<!--MAG_HEAD-->', bodyClass: 'bh-reading mz-page' });
 }
 
 // ---------- 사업자 상세 /biz/{번호} — 같은 화면을 Worker 가 번호별로 열고 portal.js 가 채움 ----------
@@ -1451,9 +1493,9 @@ export function articlePage({ category, article, related }) {
       ${snsCard[article.slug] ? `<p class="hook-line">💡 ${escapeHtml(snsCard[article.slug])}</p>` : ''}
       <p class="summary">${article.summary}</p>
       <div class="article-meta-row">
-        <span>발행일 ${fmtDate(article.publishDate)}</span>
-        ${article.updatedDate && article.updatedDate !== article.publishDate ? `<span>수정일 ${fmtDate(article.updatedDate)}</span>` : ''}
-        <span>비즈헬프 편집부</span>
+        <span>발행일 <time datetime="${isoKst(article.publishDate)}">${fmtDate(article.publishDate)}</time></span>
+        ${article.updatedDate && article.updatedDate !== article.publishDate ? `<span>수정일 <time datetime="${isoKst(article.updatedDate)}">${fmtDate(article.updatedDate)}</time></span>` : ''}
+        <span><a href="/about/" rel="author">비즈헬프 편집부</a></span>
       </div>
       ${shareBar(pageUrl, article.title)}
     </div>
@@ -1505,6 +1547,14 @@ export function articlePage({ category, article, related }) {
     path: `/${category.slug}/${article.slug}/`,
     body,
     ogImage: `${site.url}${ogCards[article.slug] || featuredImg}`,
+    ogImageAlt: article.title,
+    ogType: 'article',
+    articleMeta: {
+      published: article.publishDate,
+      modified: article.updatedDate || article.publishDate,
+      section: category.label,
+      tags: articleKeywords(category, article),
+    },
     preloadImage: featuredImg,
     jsonLd: [
       breadcrumbLd([

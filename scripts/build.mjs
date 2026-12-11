@@ -229,7 +229,9 @@ async function build() {
   await writeFile(path.join(dist, 'rss.xml'), rss, 'utf8');
 
   // robots.txt
-  const robots = `User-agent: *\nAllow: /\n\nUser-agent: Mediapartners-Google\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`;
+  // 검색·답변용 크롤러는 명시적으로 허용한다(학습용 크롤러 차단은 Cloudflare 관리형 robots 가 앞부분에 붙인다)
+  const searchBots = ['Googlebot', 'Bingbot', 'Yeti', 'Daumoa', 'OAI-SearchBot', 'ChatGPT-User', 'PerplexityBot', 'Perplexity-User', 'Claude-SearchBot', 'Claude-User', 'DuckAssistBot', 'Applebot'];
+  const robots = `User-agent: *\nAllow: /\n\n${searchBots.map((b) => `User-agent: ${b}`).join('\n')}\nAllow: /\n\nUser-agent: Mediapartners-Google\nAllow: /\n\n# AI 답변 엔진용 사이트 안내: ${site.url}/llms.txt\nSitemap: ${site.url}/sitemap.xml\n`;
   await writeFile(path.join(dist, 'robots.txt'), robots, 'utf8');
 
   // assets + public
