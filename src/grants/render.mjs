@@ -71,73 +71,134 @@ async function lastRun(env) {
   try { const r = await env.BIZDB.prepare('SELECT MAX(at) at FROM grants_runs WHERE note = \'\' OR note IS NULL').first(); return r?.at || ''; } catch { return ''; }
 }
 
-// ---------- 목록 ----------
-async function listPage(env, request, url) {
+// ---------- 검색 키워드 랜딩 (네이버 검색광고 월간 검색량 2026-12-11 확인) ----------
+// 분야·지역마다 실제로 검색되는 롱테일을 제목·H1에 쓴다. 괄호 안 숫자는 월간 검색량(PC+모바일)
+export const FIELD_LAND = {
+  금융: { slug: 'policy-fund', h1: '2027 소상공인·중소기업 정책자금 공고', kw: ['2027 소상공인 정책자금(310)', '중소기업 정책자금(3,460)', '개인사업자 정책자금(14,380)'], lead: '소상공인·중소기업 정책자금, 보증·이차보전, 경영안정자금처럼 돈을 빌려주거나 이자를 깎아 주는 공고' },
+  창업: { slug: 'startup', h1: '2027 창업지원사업 공고 — 청년창업지원금·예비창업패키지', kw: ['2027 청년창업지원금(1,230)', '청년창업지원금(9,380)', '예비창업패키지(5,070)', '창업지원사업(250)'], lead: '예비창업자·초기창업기업을 위한 창업지원금, 창업패키지, 입주·보육 공고' },
+  기술: { slug: 'tech', h1: '기술·R&D 지원사업 공고 — 스마트공장·혁신바우처', kw: ['스마트공장 지원사업(640)', '혁신바우처(1,240)', '스마트공장(1,690)'], lead: '스마트공장·공정자동화, R&D, 기술사업화 바우처, 인증·시험 지원 공고' },
+  인력: { slug: 'hiring', h1: '고용·인건비 지원사업 공고 — 청년 채용 지원금', kw: ['청년고용지원금(1,890)', '고용지원금(3,940)', '채용지원금(110)'], lead: '직원 채용 인건비, 청년 고용, 교육·훈련, 일자리 지원 공고' },
+  수출: { slug: 'export', h1: '수출지원사업 공고 — 수출바우처·해외전시회 지원', kw: ['수출바우처(15,200)', '수출지원사업(260)', '2027 수출바우처(140)'], lead: '수출바우처, 해외 전시회·박람회 참가, 해외 인증·물류비 지원 공고' },
+  내수: { slug: 'market', h1: '판로·마케팅 지원사업 공고 — 온라인 판로·박람회', kw: ['마케팅 지원사업(80)', '온라인 판로지원사업(30)'], lead: '온라인 쇼핑몰 입점, 라이브커머스, 박람회 참가 같은 국내 판로·마케팅 지원 공고' },
+  경영: { slug: 'management', h1: '소상공인 지원사업 공고 — 경영개선·스마트상점·컨설팅', kw: ['소상공인 지원사업(1,410)', '소상공인 스마트상점(3,340)', '2027 소상공인 지원금(460)'], lead: '소상공인 경영개선, 시설·스마트상점, 컨설팅, 폐업·재기 지원 공고' },
+};
+export const REGION_LAND = {
+  서울: { slug: 'seoul', name: '서울시', kw: ['서울시 소상공인 지원금(130)', '서울 청년창업지원금(320)'] },
+  부산: { slug: 'busan', name: '부산', kw: ['부산 지원금(350)', '부산 정책자금(160)'] },
+  대구: { slug: 'daegu', name: '대구', kw: ['대구 소상공인 지원금(260)'] },
+  인천: { slug: 'incheon', name: '인천', kw: ['인천 소상공인 지원금(310)', '인천 청년창업지원금(170)'] },
+  광주: { slug: 'gwangju', name: '광주', kw: ['광주 소상공인 지원금'] },
+  대전: { slug: 'daejeon', name: '대전', kw: ['대전 소상공인 지원금(700)'] },
+  울산: { slug: 'ulsan', name: '울산', kw: ['울산 정책자금(70)'] },
+  세종: { slug: 'sejong', name: '세종', kw: ['세종 소상공인 지원금'] },
+  경기: { slug: 'gyeonggi', name: '경기도', kw: ['경기도 지원금(1,280)', '경기도 소상공인 지원금(420)', '경기도 지원사업(290)'] },
+  강원: { slug: 'gangwon', name: '강원도', kw: ['강원도 소상공인 지원금'] },
+  충북: { slug: 'chungbuk', name: '충북', kw: ['충북 소상공인 지원금'] },
+  충남: { slug: 'chungnam', name: '충남', kw: ['충남 소상공인 지원금'] },
+  전북: { slug: 'jeonbuk', name: '전북', kw: ['전북 소상공인 지원금'] },
+  전남: { slug: 'jeonnam', name: '전남', kw: ['전남 소상공인 지원금'] },
+  경북: { slug: 'gyeongbuk', name: '경북', kw: ['경북 소상공인 지원금'] },
+  경남: { slug: 'gyeongnam', name: '경남', kw: ['경남 소상공인 지원금(50)'] },
+  제주: { slug: 'jeju', name: '제주', kw: ['제주 소상공인 지원금(140)'] },
+};
+const fieldPath = (f) => (FIELD_LAND[f] ? BASE + FIELD_LAND[f].slug + '/' : BASE + '?field=' + encodeURIComponent(f));
+const regionPath = (r) => BASE + 'region/' + REGION_LAND[r].slug + '/';
+export const grantsFieldPath = fieldPath;
+
+// ---------- 목록 (기본·분야 랜딩·지역 랜딩) ----------
+async function listPage(env, request, url, land = null) {
   const today = kstToday();
   const q = (url.searchParams.get('q') || '').trim().slice(0, 40);
-  const field = FIELDS.includes(url.searchParams.get('field')) ? url.searchParams.get('field') : '';
-  const region = REGIONS.includes(url.searchParams.get('region')) ? url.searchParams.get('region') : '';
+  const field = land?.kind === 'field' ? land.key : FIELDS.includes(url.searchParams.get('field')) ? url.searchParams.get('field') : '';
+  const region = land?.kind === 'region' ? land.key : REGIONS.includes(url.searchParams.get('region')) ? url.searchParams.get('region') : '';
   const src = SRC[url.searchParams.get('src')] ? url.searchParams.get('src') : '';
   const sort = url.searchParams.get('sort') === 'new' ? 'new' : 'deadline';
   const page = Math.max(1, Math.min(50, parseInt(url.searchParams.get('page') || '1', 10) || 1));
-  const filtered = !!(q || field || region || src || sort === 'new' || page > 1);
+  const extra = !!(q || src || sort === 'new' || page > 1 || (!land && (field || region)));
+  const showTop = !extra;
 
   const where = [OPEN]; const binds = [today];
-  if (!src) where.push("source != 'gov24'"); else { where.push(`source = ?${binds.length + 1}`); binds.push(src); }
-  if (field) { where.push(`field = ?${binds.length + 1}`); binds.push(field); }
-  if (region) { where.push(`(region LIKE ?${binds.length + 1} OR region = '전국')`); binds.push(`%${region}%`); }
-  if (q) { where.push(`(title LIKE ?${binds.length + 1} OR org LIKE ?${binds.length + 1} OR target LIKE ?${binds.length + 1})`); binds.push(`%${q}%`); }
-  const order = sort === 'new' ? 'first_seen DESC, posted_at DESC' : "CASE WHEN end_date IS NULL THEN 1 ELSE 0 END, end_date ASC, first_seen DESC";
+  if (!src) where.push("source != 'gov24'"); else { where.push('source = ?' + (binds.length + 1)); binds.push(src); }
+  if (field) { where.push('field = ?' + (binds.length + 1)); binds.push(field); }
+  // 지역 랜딩은 그 지역 공고만(전국 공고는 따로 안내), 검색 필터의 지역은 전국 포함
+  if (region) { where.push(land?.kind === 'region' ? '(region LIKE ?' + (binds.length + 1) + ')' : '(region LIKE ?' + (binds.length + 1) + " OR region = '전국')"); binds.push('%' + region + '%'); }
+  if (q) { const n = binds.length + 1; where.push('(title LIKE ?' + n + ' OR org LIKE ?' + n + ' OR target LIKE ?' + n + ')'); binds.push('%' + q + '%'); }
+  const order = sort === 'new' ? 'first_seen DESC, posted_at DESC' : 'CASE WHEN end_date IS NULL THEN 1 ELSE 0 END, end_date ASC, first_seen DESC';
   const per = 30;
-  const cols = 'id, source, title, org, exec_org, field, region, period_text, start_date, end_date, first_seen';
-  let rows = []; let total = 0; let hot = []; let fresh = []; let counts = {};
+  const cols = 'id, source, title, org, exec_org, field, region, period_text, start_date, end_date, first_seen, posted_at';
+  const W = where.join(' AND ');
+  let rows = []; let total = 0; let hot = []; let fresh = []; let counts = {}; let topOrgs = []; let dated = 0;
   try {
-    const W = where.join(' AND ');
-    total = (await env.BIZDB.prepare(`SELECT COUNT(*) n FROM grants WHERE ${W}`).bind(...binds).first())?.n || 0;
-    rows = (await env.BIZDB.prepare(`SELECT ${cols} FROM grants WHERE ${W} ORDER BY ${order} LIMIT ${per} OFFSET ${(page - 1) * per}`).bind(...binds).all()).results || [];
-    if (!filtered) {
-      const week = new Date(Date.parse(`${today}T00:00:00Z`) + 7 * 864e5).toISOString().slice(0, 10);
-      hot = (await env.BIZDB.prepare(`SELECT ${cols} FROM grants WHERE end_date >= ?1 AND end_date <= ?2 AND source != 'gov24' ORDER BY end_date ASC LIMIT 8`).bind(today, week).all()).results || [];
-      const since = kstNow(new Date(Date.now() - 7 * 864e5));
-      fresh = (await env.BIZDB.prepare(`SELECT ${cols} FROM grants WHERE ${OPEN} AND source != 'gov24' AND COALESCE(posted_at, substr(first_seen,1,10)) >= ?2 ORDER BY COALESCE(posted_at, first_seen) DESC LIMIT 8`).bind(today, since.slice(0, 10)).all()).results || [];
-      const cr = (await env.BIZDB.prepare(`SELECT source, COUNT(*) n FROM grants WHERE ${OPEN} GROUP BY source`).bind(today).all()).results || [];
+    total = (await env.BIZDB.prepare('SELECT COUNT(*) n FROM grants WHERE ' + W).bind(...binds).first())?.n || 0;
+    rows = (await env.BIZDB.prepare('SELECT ' + cols + ' FROM grants WHERE ' + W + ' ORDER BY ' + order + ' LIMIT ' + per + ' OFFSET ' + (page - 1) * per).bind(...binds).all()).results || [];
+    if (showTop) {
+      const week = new Date(Date.parse(today + 'T00:00:00Z') + 7 * 864e5).toISOString().slice(0, 10);
+      hot = (await env.BIZDB.prepare('SELECT ' + cols + ' FROM grants WHERE ' + W + ' AND end_date IS NOT NULL AND end_date <= ?' + (binds.length + 1) + ' ORDER BY end_date ASC LIMIT 8').bind(...binds, week).all()).results || [];
+      const since = kstNow(new Date(Date.now() - 7 * 864e5)).slice(0, 10);
+      fresh = (await env.BIZDB.prepare('SELECT ' + cols + ' FROM grants WHERE ' + W + ' AND COALESCE(posted_at, substr(first_seen,1,10)) >= ?' + (binds.length + 1) + ' ORDER BY COALESCE(posted_at, first_seen) DESC LIMIT 8').bind(...binds, since).all()).results || [];
+      dated = (await env.BIZDB.prepare('SELECT COUNT(*) n FROM grants WHERE ' + W + ' AND end_date IS NOT NULL').bind(...binds).first())?.n || 0;
+      if (land) topOrgs = (await env.BIZDB.prepare('SELECT org, COUNT(*) n FROM grants WHERE ' + W + " AND org != '' GROUP BY org ORDER BY n DESC LIMIT 5").bind(...binds).all()).results || [];
+      const cr = (await env.BIZDB.prepare('SELECT source, COUNT(*) n FROM grants WHERE ' + OPEN + ' GROUP BY source').bind(today).all()).results || [];
       counts = Object.fromEntries(cr.map((r) => [r.source, r.n]));
     }
   } catch { /* 표가 아직 없으면 빈 화면 */ }
   const at = await lastRun(env);
+  const n = (x) => Number(x || 0).toLocaleString('ko-KR');
 
-  const qs = (o) => { const p = new URLSearchParams(); const v = { q, field, region, src, sort, ...o }; for (const [k, x] of Object.entries(v)) if (x && !(k === 'sort' && x === 'deadline') && !(k === 'page' && x === 1)) p.set(k, x); const s = p.toString(); return s ? `${BASE}?${s}` : BASE; };
-  const chips = ['', ...FIELDS].map((f) => `<a class="gr-chip${f === field ? ' on' : ''}" href="${qs({ field: f, page: 1 })}">${f || '전체'}</a>`).join('');
-  const form = `<form class="gr-filter" method="get" action="${BASE}" role="search">
-    <input type="search" name="q" value="${esc(q)}" placeholder="사업명·기관·대상 검색 (예: 청년, 스마트상점, 수출바우처)" aria-label="지원사업 검색" />
-    <select name="region" aria-label="지역"><option value="">전체 지역</option>${REGIONS.map((r) => `<option${r === region ? ' selected' : ''}>${r}</option>`).join('')}</select>
-    <select name="src" aria-label="출처"><option value="">공고(기업마당·K-Startup)</option><option value="bizinfo"${src === 'bizinfo' ? ' selected' : ''}>기업마당만</option><option value="kstartup"${src === 'kstartup' ? ' selected' : ''}>K-Startup만</option><option value="gov24"${src === 'gov24' ? ' selected' : ''}>보조금24(상시 지원)</option></select>
-    <select name="sort" aria-label="정렬"><option value="deadline">마감 임박순</option><option value="new"${sort === 'new' ? ' selected' : ''}>새로 올라온 순</option></select>
-    ${field ? `<input type="hidden" name="field" value="${esc(field)}" />` : ''}
-    <button type="submit">찾기</button>
-  </form><div class="gr-chips" aria-label="분야">${chips}</div>`;
-  const sec = (title, list, more) => (list.length ? `<section class="gr-sec"><div class="gr-sec-h"><h2>${title}</h2>${more || ''}</div><ul class="gr-list">${list.map((g) => card(g, today)).join('')}</ul></section>` : '');
+  // 화면 문구: 키워드는 제목·H1·첫 문단에 자연스럽게 한 번씩
+  const F = land?.kind === 'field' ? FIELD_LAND[field] : null;
+  const R = land?.kind === 'region' ? REGION_LAND[region] : null;
+  const h1 = F ? F.h1 : R ? R.name + ' 소상공인 지원금·지원사업 공고 (2027)' : '2027 정부지원사업 공고 모음';
+  const intro = F
+    ? '기업마당·K-Startup 공식 자료에서 ' + F.lead + '만 골라 <b>마감이 가까운 순서</b>로 모았습니다. 지금 신청할 수 있는 공고는 ' + n(total) + '건입니다.'
+    : R
+      ? R.name + '와 ' + R.name + ' 안 시·군·구, 지역 기관이 낸 소상공인·중소기업 지원사업 공고만 모았습니다. 지금 신청할 수 있는 공고는 ' + n(total) + '건이며, 전국 대상 공고는 <a href="' + BASE + '">전체 공고</a>에서 함께 확인하세요.'
+      : '소상공인 지원사업, 창업지원사업, 정책자금, 수출바우처까지 중소벤처기업부 기업마당·창업진흥원 K-Startup·행정안전부 보조금24의 공식 공개 자료를 매시간 모아 <b>마감이 가까운 순서</b>로 정리합니다. 공고마다 신청 기간·대상·방법과 원문 링크를 한 화면에 담았습니다.';
+  const nearest = hot[0] || rows.find((g) => g.end_date);
+  const faq = [];
+  if (!extra) {
+    const subj = F ? F.h1.replace(/^2027 /, '').replace(/ 공고.*$/, '') : R ? R.name + ' 소상공인 지원사업' : '2027 정부지원사업';
+    faq.push(['지금 신청할 수 있는 ' + subj + ' 공고는 몇 건인가요?', kstNow().slice(0, 10) + ' 기준 ' + n(total) + '건입니다. 이 가운데 마감일이 정해진 공고는 ' + n(dated) + '건이고, 나머지는 상시 접수·예산 소진 시 마감 공고입니다.' + (at ? ' 목록은 매시간 갱신되며 마지막 갱신은 ' + at + '(한국 시각)입니다.' : '')]);
+    if (nearest) faq.push(['가장 먼저 마감되는 공고는 무엇인가요?', nearest.title + ' (' + (nearest.org || '') + ', 마감 ' + fmt(nearest.end_date) + ')입니다. 마감일 당일은 접수 시스템이 붐비므로 하루 이틀 먼저 내는 편이 안전합니다.']);
+    if (topOrgs.length) faq.push(['어느 기관 공고가 많나요?', topOrgs.map((o) => o.org + ' ' + o.n + '건').join(', ') + ' 순입니다.']);
+    faq.push(['신청은 어디서 하나요?', '비즈헬프는 공고를 모아 보여 줄 뿐 접수하지 않습니다. 공고를 눌러 신청 기간·대상·방법을 확인한 뒤 원문 공고(기업마당·K-Startup 등)나 안내된 접수처에서 신청하세요.']);
+  }
+
+  const qs = (o) => { const p = new URLSearchParams(); const v = { q, field: land ? '' : field, region: land?.kind === 'region' ? '' : region, src, sort, ...o }; for (const [k, x] of Object.entries(v)) if (x && !(k === 'sort' && x === 'deadline') && !(k === 'page' && x === 1)) p.set(k, x); const sx = p.toString(); const basePath = land ? url.pathname : BASE; return sx ? basePath + '?' + sx : basePath; };
+  const chips = '<a class="gr-chip' + (!field && !R ? ' on' : '') + '" href="' + BASE + '">전체</a>' + Object.keys(FIELD_LAND).map((f) => '<a class="gr-chip' + (f === field ? ' on' : '') + '" href="' + fieldPath(f) + '">' + f + '</a>').join('');
+  const regionChips = '<div class="gr-chips gr-regions" aria-label="지역">' + Object.entries(REGION_LAND).map(([k, r]) => '<a class="gr-chip' + (k === region && R ? ' on' : '') + '" href="' + regionPath(k) + '">' + r.name + '</a>').join('') + '</div>';
+  const form = '<form class="gr-filter" method="get" action="' + (land ? url.pathname : BASE) + '" role="search">'
+    + '<input type="search" name="q" value="' + esc(q) + '" placeholder="사업명·기관·대상 검색 (예: 청년, 스마트상점, 수출바우처)" aria-label="지원사업 검색" />'
+    + (R ? '' : '<select name="region" aria-label="지역"><option value="">전체 지역</option>' + REGIONS.map((r) => '<option' + (r === region ? ' selected' : '') + '>' + r + '</option>').join('') + '</select>')
+    + '<select name="src" aria-label="출처"><option value="">공고(기업마당·K-Startup)</option><option value="bizinfo"' + (src === 'bizinfo' ? ' selected' : '') + '>기업마당만</option><option value="kstartup"' + (src === 'kstartup' ? ' selected' : '') + '>K-Startup만</option><option value="gov24"' + (src === 'gov24' ? ' selected' : '') + '>보조금24(상시 지원)</option></select>'
+    + '<select name="sort" aria-label="정렬"><option value="deadline">마감 임박순</option><option value="new"' + (sort === 'new' ? ' selected' : '') + '>새로 올라온 순</option></select>'
+    + (!land && field ? '<input type="hidden" name="field" value="' + esc(field) + '" />' : '')
+    + '<button type="submit">찾기</button></form><div class="gr-chips" aria-label="분야">' + chips + '</div>' + regionChips;
+  const sec = (title, list, more) => (list.length ? '<section class="gr-sec"><div class="gr-sec-h"><h2>' + title + '</h2>' + (more || '') + '</div><ul class="gr-list">' + list.map((g) => card(g, today)).join('') + '</ul></section>' : '');
   const pages = Math.ceil(total / per);
-  const pager = pages > 1 ? `<nav class="gr-pager" aria-label="페이지">${page > 1 ? `<a href="${qs({ page: page - 1 })}">← 이전</a>` : '<span></span>'}<span>${page} / ${pages}</span>${page < pages ? `<a href="${qs({ page: page + 1 })}">다음 →</a>` : '<span></span>'}</nav>` : '';
-  const listTitle = filtered ? `조건에 맞는 공고 ${total.toLocaleString('ko-KR')}건` : `지금 신청할 수 있는 공고 ${total.toLocaleString('ko-KR')}건 (마감 임박순)`;
-  const intro = `중소벤처기업부 기업마당, 창업진흥원 K-Startup, 행정안전부 보조금24의 공식 공개 자료를 매시간 모아 <b>마감이 가까운 순서</b>로 정리합니다. 공고마다 신청 기간·대상·방법을 한눈에 보고 원문 공고로 바로 이동할 수 있습니다.`;
-  const body = `<div class="bh-wrap gr-page">${crumbHtml([['홈', '/'], ['정부지원금', '/support/'], ['지원사업 공고', BASE]])}
-  <header class="gr-head"><span class="mz-eyebrow">GOVERNMENT SUPPORT</span><h1>정부 지원사업 공고 모음</h1><p>${intro}</p>
-  <p class="gr-stat">${[['bizinfo', '기업마당'], ['kstartup', 'K-Startup'], ['gov24', '보조금24 사업자 대상']].filter(([k]) => counts[k]).map(([k, l]) => `${l} ${counts[k].toLocaleString('ko-KR')}건`).concat(at ? [`업데이트 ${esc(at)} (한국 시각)`] : []).join(' · ')}</p></header>
-  ${form}
-  ${filtered ? '' : sec('🔥 이번 주 마감', hot, `<a href="${qs({ sort: 'deadline' })}#all">전체 보기 →</a>`)}
-  ${filtered ? '' : sec('🆕 새로 올라온 공고', fresh, `<a href="${qs({ sort: 'new' })}">최신순 전체 →</a>`)}
-  <section class="gr-sec" id="all"><div class="gr-sec-h"><h2>${listTitle}</h2></div>${rows.length ? `<ul class="gr-list">${rows.map((g) => card(g, today)).join('')}</ul>` : '<p class="gr-empty">조건에 맞는 공고가 없습니다. 검색어를 줄이거나 지역·분야를 바꿔 보세요.</p>'}${pager}</section>
-  <section class="gr-sec gr-guide"><h2>신청 전에 같이 보면 좋은 글</h2><ul>${[...GUIDES.금융.slice(0, 2), ...GUIDES.창업.slice(0, 1), ...GUIDES.경영.slice(0, 1), ...GUIDES.내수].map(([t, u]) => `<li><a href="${u}">${esc(t)}</a></li>`).join('')}</ul></section>
-  <p class="gr-note">출처: ${Object.values(SRC).map((s) => `<a href="${s.home}" target="_blank" rel="noopener nofollow">${esc(s.org)}</a>`).join(', ')} 공개 자료(API). 비즈헬프는 공고를 모아 보여 줄 뿐 접수·선정에 관여하지 않습니다. 예산 소진·조기 마감·변경 공고가 있을 수 있으니 신청 전 반드시 원문 공고를 확인하세요.</p>
-  </div>`;
-  const itemList = { '@context': 'https://schema.org', '@type': 'ItemList', name: '지금 신청할 수 있는 정부 지원사업 공고', numberOfItems: rows.length, itemListElement: rows.slice(0, 30).map((g, i) => ({ '@type': 'ListItem', position: i + 1, url: `${SITE}${pathOf(g)}`, name: g.title })) };
-  const head = ldScript(crumbLd([['홈', '/'], ['정부지원금', '/support/'], ['지원사업 공고', BASE]])) + (filtered ? '' : ldScript(itemList));
-  const title = field ? `${field} 분야 정부 지원사업 공고 (마감 임박순) | 비즈헬프` : '정부 지원사업 공고 모음 — 소상공인·창업 지원금 마감 임박순 | 비즈헬프';
-  const desc = `기업마당·K-Startup·보조금24 공식 자료로 모은 정부 지원사업 공고 ${total.toLocaleString('ko-KR')}건. 정책자금·창업·R&D·인력·수출·지역 지원사업을 마감 임박순으로 보고 신청 대상·기간·방법과 원문 공고를 바로 확인하세요.`;
-  // 필터·검색·페이지 화면은 색인하지 않고 기본 목록(분야별은 허용)만 색인
-  const indexable = !(q || region || src || sort === 'new' || page > 1);
-  return html(fill(await shellOf(env, request), { title, desc, path: field && indexable ? `${BASE}?field=${encodeURIComponent(field)}` : BASE, robots: indexable ? 'index, follow' : 'noindex, follow', head, body }));
+  const pager = pages > 1 ? '<nav class="gr-pager" aria-label="페이지">' + (page > 1 ? '<a href="' + qs({ page: page - 1 }) + '">← 이전</a>' : '<span></span>') + '<span>' + page + ' / ' + pages + '</span>' + (page < pages ? '<a href="' + qs({ page: page + 1 }) + '">다음 →</a>' : '<span></span>') + '</nav>' : '';
+  const listTitle = extra ? '조건에 맞는 공고 ' + n(total) + '건' : (F ? F.h1.split(' — ')[0].replace(/^2027 /, '') : R ? R.name + ' 지원사업' : '지금 신청할 수 있는 공고') + ' ' + n(total) + '건 (마감 임박순)';
+  const crumbs = [['홈', '/'], ['정부지원금', '/support/'], ['지원사업 공고', BASE]].concat(land ? [[F ? field + ' 분야' : R.name, url.pathname]] : []);
+  const guides = F ? GUIDES[field] : [...GUIDES.금융.slice(0, 2), ...GUIDES.창업.slice(0, 1), ...GUIDES.경영.slice(0, 1), ...GUIDES.내수];
+  const body = '<div class="bh-wrap gr-page">' + crumbHtml(crumbs)
+    + '<header class="gr-head"><span class="mz-eyebrow">GOVERNMENT SUPPORT</span><h1>' + esc(h1) + '</h1><p>' + intro + '</p>'
+    + '<p class="gr-stat">' + [['bizinfo', '기업마당'], ['kstartup', 'K-Startup'], ['gov24', '보조금24 사업자 대상']].filter(([k]) => counts[k]).map(([k, l]) => l + ' ' + n(counts[k]) + '건').concat(at ? ['업데이트 ' + esc(at) + ' (한국 시각)'] : []).join(' · ') + '</p></header>'
+    + form
+    + (showTop ? sec('🔥 이번 주 마감', hot, '<a href="#all">전체 보기 →</a>') : '')
+    + (showTop ? sec('🆕 새로 올라온 공고', fresh, '<a href="' + qs({ sort: 'new' }) + '">최신순 전체 →</a>') : '')
+    + '<section class="gr-sec" id="all"><div class="gr-sec-h"><h2>' + esc(listTitle) + '</h2></div>' + (rows.length ? '<ul class="gr-list">' + rows.map((g) => card(g, today)).join('') + '</ul>' : '<p class="gr-empty">조건에 맞는 공고가 없습니다. 검색어를 줄이거나 지역·분야를 바꿔 보세요.</p>') + pager + '</section>'
+    + (faq.length ? '<section class="gr-sec gr-faq"><h2>자주 묻는 질문</h2>' + faq.map(([fq, fa]) => '<details open><summary>' + esc(fq) + '</summary><p>' + esc(fa) + '</p></details>').join('') + '</section>' : '')
+    + '<section class="gr-sec gr-guide"><h2>신청 전에 같이 보면 좋은 글</h2><ul>' + guides.map(([t, u]) => '<li><a href="' + u + '">' + esc(t) + '</a></li>').join('') + '</ul></section>'
+    + '<p class="gr-note">출처: ' + Object.values(SRC).map((x) => '<a href="' + x.home + '" target="_blank" rel="noopener nofollow">' + esc(x.org) + '</a>').join(', ') + ' 공개 자료(API). 비즈헬프는 공고를 모아 보여 줄 뿐 접수·선정에 관여하지 않습니다. 예산 소진·조기 마감·변경 공고가 있을 수 있으니 신청 전 반드시 원문 공고를 확인하세요.</p></div>';
+  const itemList = { '@context': 'https://schema.org', '@type': 'ItemList', name: h1, numberOfItems: rows.length, itemListElement: rows.slice(0, 30).map((g, i) => ({ '@type': 'ListItem', position: i + 1, url: SITE + pathOf(g), name: g.title })) };
+  const head = ldScript(crumbLd(crumbs)) + (extra ? '' : ldScript(itemList)) + (faq.length ? ldScript({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([fq, fa]) => ({ '@type': 'Question', name: fq, acceptedAnswer: { '@type': 'Answer', text: fa } })) }) : '');
+  const title = (F ? F.h1 + ' (마감 임박순)' : R ? R.name + ' 소상공인 지원금·지원사업 공고 2027 (진행 중 ' + n(total) + '건)' : '2027 정부지원사업 공고 모음 — 소상공인 지원사업·창업지원금 마감 임박순') + ' | 비즈헬프';
+  const desc = (F ? F.h1.replace(' — ', ': ') + ' ' + n(total) + '건. ' : R ? R.name + ' 소상공인 지원금·지원사업 공고 ' + n(total) + '건. ' : '2027 정부지원사업 공고 ' + n(total) + '건. 소상공인 지원사업·창업지원금·정책자금·수출바우처를 ') + '기업마당·K-Startup 공식 자료로 매시간 갱신, 마감 임박순으로 신청 기간·대상·방법과 원문 공고를 바로 확인하세요.';
+  // 검색·정렬·페이지·쿼리 필터 화면은 색인하지 않는다(기본·분야·지역 랜딩만 색인)
+  // 공고가 3건 미만인 랜딩은 얇은 페이지라 색인하지 않는다
+  const indexable = !extra && !(land && total < 3);
+  const path = land ? url.pathname : BASE;
+  return html(fill(await shellOf(env, request), { title, desc: desc.slice(0, 160), path, robots: indexable ? 'index, follow' : 'noindex, follow', head, body }));
 }
 
 // ---------- 상세 ----------
@@ -188,10 +249,10 @@ async function detailPage(env, request, id) {
     </ul></section>
     <section class="gr-box gr-faq"><h2>자주 묻는 질문</h2>${faq.map(([q, a]) => `<details open><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</section>
     ${tags.length ? `<p class="gr-tags">${tags.map((t) => `<span>#${esc(t)}</span>`).join(' ')}</p>` : ''}
-    <section class="gr-box"><h2>함께 보면 좋은 비즈헬프 가이드</h2><ul>${guides.map(([t, u]) => `<li><a href="${u}">${esc(t)}</a></li>`).join('')}<li><a href="${BASE}?field=${encodeURIComponent(g.field || '기타')}">${esc(g.field || '기타')} 분야 공고 전체 보기</a></li></ul></section>
+    <section class="gr-box"><h2>함께 보면 좋은 비즈헬프 가이드</h2><ul>${guides.map(([t, u]) => `<li><a href="${u}">${esc(t)}</a></li>`).join('')}<li><a href="${fieldPath(g.field || '기타')}">${esc(g.field || '기타')} 분야 공고 전체 보기</a></li></ul></section>
     <p class="gr-note">출처: <a href="${esc(g.source_url)}" target="_blank" rel="noopener nofollow">${esc(s.org)}</a> 공개 자료(공고 등록 ${esc(fmt(g.posted_at) || '-')}, 비즈헬프 수집 ${esc(g.updated_at || g.first_seen || '')}). 내용은 원문을 요약·재구성한 것이며 변경 공고가 있을 수 있습니다. 신청 자격과 일정은 반드시 원문 공고와 담당 기관에 확인하세요.</p>
   </article>
-  ${related.length ? `<section class="gr-sec"><div class="gr-sec-h"><h2>같은 분야 진행 중인 공고</h2><a href="${BASE}?field=${encodeURIComponent(g.field || '기타')}">더 보기 →</a></div><ul class="gr-list">${related.map((x) => card(x, today)).join('')}</ul></section>` : ''}
+  ${related.length ? `<section class="gr-sec"><div class="gr-sec-h"><h2>같은 분야 진행 중인 공고</h2><a href="${fieldPath(g.field || '기타')}">더 보기 →</a></div><ul class="gr-list">${related.map((x) => card(x, today)).join('')}</ul></section>` : ''}
   </div>`;
   const ld = [
     crumbLd([['홈', '/'], ['정부지원금', '/support/'], ['지원사업 공고', BASE], [g.title, path]]),
@@ -226,7 +287,18 @@ export async function grantsRoute(request, env) {
   if (!p.startsWith('/support/grants')) return null;
   if (!env.BIZDB) return null;
   if (p === '/support/grants') return Response.redirect(`${url.origin}${BASE}${url.search}`, 301);
-  if (p === BASE) return listPage(env, request, url);
+  if (p === BASE) {
+    const f = url.searchParams.get('field');
+    if (f && FIELD_LAND[f] && [...url.searchParams.keys()].length === 1) return Response.redirect(url.origin + fieldPath(f), 301);
+    return listPage(env, request, url);
+  }
+  const fl = Object.entries(FIELD_LAND).find(([, v]) => p === BASE + v.slug + '/' || p === BASE + v.slug);
+  if (fl) return p.endsWith('/') ? listPage(env, request, url, { kind: 'field', key: fl[0] }) : Response.redirect(url.origin + p + '/' + url.search, 301);
+  const rm = p.match(/^\/support\/grants\/region\/([a-z]+)\/?$/);
+  if (rm) {
+    const rl = Object.entries(REGION_LAND).find(([, v]) => v.slug === rm[1]);
+    if (rl) return p.endsWith('/') ? listPage(env, request, url, { kind: 'region', key: rl[0] }) : Response.redirect(url.origin + p + '/' + url.search, 301);
+  }
   const m = p.match(/^\/support\/grants\/((?:bz|ks|gv)-[A-Za-z0-9_\-]{1,60})\/?$/);
   if (m) {
     if (!p.endsWith('/')) return Response.redirect(`${url.origin}${p}/`, 301);
@@ -250,7 +322,7 @@ export async function grantsBlock(env, { field = '', limit = 6, title = '지금 
     }
     if (!rows.length) return '';
     const total = (await env.BIZDB.prepare(`SELECT COUNT(*) n FROM grants WHERE ${OPEN} AND source != 'gov24'`).bind(today).first())?.n || 0;
-    return `<section class="gr-slot" aria-label="${esc(title)}"><div class="gr-sec-h"><h2>📢 ${esc(title)}</h2><a href="${BASE}${field ? `?field=${encodeURIComponent(field)}` : ''}">공고 ${total.toLocaleString('ko-KR')}건 전체 보기 →</a></div><ul class="gr-list">${rows.map((g) => card(g, today)).join('')}</ul><p class="gr-note">기업마당·K-Startup 공식 자료 기준, 매시간 업데이트 · 마감 임박순</p></section>`;
+    return `<section class="gr-slot" aria-label="${esc(title)}"><div class="gr-sec-h"><h2>📢 ${esc(title)}</h2><a href="${field ? fieldPath(field) : BASE}">공고 ${total.toLocaleString('ko-KR')}건 전체 보기 →</a></div><ul class="gr-list">${rows.map((g) => card(g, today)).join('')}</ul><p class="gr-note">기업마당·K-Startup 공식 자료 기준, 매시간 업데이트 · 마감 임박순</p></section>`;
   } catch { return ''; }
 }
 
@@ -258,6 +330,8 @@ export async function grantsSitemapEntries(env) {
   if (!env.BIZDB) return [];
   const today = kstToday();
   const cut = new Date(Date.parse(`${today}T00:00:00Z`) - 14 * 864e5).toISOString().slice(0, 10);
+  const regs = (await env.BIZDB.prepare("SELECT region FROM grants WHERE (end_date IS NULL OR end_date >= ?1) AND source != 'gov24'").bind(today).all()).results || [];
+  const regionCount = Object.fromEntries(Object.keys(REGION_LAND).map((r) => [r, regs.filter((x) => String(x.region || '').includes(r)).length]));
   const { results } = await env.BIZDB.prepare("SELECT id, updated_at FROM grants WHERE (end_date IS NULL OR end_date >= ?1) ORDER BY updated_at DESC LIMIT 5000").bind(cut).all();
-  return [{ loc: `${SITE}${BASE}`, lastmod: today }, ...FIELDS.map((f) => ({ loc: `${SITE}${BASE}?field=${encodeURIComponent(f)}` })), ...(results || []).map((r) => ({ loc: `${SITE}${BASE}${r.id}/`, lastmod: String(r.updated_at || '').slice(0, 10) }))];
+  return [{ loc: `${SITE}${BASE}`, lastmod: today }, ...Object.keys(FIELD_LAND).map((f) => ({ loc: SITE + fieldPath(f), lastmod: today })), ...Object.keys(REGION_LAND).filter((r) => regionCount[r] >= 3).map((r) => ({ loc: SITE + regionPath(r), lastmod: today })), ...(results || []).map((r) => ({ loc: `${SITE}${BASE}${r.id}/`, lastmod: String(r.updated_at || '').slice(0, 10) }))];
 }

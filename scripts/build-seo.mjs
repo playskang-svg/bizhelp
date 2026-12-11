@@ -46,6 +46,13 @@ export function buildSeo() {
   if (tools.length) {
     out.push('## 계산기·조회·자료실');
     out.push('- [정부 지원사업 공고 모음](https://bizhelp.kr/support/grants/): 기업마당·K-Startup·보조금24 공식 API로 매시간 모은 정부 지원사업 공고(마감 임박순, 공고별 신청 기간·대상·방법·원문 링크)');
+    out.push('- [2027 소상공인·중소기업 정책자금 공고](https://bizhelp.kr/support/grants/policy-fund/)');
+    out.push('- [2027 창업지원사업 공고(청년창업지원금·예비창업패키지)](https://bizhelp.kr/support/grants/startup/)');
+    out.push('- [기술·R&D 지원사업 공고(스마트공장·혁신바우처)](https://bizhelp.kr/support/grants/tech/)');
+    out.push('- [고용·인건비 지원사업 공고](https://bizhelp.kr/support/grants/hiring/)');
+    out.push('- [수출지원사업 공고(수출바우처·해외전시회)](https://bizhelp.kr/support/grants/export/)');
+    out.push('- [소상공인 지원사업 공고(경영개선·스마트상점)](https://bizhelp.kr/support/grants/management/)');
+    out.push('- [경기도 소상공인 지원금·지원사업 공고](https://bizhelp.kr/support/grants/region/gyeonggi/)');
     out.push('');
     for (const [p, m] of tools) out.push(line(p, m.title, m.desc));
     out.push('');
