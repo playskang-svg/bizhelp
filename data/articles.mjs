@@ -3669,6 +3669,98 @@ export const articles = [
     "category": "tax",
     "categoryLabel": "세무회계",
     "publishDate": "2026-12-12"
+  },
+  {
+    "title": "TV홈쇼핑 입점지원사업 신청 방법 — 소상공인 판로지원·데이터홈쇼핑 입점 조건, 지원 금액(TV 1,700만 원·자부담 340만 원)과 판판대로 접수",
+    "slug": "tv-homeshopping-entry-support-2026",
+    "metaDescription": "2026년 TV홈쇼핑·데이터홈쇼핑 입점지원사업은 소상공인에게 방송 제작·송출과 입점상담회를 지원합니다. TV 1,700만 원·데이터 1,362만 5천 원(정부 80%), 자부담과 부가세, 신청 자격·제출서류 6종, 105점 심사 기준을 공고문 원문으로 정리했습니다.",
+    "summary": "홈쇼핑 입점은 방송 제작비와 QA·심사·입점 절차가 벽입니다. 2026년 TV홈쇼핑 및 데이터홈쇼핑 입점지원사업은 그 가운데 방송 제작·송출비(사업비의 80%)와 현직 MD 입점상담회를 지원하는 중소벤처기업부·한국중소벤처기업유통원 사업입니다. TV 방송지원 120개사·데이터홈쇼핑 160개사·입점상담회 120개사 규모로 판판대로에서 수시 접수합니다. 아래에서 지원 금액과 자부담, 신청 자격과 제외 업종, 제출서류, 105점 심사 기준까지 모집공고문 기준으로 확인하세요.",
+    "keywords": [
+      "TV홈쇼핑 입점",
+      "데이터홈쇼핑 입점",
+      "소상공인 판로지원",
+      "홈쇼핑 입점 조건"
+    ],
+    "sections": [
+      {
+        "heading": "TV홈쇼핑 입점지원사업, 한눈에 보기",
+        "bodyHtml": "<p>TV홈쇼핑에 물건을 올리려면 방송에 쓸 상품을 다듬는 QA, 방송 제작비, 홈쇼핑사 심사, 입점 절차가 한꺼번에 걸립니다. 개인사업자나 소규모 제조·유통 사업자가 혼자 준비하기 어려운 이유입니다. 2026년 TV홈쇼핑 및 데이터홈쇼핑 입점지원사업은 이 가운데 <strong>방송 제작·송출비의 80%</strong>와 <strong>현직 MD의 입점 상담</strong>을 지원하는 판로사업입니다. 소관은 중소벤처기업부, 수행과 접수는 한국중소벤처기업유통원(한유원)이 맡습니다.</p><table><thead><tr><th style=\"word-break:keep-all\">구분</th><th style=\"word-break:keep-all\">내용</th></tr></thead><tbody><tr><td style=\"word-break:keep-all;white-space:nowrap\">사업명</td><td style=\"word-break:keep-all\">2026년 TV홈쇼핑 및 데이터홈쇼핑 입점지원</td></tr><tr><td style=\"word-break:keep-all;white-space:nowrap\">소관·수행</td><td style=\"word-break:keep-all\">중소벤처기업부 · 한국중소벤처기업유통원(한유원)</td></tr><tr><td style=\"word-break:keep-all;white-space:nowrap\">지원 대상</td><td style=\"word-break:keep-all\">「소상공인기본법」 제2조에 따른 소상공인 (정책자금 융자 제외업종 등 제외)</td></tr><tr><td style=\"word-break:keep-all;white-space:nowrap\">지원 규모</td><td style=\"word-break:keep-all\">방송지원 280개사(TV라이브 120 · 데이터 160), 홈쇼핑 입점상담회 120개사</td></tr><tr><td style=\"word-break:keep-all;white-space:nowrap\">지원 내용</td><td style=\"word-break:keep-all\">방송 제작·송출(본방송 1회+재방송 1회), 판매수수료 인하(최대 15%), 현직 MD 입점상담회</td></tr><tr><td style=\"word-break:keep-all;white-space:nowrap\">신청 기간</td><td style=\"word-break:keep-all\">2026.4.27.부터 수시 접수 (기업마당 공고 화면은 '상시 접수'로 표시)</td></tr><tr><td style=\"word-break:keep-all;white-space:nowrap\">신청 방법</td><td style=\"word-break:keep-all\">판판대로(fanfandaero.kr) 통합기업 회원가입 후 온라인 접수</td></tr><tr><td style=\"word-break:keep-all;white-space:nowrap\">문의</td><td style=\"word-break:keep-all\">온판상담소 1899-0309</td></tr></tbody></table><p>다만 <strong>2026년 12월 14일 기준</strong>으로 기업마당 공고 화면은 신청기간을 '상시 접수'로 표시하고, 판판대로 공지사항에는 2026년 4월 29일 모집 공지가 남아 있습니다. 반면 판판대로의 '지원사업 공고' 목록(마감일이 있는 사업을 D-day로 보여 주는 화면)에서 'TV홈쇼핑'을 검색하면 결과가 0건이었습니다. 상시·수시 접수 사업이라 목록에 뜨지 않는 것인지, 이번 회차 접수가 끝난 것인지는 화면만으로 구분되지 않습니다. 신청 전에 판판대로 공고 원문과 온판상담소(1899-0309)로 접수 가능 여부를 먼저 확인하세요.</p>"
+      },
+      {
+        "heading": "방송지원과 입점상담회 — 무엇을 해 주는 사업인가요?",
+        "bodyHtml": "<p>이 사업은 두 갈래입니다. 하나는 방송을 만들어 내보내는 <strong>방송지원</strong>, 다른 하나는 홈쇼핑 입점을 앞두고 상품과 절차를 점검하는 <strong>입점상담회</strong>입니다. 공고문은 두 사업의 중복 신청·선정이 가능하다고 안내합니다.</p><table><thead><tr><th style=\"word-break:keep-all\">구분</th><th style=\"word-break:keep-all\">방송지원</th><th style=\"word-break:keep-all\">홈쇼핑 입점상담회</th></tr></thead><tbody><tr><td style=\"word-break:keep-all;white-space:nowrap\">지원 내용</td><td style=\"word-break:keep-all\">TV홈쇼핑 또는 데이터홈쇼핑 방송 제작·송출</td><td style=\"word-break:keep-all\">상품성·QA·입점절차 컨설팅</td></tr><tr><td style=\"word-break:keep-all;white-space:nowrap\">방송·상담 방식</td><td style=\"word-break:keep-all\">본방송 1회 + 재방송 1회 송출·판매</td><td style=\"word-break:keep-all\">현직 MD와 1:1 매칭, 1개사당 3개 홈쇼핑사, 회당 30분</td></tr><tr><td style=\"word-break:keep-all;white-space:nowrap\">지원 규모</td><td style=\"word-break:keep-all\">280개사 (TV라이브 120 · 데이터 160)</td><td style=\"word-break:keep-all\">120개사</td></tr><tr><td style=\"word-break:keep-all;white-space:nowrap\">소상공인 부담</td><td style=\"word-break:keep-all\">자부담 20% + 부가가치세</td><td style=\"word-break:keep-all\">자부담 없음</td></tr></tbody></table><p>방송지원을 받으면 방송이 나가는 것에서 끝나지 않고, 지원사업을 통한 방송에 한해 <strong>판매수수료 인하(최대 15%)</strong>가 함께 붙습니다. 판매수수료는 홈쇼핑사마다 달라 판판대로의 해당 사업 신청 페이지에서 확인해야 합니다. 방송 채널은 공고문에 TV(라이브) <strong>NS홈쇼핑·홈앤쇼핑·공영홈쇼핑</strong>, 데이터 <strong>NS SHOP+·현대홈쇼핑PLUS#·SK스토아</strong>로 적혀 있습니다.</p><p>입점상담회는 방송 없이 상품만 점검하는 통로입니다. 자부담이 없어서, 방송지원을 바로 신청하기 부담스러운 사업자나 상품을 어떤 방식으로 시연할지 먼저 검증하려는 사업자에게 현실적인 첫 단계가 됩니다. 다만 1개사당 3개 홈쇼핑사, 회당 30분으로 상담 시간이 짧으니 상품 소개 자료와 가격·원가 구조, 방송에서 보여 줄 시연 장면을 미리 정리해 가는 것이 좋습니다.</p>"
+      },
+      {
+        "heading": "지원 금액 — 사업비의 80%가 정부보조금, 자부담 20%와 부가세는 별도",
+        "bodyHtml": "<p>모집공고문에 적힌 금액은 아래와 같습니다. 공급가액 기준으로 정부보조금이 80%, 소상공인 자부담이 20%이고, 부가가치세는 지원 대상 소상공인이 따로 부담합니다.</p><table><thead><tr><th style=\"word-break:keep-all\">구분</th><th style=\"word-break:keep-all\">TV(라이브)</th><th style=\"word-break:keep-all\">데이터</th></tr></thead><tbody><tr><td style=\"word-break:keep-all\">지원 기업 수</td><td style=\"word-break:keep-all\">120개사</td><td style=\"word-break:keep-all\">160개사</td></tr><tr><td style=\"word-break:keep-all\">사업비(공급가액)</td><td style=\"word-break:keep-all\">17,000,000원</td><td style=\"word-break:keep-all\">13,625,000원</td></tr><tr><td style=\"word-break:keep-all\">정부보조금(80%)</td><td style=\"word-break:keep-all\">13,600,000원</td><td style=\"word-break:keep-all\">10,900,000원</td></tr><tr><td style=\"word-break:keep-all\">자부담(20%)</td><td style=\"word-break:keep-all\">3,400,000원</td><td style=\"word-break:keep-all\">2,725,000원</td></tr><tr><td style=\"word-break:keep-all\">부가가치세(별도 부담)</td><td style=\"word-break:keep-all\">1,700,000원</td><td style=\"word-break:keep-all\">1,362,500원</td></tr></tbody></table><p>입점상담회(120개사)는 소상공인 자부담이 없습니다. 실제로 준비해야 할 돈은 방송지원의 자부담과 부가세를 합친 금액입니다. TV 방송지원은 <strong>340만 원 + 170만 원 = 510만 원</strong>, 데이터홈쇼핑 방송지원은 <strong>272만 5,000원 + 136만 2,500원 = 408만 7,500원</strong>입니다. 공고문은 자부담이 있는 사업이라고 못 박고, 선정 및 자부담 납부 안내일로부터 <strong>2주 이내</strong>에 자부담금과 부가가치세를 포함해 납부해야 한다고 안내합니다. 납부는 홈쇼핑사(수행기관)와 소상공인이 개별 계약을 맺는 방식입니다.</p><p>부가가치세를 돌려받지 못하는 면세사업자와 간이과세자는 이 부가세를 종합소득세 신고 때 필요경비로 넣을 수 있다고 공고문이 덧붙입니다(소득세법 제33조 제1항 제9호 등). 기한 안에 자부담을 내지 않으면 탈락 처리되고 다음 모집 기간에 다시 신청해야 하며, 그 사이 모집이 조기 마감될 수 있습니다. 자부담 마련이 어려운 시기라면 TV(자부담 340만 원+부가세 170만 원)보다 데이터홈쇼핑(자부담 272만 5,000원+부가세 136만 2,500원)을 먼저 검토하는 편이 현실적입니다.</p>"
+      },
+      {
+        "heading": "홈쇼핑 입점 조건 — 신청 자격과 제외 대상",
+        "bodyHtml": "<p>대상은 「소상공인기본법」 제2조에 따른 소상공인입니다. 업종별로 상시 근로자 5명 미만(제조업·건설업·운수업·광업은 10명 미만)인 소기업이 기준이며, 세부 판정은 중소기업현황정보시스템에서 발급하는 소상공인확인서로 확인합니다. 여기에 아래 제외 사유가 붙습니다.</p><table><thead><tr><th style=\"word-break:keep-all\">구분</th><th style=\"word-break:keep-all\">내용</th></tr></thead><tbody><tr><td style=\"word-break:keep-all;white-space:nowrap\">제외 업종</td><td style=\"word-break:keep-all\">「소상공인 정책자금 융자 제외업종」에 해당하는 업종은 신청 불가 (공고문 별첨 8~9쪽)</td></tr><tr><td style=\"word-break:keep-all;white-space:nowrap\">휴·폐업 및 부도</td><td style=\"word-break:keep-all\">접수 마감일 현재 대표자(기업)가 부도·휴업·폐업 상태인 경우</td></tr><tr><td style=\"word-break:keep-all;white-space:nowrap\">세금 체납</td><td style=\"word-break:keep-all\">국세·지방세 체납, 금융기관 채무불이행이 확인된 경우</td></tr><tr><td style=\"word-break:keep-all;white-space:nowrap\">참여 제한</td><td style=\"word-break:keep-all\">보조금 위반 등으로 정부지원사업 참여가 제한 중인 경우</td></tr><tr><td style=\"word-break:keep-all;white-space:nowrap\">제외 품목</td><td style=\"word-break:keep-all\">해외 수입제품, 대기업 제품 (해외 OEM 제품은 계약서 첨부 시 지원 가능, 해외 ODM 불인정)</td></tr></tbody></table><p>제외 업종은 도박기계·사행성·불건전 오락기구 제조·도매·소매업, 담배 도매·소매업, 성인용품 판매업, 일반유흥주점업·무도유흥주점업, 금융업, 보험 및 연금업, 부동산업(일부 예외), 법무·회계·세무 관련 서비스업, 보건업·의료업(유사의료업 등 예외) 등입니다. 목록이 길고 업종코드 단위로 잘려 있으니, 내 업종코드가 걸리는지는 반드시 공고문 8~9쪽 별첨 표에서 직접 확인해야 합니다. 업종코드는 국세청 홈택스의 업종코드 조회에서 볼 수 있습니다.</p><p>심사 항목이 상품성·시연성·가격 적정성·상품 구성으로 짜여 있으므로, 방송에서 소개하고 판매할 실물 상품이 있어야 심사가 가능합니다. 서비스업이라도 방송에서 판매할 수 있는 물건을 갖추고 있다면 검토해 볼 수 있습니다.</p>"
+      },
+      {
+        "heading": "신청 방법 — 판판대로 4단계와 제출서류 6종",
+        "bodyHtml": "<p>접수는 판판대로에서만 받습니다. 공고문에 적힌 순서는 네 단계입니다. 판판대로에 <strong>통합기업 회원가입</strong>을 하고, <strong>지원사업 신청</strong>으로 들어가 <strong>지원사업 공고</strong>에서 <strong>'TV홈쇼핑 및 데이터홈쇼핑 지원' 사업</strong>을 골라 신청서를 작성합니다. 회원가입 때 적은 사업자번호와 제출하는 사업자등록증명원의 사업자번호가 다르면 접수 단계에서 막히므로, 사업자번호를 먼저 확인하세요.</p><table><thead><tr><th style=\"word-break:keep-all\">서류</th><th style=\"word-break:keep-all\">내용과 발급처</th></tr></thead><tbody><tr><td style=\"word-break:keep-all\">①사업자등록증명원</td><td style=\"word-break:keep-all\">판판대로 회원가입 시 기재한 사업자번호와 일치해야 합니다. 발급: 국세청 홈택스</td></tr><tr><td style=\"word-break:keep-all\">②소상공인확인서</td><td style=\"word-break:keep-all\">신청일 기준 유효기간이 남아 있어야 하고, '소상공인'으로 명시된 업체만 인정됩니다. 발급: 중소기업현황정보시스템(sminfo.mss.go.kr)</td></tr><tr><td style=\"word-break:keep-all\">③국세납세증명서</td><td style=\"word-break:keep-all\">신청일 기준 유효기간 내 완납증명서여야 인정됩니다(체납 사실이 있으면 불인정). 발급: 국세청 홈택스</td></tr><tr><td style=\"word-break:keep-all\">④지방세납세증명서</td><td style=\"word-break:keep-all\">신청일 기준 유효기간 내 완납증명서여야 인정됩니다. 발급: 정부24</td></tr><tr><td style=\"word-break:keep-all\">⑤상품기술서</td><td style=\"word-break:keep-all\">이 사업 신청 공고문에 첨부된 상품기술서 양식만 인정됩니다.</td></tr><tr><td style=\"word-break:keep-all\">⑥OEM증명서</td><td style=\"word-break:keep-all\">해외 OEM인 경우 제출 필수입니다(해외 ODM 불인정).</td></tr></tbody></table><p>유효기간은 신청일을 기준으로 봅니다. 예를 들어 신청일이 3월 1일이면 증명서 유효기간이 3월 1일보다 뒤에 있어야 인정됩니다. 공고문은 일부 기업에 한해 사업자등록증명원·소상공인확인서 등을 기관 자료연계로 대신할 수 있다고 안내합니다. 서류 발급과 제출 문의는 중소기업 통합콜센터 1357, 중소기업현황 온라인 제출 문의는 1811-6508로 하면 됩니다. 서류가 미비하면 한유원이 보완을 요청하고, 보완 서류를 내지 않으면 불이익을 받을 수 있습니다.</p>"
+      },
+      {
+        "heading": "심사 기준 — 105점 만점, 70점 이상 고득점 순 선정",
+        "bodyHtml": "<p>평가는 정성평가 100점과 정량 가점 최대 5점을 합쳐 105점 만점입니다. 정성평가는 네 항목에 25점씩 배분되고, 항목별 평가 지표는 아래와 같습니다.</p><table><thead><tr><th style=\"word-break:keep-all\">평가 항목</th><th style=\"word-break:keep-all\">배점</th><th style=\"word-break:keep-all\">평가 지표</th></tr></thead><tbody><tr><td style=\"word-break:keep-all;white-space:nowrap\">상품성</td><td style=\"word-break:keep-all\">25점</td><td style=\"word-break:keep-all\">상품 품질의 우수성, 실용성</td></tr><tr><td style=\"word-break:keep-all;white-space:nowrap\">시연성</td><td style=\"word-break:keep-all\">25점</td><td style=\"word-break:keep-all\">방송 중 표현·시연의 적합성</td></tr><tr><td style=\"word-break:keep-all;white-space:nowrap\">가격 적정성</td><td style=\"word-break:keep-all\">25점</td><td style=\"word-break:keep-all\">유사 상품 대비 가격의 적정성</td></tr><tr><td style=\"word-break:keep-all;white-space:nowrap\">상품 구성</td><td style=\"word-break:keep-all\">25점</td><td style=\"word-break:keep-all\">상품 구성의 홈쇼핑 방송 적합도</td></tr><tr><td style=\"word-break:keep-all;white-space:nowrap\">가점</td><td style=\"word-break:keep-all\">5점</td><td style=\"word-break:keep-all\">우대 대상사업 해당 여부</td></tr></tbody></table><p>동점이면 상품성 → 시연성 → 가격 적정성 → 상품 구성 순으로 고득점한 사업자를 앞세웁니다. 절차는 1단계 적격심사(제출서류 적격 여부) → 2단계 전문가 평가(신청 홈쇼핑사 전문가 3인의 상품평가) → 3단계 최종 선정(총점 70점 이상 중 고득점자 순)으로 진행됩니다. 서류 요건을 갖추는 것만으로는 부족하고, 상품을 방송에서 어떻게 보여 줄지가 점수의 절반을 좌우하는 구조입니다.</p><p>가점은 최대 5점 범위에서 아래 사업 이력에 부여됩니다. 한유원이 직접 확인하므로 별도 서류를 낼 필요는 없습니다.</p><ul><li>백년소상공인, 로컬크리에이터</li><li>'23~'25년 정부 공모전·경진대회 입상 소상공인(문체부 관광기념품 공모전, 중기부 창업 경진대회 1인 창조기업·중장년 부문)</li><li>'25년 우수 특구(탈락·우수 등급) 내 소재하는 특화사업 참여 소상공인 중 지자체 추천 기업</li><li>한국사회적기업진흥원 협동조합포털(coop.go.kr)에서 조회되는 협동조합</li><li>'24~'26년 강한 소상공인 성장지원 사업 선정기업</li><li>'25~'26년 온라인 브랜드 소상공인 육성(TOPS) 2단계 진출 소상공인</li><li>모두의 창업 1라운드 통과 소상공인</li><li>'23~'25년 디지털 특성화 대학 수료생 (+3점)</li></ul>"
+      },
+      {
+        "heading": "선정된 뒤에 지켜야 할 것",
+        "bodyHtml": "<p>선정은 끝이 아니라 시작입니다. 공고문이 따로 강조한 유의사항을 먼저 보면 다음과 같습니다.</p><ul><li><strong>선정 후 상품과 홈쇼핑사(수행기관)를 바꿀 수 없습니다.</strong> 신청할 때 어느 상품을 어느 채널로 보낼지 정해 두어야 합니다.</li><li><strong>최근 3년 매출실적 등 성과 지표(KPI) 자료를 제출해야 합니다.</strong> 사업에 참여하는 소상공인의 의무입니다.</li><li><strong>허위 기재와 서류 미비는 불이익으로 돌아옵니다.</strong> 선정 취소 등 관련 규정에 따른 조치를 받을 수 있습니다.</li><li><strong>연락 두절도 선정 취소 사유입니다.</strong> 선정 이후 지속적인 무응답이나 필수 서류 제출 거부로 사업 진행 협조가 어려우면 선정 취소 조치가 가능합니다.</li><li><strong>자부담 미납 시 탈락합니다.</strong> 다음 모집 기간에 다시 신청할 수 있지만 모집 상황에 따라 조기 마감될 수 있습니다.</li></ul>"
+      },
+      {
+        "heading": "신청 전에 확인할 세 가지 — 접수 여부, 사업기간 표기, 자부담 준비",
+        "bodyHtml": "<p>마지막으로, 이 글을 읽고 바로 신청하려는 분이 확인해야 할 지점 세 가지입니다.</p><ol><li><strong>지금 접수 중인지</strong> — 기업마당은 '상시 접수', 공고문은 '2026.4.27.부터 수시'로 적혀 있지만, 2026년 12월 14일 판판대로의 지원사업 공고 목록에서는 관련 공고가 검색되지 않았습니다. 판판대로 공고 화면과 온판상담소(1899-0309)에서 현재 열려 있는 회차를 확인하세요.</li><li><strong>사업기간 표기</strong> — 공고문에는 사업기간이 '선정일 ~ '25. 12. 31'로 적혀 있습니다. 2026년 공고문인데 연도가 2025년으로 표기돼 있어 그대로 해석하기 어렵습니다. 실제 사업 종료와 접수 마감 시점은 수행기관 안내로 확인하는 것이 안전합니다.</li><li><strong>자부담 준비 금액</strong> — TV 방송지원은 510만 원, 데이터홈쇼핑 방송지원은 408만 7,500원(자부담+부가세)입니다. 선정 뒤 2주 안에 내야 하므로 신청 전에 자금 계획을 세워 두세요.</li></ol><p>2027년 사업 공고는 이 글을 쓴 2026년 12월 14일까지 확인되지 않았습니다. 다음 연도 공고가 나오면 지원 금액과 자부담 비율, 채널 구성이 달라질 수 있으니 판판대로 공지사항과 기업마당에서 새 공고를 확인하세요.</p><div class=\"answer-box\">✅ 한 줄 정리: 2026년 TV홈쇼핑·데이터홈쇼핑 입점지원사업은 소상공인에게 방송 제작·송출비의 80%(TV 1,360만 원·데이터 1,090만 원)와 현직 MD 입점상담회를 지원하고, TV는 자부담 340만 원·데이터는 272만 5,000원에 부가세를 더해 준비하며, 판판대로에서 수시 접수합니다.</div>"
+      }
+    ],
+    "faq": [
+      {
+        "q": "상시 접수라고 되어 있는데 지금도 신청할 수 있나요?",
+        "a": "기업마당은 신청기간을 '상시 접수'로, 모집공고문은 '2026.4.27.부터 수시'로 적고 있습니다. 다만 2026년 12월 14일 판판대로의 지원사업 공고 목록에서는 TV홈쇼핑 관련 공고가 검색되지 않았습니다. 회차와 예산에 따라 접수가 열리고 닫히므로, 판판대로 공고 원문과 온판상담소(1899-0309)에서 현재 접수 여부를 확인하는 것이 가장 정확합니다."
+      },
+      {
+        "q": "자부담이 없는 입점상담회만 신청할 수 있나요?",
+        "a": "가능합니다. 입점상담회(120개사)는 소상공인 자부담이 없습니다. 방송지원을 바로 신청하기 부담스럽다면 상담회로 상품성과 입점 절차를 먼저 점검한 뒤 다음 회차에 방송지원을 노리는 방법이 있습니다."
+      },
+      {
+        "q": "방송지원과 입점상담회를 함께 신청할 수 있나요?",
+        "a": "공고문은 방송지원과 입점상담회의 중복 신청·선정이 가능하다고 안내합니다. 두 사업을 함께 신청하면 상담에서 다듬은 내용을 방송에 반영하기 쉽습니다."
+      },
+      {
+        "q": "어떤 홈쇼핑사에서 방송하게 되나요?",
+        "a": "공고문에는 TV(라이브)는 NS홈쇼핑·홈앤쇼핑·공영홈쇼핑, 데이터는 NS SHOP+·현대홈쇼핑PLUS#·SK스토아로 적혀 있습니다. 실제 방송 채널 배정은 평가·선정 과정에서 정해지고, 선정 뒤에는 상품과 홈쇼핑사(수행기관)를 바꿀 수 없습니다."
+      },
+      {
+        "q": "개인사업자나 1인 사업자도 신청할 수 있나요?",
+        "a": "「소상공인기본법」 제2조에 따른 소상공인이면 신청 대상입니다. 다만 정책자금 융자 제외업종, 휴·폐업·부도, 세금 체납, 참여 제한, 해외 수입·대기업 제품은 제외됩니다. 평가 항목이 상품성·시연성·가격 적정성·상품 구성이라 방송에서 소개할 상품이 있어야 합니다."
+      },
+      {
+        "q": "2027년에도 이 사업이 있나요?",
+        "a": "2026년 12월 14일까지 확인한 범위에서는 2027년 국가 사업 공고가 나오지 않았습니다. 다음 연도 공고는 판판대로 공지사항과 기업마당 지원사업 공고에서 확인하세요."
+      }
+    ],
+    "checklist": [
+      "공고문 8~9쪽 별첨 '소상공인 정책자금 융자 제외업종'에서 내 업종코드가 걸리는지 확인한다",
+      "판판대로 통합기업 회원가입 후 현재 열려 있는 모집 회차가 있는지 확인한다",
+      "소상공인확인서(중소기업현황정보시스템)·국세·지방세 납세증명서를 신청일 기준 유효기간 내로 발급한다",
+      "공고문에 첨부된 상품기술서 양식으로 상품 소개와 시연 장면을 정리한다",
+      "자부담과 부가세를 합친 금액(TV 510만 원·데이터 408만 7,500원)을 2주 안에 낼 수 있는지 확인한다",
+      "해외 OEM 상품이면 계약서(해외 ODM은 불인정)를 준비한다"
+    ],
+    "sources": [
+      "<a href=\"https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000121480\" rel=\"nofollow noopener\" target=\"_blank\">기업마당 「2026년 TV홈쇼핑 및 데이터홈쇼핑 입점지원사업 소상공인 모집 공고」(공고 등록 2026.4.30.)</a>",
+      "<a href=\"https://fanfandaero.kr/portal/v2/readUcenterNtbBbsView.do?nttId=19263\" rel=\"nofollow noopener\" target=\"_blank\">판판대로 공지사항 「[모집] 2026년 TV홈쇼핑 및 데이터홈쇼핑 입점지원 사업 소상공인 모집」(2026.4.29.)</a>",
+      "<a href=\"https://www.bizinfo.go.kr/cmm/fms/FileDown.do?atchFileId=FILE_000000000753635&fileSn=1\" rel=\"nofollow noopener\" target=\"_blank\">모집공고문 PDF — 지원 금액·자부담·평가표·제출서류·별첨 제외업종(8~9쪽)</a>",
+      "<a href=\"https://fanfandaero.kr/portal/v2/preSprtBizPbanc.do?moveType=intro_sbo\" rel=\"nofollow noopener\" target=\"_blank\">판판대로 지원사업 공고·신청</a>",
+      "<a href=\"https://sminfo.mss.go.kr/\" rel=\"nofollow noopener\" target=\"_blank\">중소기업현황정보시스템 — 소상공인확인서 발급</a>",
+      "<a href=\"https://www.law.go.kr/법령/소상공인기본법\" rel=\"nofollow noopener\" target=\"_blank\">국가법령정보센터 「소상공인기본법」 제2조(소상공인의 정의)</a>"
+    ],
+    "disclaimer": "이 글은 2026년 12월 14일까지 확인한 기업마당 공고, 판판대로 공지사항, 모집공고문 원문을 기준으로 정리한 일반 정보이며, 신청 대행이나 법률·세무 자문을 대체하지 않습니다. 지원 금액·자부담 비율·접수 기간·회차는 예산과 공고에 따라 바뀔 수 있고 같은 해에도 변경 공고가 나올 수 있으니, 신청 전 반드시 판판대로 공고 원문과 온판상담소(1899-0309)에서 최신 내용을 확인하세요. 비즈헬프는 이 사업의 접수·선정에 관여하지 않습니다.",
+    "category": "support",
+    "categoryLabel": "정부지원금",
+    "publishDate": "2026-12-14"
   }
 ];
 
