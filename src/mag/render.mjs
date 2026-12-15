@@ -136,7 +136,7 @@ async function hub(tpl, env, request, kind, x) {
   return page(render(tpl, { title: `${label} — 비즈헬프 매거진`, desc: x.lead, path, head: ldScript(crumbLd([['홈', '/'], ['매거진', '/mag/'], [label, path]])), body }));
 }
 
-// 기사 하단 비즈헬프 웹솔루션(m.bizhelp.kr) 안내. 문구는 m.bizhelp.kr 공개 가격(개발비 0원, 서버유지비 월 9,900원·1년 계약) 그대로만 쓴다.
+// 기사 하단 비즈헬프 웹솔루션(m.bizhelp.kr) 안내. 문구는 m.bizhelp.kr 공개 가격(개발비 0원, 서버유지비 월 29,900원·1년 계약) 그대로만 쓴다.
 const CTA_HOOK = {
   marketing: ['리뷰·광고비에만 기대지 않으려면', '손님이 가게 이름을 검색했을 때 메뉴·가격·위치가 한 번에 나오는 우리 가게 홈페이지가 있으면, 배달앱·플레이스 밖에서도 손님이 가게를 찾을 길이 하나 더 생깁니다.'],
   policy: ['지원사업 신청서에 적을 우리 가게 소개, 준비돼 있나요?', '지원사업·정책자금 신청서와 거래처 제안서에 쓸 가게 소개 페이지를 하나 만들어 두면, 매번 사진과 설명을 다시 모을 필요가 없습니다.'],
@@ -146,7 +146,7 @@ const CTA_DEFAULT = ['가게를 검색한 손님이 처음 보는 화면', '메�
 function siteCta(top, slug) {
   const [h, p] = CTA_HOOK[top] || CTA_DEFAULT;
   const u = `https://m.bizhelp.kr/?utm_source=bizhelp&utm_medium=mag_cta&utm_campaign=${encodeURIComponent(slug)}`;
-  return `<aside class="mz-cta" aria-label="비즈헬프 웹솔루션 안내"><span class="mz-cta-k">비즈헬프 웹솔루션</span><b>${esc(h)}</b><p>${esc(p)}</p><ul><li>개발비 0원 · 서버유지비 월 9,900원(1년 계약)</li><li>업종별 템플릿 84종에서 직접 골라 시작</li><li>검색에 잡히도록 SEO 기본 설정 포함</li></ul><a class="mz-cta-btn" href="${esc(u)}" data-cta="mag">템플릿 보고 상담 신청하기</a><small>비즈헬프가 직접 운영하는 서비스입니다.</small></aside>`;
+  return `<aside class="mz-cta" aria-label="비즈헬프 웹솔루션 안내"><span class="mz-cta-k">비즈헬프 웹솔루션</span><b>${esc(h)}</b><p>${esc(p)}</p><ul><li>개발비 0원 · 서버유지비 월 29,900원(1년 계약)</li><li>업종별 템플릿 84종에서 직접 골라 시작</li><li>검색에 잡히도록 SEO 기본 설정 포함</li></ul><a class="mz-cta-btn" href="${esc(u)}" data-cta="mag">템플릿 보고 상담 신청하기</a><small>비즈헬프가 직접 운영하는 서비스입니다.</small></aside>`;
 }
 
 async function article(tpl, env, request, slug, url) {

@@ -2059,7 +2059,7 @@ a.bh-ind-r:hover .l { text-decoration: underline; }
 .art-faq details p { margin: 8px 0 0; }
 td a { text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
 
-/* 개발비 없는 홈페이지 제작: 상단 모션 배너 */
+/* m.bizhelp.kr(우리 가게 홈페이지) 상단 모션 배너 */
 .mx-banner{position:relative;display:block;overflow:hidden;color:#fff;text-decoration:none;background:linear-gradient(110deg,#0f1f3d 0%,#1b3566 45%,#b5461e 130%);background-size:200% 100%;animation:mx-bg 9s ease-in-out infinite alternate}
 .mx-banner:hover{color:#fff}
 .mx-glow{position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.18) 50%,transparent 70%);transform:translateX(-100%);animation:mx-shine 4.5s ease-in-out infinite}
@@ -2085,8 +2085,10 @@ td a { text-decoration: underline; text-underline-offset: 3px; font-weight: 600;
 @keyframes mx-float{50%{transform:rotate(-3deg) translateY(-3px)}}
 @keyframes mx-roll{0%,27%{transform:translateY(0)}33%,60%{transform:translateY(-24px)}66%,94%{transform:translateY(-48px)}100%{transform:translateY(-72px)}}
 @keyframes mx-roll2{0%,27%{transform:translateY(0)}33%,60%{transform:translateY(-34px)}66%,94%{transform:translateY(-68px)}100%{transform:translateY(-102px)}}
-@media (max-width:720px){.mx-in{height:54px;gap:10px}.mx-shot{display:none}.mx-badge{width:36px;height:36px;font-size:13px}.mx-roll{font-size:15px}.mx-k{font-size:10px}.mx-cta{padding:7px 12px;font-size:13px}}
-@media (max-width:380px){.mx-cta{display:none}}
+/* 좁은 데스크톱: 긴 후킹 문구가 잘리지 않도록 그림을 숨기고 글자를 조금 줄인다 */
+@media (max-width:980px){.mx-shot{display:none}.mx-roll{font-size:15px;letter-spacing:-.04em}}
+/* 모바일: 긴 후킹 문구가 잘리지 않게 첫 문구와 가격만 두 줄로 고정 노출(배지·버튼 숨김) */
+@media (max-width:720px){.mx-in{height:auto;min-height:54px;padding-top:7px;padding-bottom:7px;gap:10px}.mx-shot{display:none}.mx-badge{display:none}.mx-roll{height:auto;overflow:visible;font-size:14px;line-height:1.3;letter-spacing:-.04em}.mx-roll>span{white-space:normal;animation:none}.mx-roll>span:nth-child(2),.mx-roll>span:nth-child(4){display:none}.mx-k{font-size:10px}.mx-cta{display:none}}
 @media (prefers-reduced-motion:reduce){.mx-banner,.mx-glow,.mx-badge,.mx-shot,.mx-roll>span,.mx-pages>span{animation:none}}
 
 /* 이번 달 사장님 일정: 첫 화면 오른쪽 칸 카드 */
