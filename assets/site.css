@@ -2371,3 +2371,9 @@ td a { text-decoration: underline; text-underline-offset: 3px; font-weight: 600;
 .bh-table td,.bh-table th,.gr-tbl td,.gr-tbl th{overflow-wrap:anywhere}
 .article-body .tbl-scroll table{min-width:0}
 }
+/* 서식 다운로드 직후 다음 단계 안내 + form.pinda.kr 전환 CTA (2026-12-15) */
+.bh-after-dl{margin:12px 0 8px;padding:12px 14px;border:1px solid #d5e2ff;border-radius:10px;background:#f5f8ff}
+.bh-after-dl-t{margin:0 0 8px;font-size:14px;font-weight:700;color:#14213d}
+.bh-after-dl-links{display:flex;flex-wrap:wrap;gap:8px}
+.bh-after-dl-links .bh-btn{font-size:13px;padding:8px 12px}
+.bh-pinda-cta .bh-sub{margin:0 0 12px}

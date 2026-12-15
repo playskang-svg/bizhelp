@@ -644,4 +644,27 @@
     window.addEventListener('afterprint', () => { if (root) root.remove(); root = null; });
     $$('[data-bh-print]').forEach((b) => b.addEventListener('click', () => window.print()));
   }
+
+  // 서식 자료실 전환·GA4 커스텀 이벤트 추적
+  document.addEventListener('click', (e) => {
+    const el = e.target && e.target.closest ? e.target.closest('[data-bh-track]') : null;
+    if (!el) return;
+    const ev = el.dataset.bhTrack;
+    if (ev === 'form_file_download') {
+      const box = $('[data-bh-after-dl]');
+      if (box) box.hidden = false;
+    }
+    if (typeof window.gtag === 'function') {
+      const params = {
+        form_slug: el.dataset.bhSlug || '',
+        form_category: el.dataset.bhCat || '',
+        file_ext: el.dataset.bhExt || '',
+        location: el.dataset.bhLoc || '',
+      };
+      const href = el.getAttribute('href');
+      if (href && !href.startsWith('#')) params.target_url = href;
+      Object.keys(params).forEach((k) => { if (!params[k]) delete params[k]; });
+      window.gtag('event', ev, params);
+    }
+  });
 })();

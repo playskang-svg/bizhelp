@@ -24,7 +24,7 @@ const FORM_SITE_BANNER = `<section class="bh-promo" aria-label="무료서식모�
         <ul><li>HWP·DOCX·XLSX</li><li>엑셀 계산기</li><li>가입 없이 무료</li></ul>
       </div>
       <div class="cta">
-        <a class="bh-btn accent" href="${FORM_SITE_URL}" target="_blank" rel="noopener">무료서식모음 바로가기 ${icon('arrow', 18)}</a>
+        <a class="bh-btn accent" href="${FORM_SITE_URL}" target="_blank" rel="noopener" data-bh-track="form_pinda_outbound" data-bh-loc="forms_index_banner">무료서식모음 바로가기 ${icon('arrow', 18)}</a>
         <small>form.pinda.kr</small>
       </div>
     </section>`;
@@ -34,15 +34,15 @@ const DISCLAIMER = `<section class="bh-card bh-fdisc">
   <p>개인·회사 업무에는 자유롭게 고쳐 쓰셔도 됩니다. 서식 파일 자체를 판매하거나 다른 사이트에 다시 올리는 것은 삼가 주세요.</p>
 </section>`;
 
-const officialTiles = (keys) =>
-  `<div class="bh-tiles">${keys.map((k) => { const [name, url, d] = OFFICIAL[k]; return `<a class="bh-tile" href="${url}" target="_blank" rel="noopener"><b>${name} ↗</b><span>${d}</span></a>`; }).join('')}</div>`;
+const officialTiles = (keys, slug = 'index') =>
+  `<div class="bh-tiles">${keys.map((k) => { const [name, url, d] = OFFICIAL[k]; return `<a class="bh-tile" href="${url}" target="_blank" rel="noopener" data-bh-track="form_official_outbound" data-bh-slug="${esc(slug)}"><b>${name} ↗</b><span>${d}</span></a>`; }).join('')}</div>`;
 
 function formCard(f) {
   const kw = `${f.title} ${f.docTitle || ''} ${f.desc} ${f.kw || ''} ${catOf(f.cat).label}`;
   return `<article class="bh-fcard" data-bh-form data-c="${f.cat}" data-k="${esc(kw.toLowerCase())}">
         <a class="t" href="/forms/${f.slug}/">${esc(f.title)}</a>
         <p>${esc(f.desc)}</p>
-        <div class="a"><span class="bh-badge ${f.doc ? 'doc' : 'xls'}">${extLabel(f)}</span><a href="/forms/${f.slug}/">미리보기</a><a href="${fileUrl(f)}" download="${esc(fileName(f))}">${icon('download', 15)} 받기</a></div>
+        <div class="a"><span class="bh-badge ${f.doc ? 'doc' : 'xls'}">${extLabel(f)}</span><a href="/forms/${f.slug}/">미리보기</a><a href="${fileUrl(f)}" download="${esc(fileName(f))}" data-bh-track="form_file_download" data-bh-slug="${esc(f.slug)}" data-bh-cat="${esc(f.cat)}" data-bh-ext="${fileExt(f)}" data-bh-loc="forms_list">${icon('download', 15)} 받기</a></div>
       </article>`;
 }
 
@@ -66,10 +66,10 @@ export function formsIndexPage() {
     <section class="bh-card">
       <div class="bh-card-h"><span class="bh-ci">${icon('swap', 17)}</span><h2>서식과 함께 쓰는 도구</h2></div>
       <div class="bh-tiles">
-        <a class="bh-tile" href="${RECEIPT_APP}"><b>영수증 정리 도우미</b><span>영수증 사진을 올려 찾기·정렬하고 A4에 자동 배치해 PDF로 받기</span></a>
-        <a class="bh-tile" href="/convert/receipts/"><b>영수증 정리기</b><span>영수증 금액을 모아 계정과목별 합계, 엑셀, 증빙 PDF로</span></a>
-        <a class="bh-tile" href="/convert/image-to-pdf/"><b>이미지를 PDF로</b><span>서명한 서식을 찍은 사진을 제출용 PDF로</span></a>
-        <a class="bh-tile" href="/convert/pdf-merge/"><b>PDF 합치기</b><span>계약서·사업자등록증·통장 사본을 한 파일로</span></a>
+        <a class="bh-tile" href="${RECEIPT_APP}" data-bh-track="form_tool_click" data-bh-loc="forms_index_tools"><b>영수증 정리 도우미</b><span>영수증 사진을 올려 찾기·정렬하고 A4에 자동 배치해 PDF로 받기</span></a>
+        <a class="bh-tile" href="/convert/receipts/" data-bh-track="form_tool_click" data-bh-loc="forms_index_tools"><b>영수증 정리기</b><span>영수증 금액을 모아 계정과목별 합계, 엑셀, 증빙 PDF로</span></a>
+        <a class="bh-tile" href="/convert/image-to-pdf/" data-bh-track="form_tool_click" data-bh-loc="forms_index_tools"><b>이미지를 PDF로</b><span>서명한 서식을 찍은 사진을 제출용 PDF로</span></a>
+        <a class="bh-tile" href="/convert/pdf-merge/" data-bh-track="form_tool_click" data-bh-loc="forms_index_tools"><b>PDF 합치기</b><span>계약서·사업자등록증·통장 사본을 한 파일로</span></a>
       </div>
     </section>
     ${sections}
@@ -89,7 +89,7 @@ export function formsIndexPage() {
   });
 }
 
-function guideHtml(g) {
+function guideHtml(g, slug = '') {
   if (!g) return '';
   const sec = (s) => `<section class="bh-card"><div class="bh-card-h"><h2>${esc(s.h)}</h2></div>
       ${(s.p || []).map((t) => `<p>${esc(t)}</p>`).join('')}
@@ -100,7 +100,7 @@ function guideHtml(g) {
     ? `<section class="bh-card"><div class="bh-card-h"><h2>자주 묻는 질문</h2></div>${g.faq.map((x) => `<details class="bh-faq"><summary>${esc(x.q)}</summary><p>${esc(x.a)}</p></details>`).join('')}</section>`
     : '';
   const links = g.links?.length
-    ? `<section class="bh-card"><div class="bh-card-h"><h2>함께 보면 좋은 가이드</h2></div><div class="bh-tiles">${g.links.map((l) => `<a class="bh-tile" href="${esc(l.href)}"><b>${esc(l.label)}</b></a>`).join('')}</div></section>`
+    ? `<section class="bh-card"><div class="bh-card-h"><h2>함께 보면 좋은 가이드</h2></div><div class="bh-tiles">${g.links.map((l) => `<a class="bh-tile" href="${esc(l.href)}" data-bh-track="form_guide_click" data-bh-slug="${esc(slug)}" data-bh-loc="form_detail_guide"><b>${esc(l.label)}</b></a>`).join('')}</div></section>`
     : '';
   return (g.sections || []).map(sec).join('') + faq + links;
 }
@@ -111,17 +111,20 @@ export function formPage(f) {
   const related = forms.filter((x) => x.cat === f.cat && x.slug !== f.slug).slice(0, 6);
   const official = f.official?.length
     ? `<section class="bh-card"><div class="bh-card-h"><span class="bh-ci">${icon('doc', 17)}</span><h2>정부 공식 서식·신고처</h2></div>
-      <p class="bh-sub">법령이 정한 원본 서식이나 온라인 신고가 필요하면 아래 공식 사이트를 이용하세요.</p>${officialTiles(f.official)}</section>`
+      <p class="bh-sub">법령이 정한 원본 서식이나 온라인 신고가 필요하면 아래 공식 사이트를 이용하세요.</p>${officialTiles(f.official, f.slug)}</section>`
     : '';
+  const firstGuide = g?.links?.[0];
+  const afterDl = `<div class="bh-after-dl" data-bh-after-dl hidden><p class="bh-after-dl-t">파일 다운로드를 시작했습니다. 이어서 확인해 보세요.</p><div class="bh-after-dl-links">${firstGuide ? `<a class="bh-btn ghost" href="${esc(firstGuide.href)}" data-bh-track="form_guide_click" data-bh-slug="${esc(f.slug)}" data-bh-loc="form_after_download">${esc(firstGuide.label)} 보기</a>` : ''}<a class="bh-btn ghost" href="${FORM_SITE_URL}" target="_blank" rel="noopener" data-bh-track="form_pinda_outbound" data-bh-slug="${esc(f.slug)}" data-bh-loc="form_after_download">HWP·무료서식 더 보기 (form.pinda.kr) ↗</a></div></div>`;
   const body = `<div class="bh-wrap bh-page"><div class="bh-main">
     <nav class="bh-crumb" aria-label="현재 위치"><a href="/">홈</a> › <a href="/forms/">서식 자료실</a> › <a href="/forms/#${cat.slug}">${cat.label}</a></nav>
     <section class="bh-card">
       <h1 class="bh-title">${esc(f.title)}</h1>
       <p class="bh-sub" style="margin:4px 0 16px">${esc(g?.intro || f.desc)}</p>${g?.updated ? `<p class="bh-hint">내용 기준일 ${esc(g.updated)}</p>` : ''}
       <div class="bh-chips bh-fact">
-        <a class="bh-btn accent" href="${fileUrl(f)}" download="${esc(fileName(f))}">${icon('download', 18)} ${extLabel(f)} 받기</a>
-        <button type="button" class="bh-btn ghost" data-bh-print>${icon('print', 18)} 인쇄 · PDF 저장</button>
+        <a class="bh-btn accent" href="${fileUrl(f)}" download="${esc(fileName(f))}" data-bh-track="form_file_download" data-bh-slug="${esc(f.slug)}" data-bh-cat="${esc(f.cat)}" data-bh-ext="${fileExt(f)}" data-bh-loc="form_detail">${icon('download', 18)} ${extLabel(f)} 받기</a>
+        <button type="button" class="bh-btn ghost" data-bh-print data-bh-track="form_print_pdf" data-bh-slug="${esc(f.slug)}" data-bh-cat="${esc(f.cat)}">${icon('print', 18)} 인쇄 · PDF 저장</button>
       </div>
+      ${afterDl}
       <p class="bh-hint">${extHelp(f)} · 인쇄 창에서 '대상'을 'PDF로 저장'으로 바꾸면 PDF 파일이 됩니다.</p>
     </section>
     <section class="bh-card">
@@ -132,8 +135,13 @@ export function formPage(f) {
       <div class="bh-card-h"><h2>미리보기</h2><span class="bh-more">받는 파일과 같은 구성</span></div>
       <div class="fp-scroll" data-bh-paper>${previewHtml(f)}</div>
     </section>
-    ${guideHtml(g)}
+    ${guideHtml(g, f.slug)}
     ${official}
+    <section class="bh-card bh-pinda-cta">
+      <div class="bh-card-h"><h2>한글(HWP) 서식·다른 무료 양식이 필요하신가요?</h2></div>
+      <p class="bh-sub">프리라이프폼(form.pinda.kr)에서 한글(HWP)·워드·엑셀 실무 서식과 자동 계산기를 가입 없이 바로 내려받을 수 있습니다.</p>
+      <a class="bh-btn ghost" href="${FORM_SITE_URL}" target="_blank" rel="noopener" data-bh-track="form_pinda_outbound" data-bh-slug="${esc(f.slug)}" data-bh-loc="form_detail_bottom">무료서식모음 바로가기 (form.pinda.kr) ${icon('arrow', 16)}</a>
+    </section>
     <section class="bh-card">
       <div class="bh-card-h"><h2>${cat.label} 서식 더 보기</h2><a class="bh-more" href="/forms/#${cat.slug}">전체 ›</a></div>
       <div class="bh-tiles">${related.map((x) => `<a class="bh-tile" href="/forms/${x.slug}/"><b>${esc(x.title)}</b><span>${esc(x.desc)}</span></a>`).join('')}</div>
