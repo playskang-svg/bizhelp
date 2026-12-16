@@ -87,6 +87,20 @@ export const categories = [
       ['사업자 신용점수는 어떻게 관리하나요?', 'business-owner-credit-score-management'],
     ],
   },
+  {
+    slug: 'mail',
+    label: '업무메일',
+    shortDesc: '사업자 이메일 만들기와 업무 메일 작성·설정',
+    hubTitle: '업무메일 가이드 — 사업자 이메일 만들기부터 메일 작성까지',
+    hubIntro: '회사 도메인 이메일은 거래처 신뢰와 인수인계의 기본입니다. 도메인 메일 비용 비교부터 무료 방법의 한계, 구글 워크스페이스·네이버웍스 설정, 견적서·계약서 메일 문구까지 순서대로 정리합니다. 요금과 기능은 변경될 수 있으니 결제 전에 공식 안내를 확인하세요.',
+    hubQuestions: [
+      ['사업자 이메일은 얼마면 만들 수 있나요?', 'business-email-domain-cost-comparison'],
+      ['회사 이메일을 무료로 만들 수 있나요?', 'free-business-email-options-limits'],
+      ['구글 워크스페이스 MX 설정은 어떻게 하나요?', 'google-workspace-signup-mx-setup'],
+      ['네이버웍스 무료 플랜으로 메일을 쓸 수 있나요?', 'naver-works-mail-plan-free-plan'],
+      ['카페24 웹메일과 구글 워크스페이스 중 무엇이 맞나요?', 'cafe24-webmail-vs-google-workspace'],
+    ],
+  },
 ];
 
 export const nav = [
