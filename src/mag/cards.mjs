@@ -117,33 +117,44 @@ export const featCard = (it) => `<article class="mz-feat"><a href="${esc(it.url)
 // 제목만(작게) — 사진 없는 헤드라인
 export const headLine = (it, n) => `<li><a href="${esc(it.url)}">${n ? `<b class="mz-n">${n}</b>` : ''}<span>${kicker(it)}<strong>${esc(it.title)}</strong></span></a></li>`;
 
-// 섹션 블록: 큰 글 1 + 제목 3
+// 뉴스룸형 한 줄: 작은 사진 + 제목(+시각). 모든 기사에 사진을 붙인다.
+const fmtT = (d) => { const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/); return m ? `${m[2]}.${m[3]}${m[4] ? ` ${m[4]}:${m[5]}` : ''}` : ''; };
+export const thumbRow = (it, { time = false } = {}) => `<li><a class="nr-row" href="${esc(it.url)}"><span class="nr-th">${media(it, { w: 240, h: 150 })}</span><span class="nr-rt">${kicker(it)}<strong>${esc(it.title)}</strong>${time && fmtT(it.updated || it.date) ? `<time>${fmtT(it.updated || it.date)}</time>` : ''}</span></a></li>`;
+
+// 섹션 블록(뉴스룸형): 사진 기사 1 + 썸네일 줄 4
 export function sectionBlock(cat, items, more) {
   if (!items.length) return '';
   const [first, ...rest] = items;
-  return `<section class="mz-sec" aria-labelledby="sec-${cat.slug}">
-  <header class="mz-sec-h"><h2 id="sec-${cat.slug}">${esc(cat.full || cat.label)}</h2><a href="${esc(more)}">더 보기 →</a></header>
-  <div class="mz-sec-b">${featCard(first)}<ol class="mz-heads">${rest.slice(0, 4).map((x) => headLine(x)).join('')}</ol></div>
+  return `<section class="mz-sec nr-sec" style="--h:${catOf(cat.slug).hue[0]}" aria-labelledby="sec-${cat.slug}">
+  <header class="mz-sec-h"><h2 id="sec-${cat.slug}"><a href="${esc(more)}">${esc(cat.full || cat.label)}</a></h2><a href="${esc(more)}">더 보기 →</a></header>
+  <div class="mz-sec-b">${featCard(first)}<ol class="nr-rows">${rest.slice(0, 4).map((x) => thumbRow(x, { time: true })).join('')}</ol></div>
 </section>`;
 }
 
 export const industryTiles = () => `<div class="mz-ind">${INDUSTRIES.map((x, i) => `<a href="/mag/industry/${x.slug}/" style="--h:${(i * 41 + 18) % 360}"><b>${esc(x.label)}</b><span>${esc(x.lead)}</span></a>`).join('')}</div>`;
 export const productTiles = () => `<div class="mz-prod">${PRODUCTS.map((x) => `<a href="/mag/product/${x.slug}/"><b>${esc(x.label)}</b><span>${esc(x.lead)}</span></a>`).join('')}</div>`;
 
-// 메인 앞면(리드+주요+많이 본 글). 워커가 D1 발행 기사로 같은 틀을 다시 그린다.
+// 메인 앞면(뉴스룸형 3단): 톱기사+부톱 2 | 주요 기사 4 | 최신 기사 6. 워커가 D1 발행 기사로 같은 틀을 다시 그린다.
+export const FRONT_N = 13;
 export function frontBlock(items) {
   const [lead, ...rest] = items;
   if (!lead) return '';
-  const side = rest.slice(0, 2);
-  const picks = rest.slice(2, 7);
-  return `<div class="mz-front">
-  ${leadCard(lead)}
-  <div class="mz-front-side">
-    <div class="mz-mini">${side.map(featCard).join('')}</div>
-    ${picks.length ? `<section class="mz-pick" aria-labelledby="pick-h"><h2 id="pick-h">에디터 픽</h2><ol class="mz-heads mz-heads-n">${picks.map((x, i) => headLine(x, i + 1)).join('')}</ol></section>` : ''}
-  </div>
+  const subs = rest.slice(0, 2);
+  const main = rest.slice(2, 6);
+  const latest = rest.slice(6, 12);
+  return `<div class="nr-front">
+  <div class="nr-col nr-col-a">${leadCard(lead)}${subs.length ? `<div class="nr-subs">${subs.map(featCard).join('')}</div>` : ''}</div>
+  ${main.length ? `<section class="nr-col nr-col-b" aria-labelledby="nr-main-h"><h2 class="nr-h" id="nr-main-h">주요 기사</h2><ol class="nr-rows">${main.map((x) => thumbRow(x)).join('')}</ol></section>` : ''}
+  ${latest.length ? `<section class="nr-col nr-col-c" aria-labelledby="nr-new-h"><h2 class="nr-h" id="nr-new-h"><span class="nr-live" aria-hidden="true"></span>최신 기사</h2><ol class="nr-rows nr-rows-s">${latest.map((x) => thumbRow(x, { time: true })).join('')}</ol></section>` : ''}
 </div>
 `;
+}
+
+// 뉴스룸 날짜 줄(워커가 요청 시각 KST로 다시 채운다)
+export function dateLine(todayCount = 0, now = new Date()) {
+  const k = new Date(now.getTime() + 9 * 3600e3);
+  const d = `${k.getUTCFullYear()}년 ${k.getUTCMonth() + 1}월 ${k.getUTCDate()}일 ${'일월화수목금토'[k.getUTCDay()]}요일`;
+  return `<b>비즈헬프 뉴스룸</b><span>${d}</span>${todayCount ? `<span class="nr-new">오늘 새 기사 ${todayCount}건</span>` : ''}<span class="nr-dl-d">세무·법률·마케팅·정책·경제, 사장님이 알아야 할 소식</span><a href="/mag/">전체 기사 →</a>`;
 }
 
 export const itemListLd = (items, name) => ({

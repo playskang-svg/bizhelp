@@ -14,7 +14,7 @@ import { GUIDES as MONEY_GUIDES } from './money/guides.generated.js';
 import { forms as FORMS } from '../data/forms.mjs';
 import { NEWSPIC_CATS } from '../data/newspic.mjs';
 import { isoKst, robotsFull, keywordsOf, citationsOf, textLen, orgRef, editorRef, LOGO_URL, EDITOR } from './seo.mjs';
-import { MAG_TOP, MAG_CATS, GUIDE_TO_MAG, catOf, frontBlock, sectionBlock, industryTiles, productTiles, itemListLd, trendBlock, askBand } from './mag/cards.mjs';
+import { MAG_TOP, MAG_CATS, GUIDE_TO_MAG, catOf, frontBlock, FRONT_N, dateLine, sectionBlock, industryTiles, productTiles, itemListLd, trendBlock, askBand } from './mag/cards.mjs';
 
 const LANDING_URL = 'https://m.bizhelp.kr';
 const TOOLS_URL = 'https://tools.tipspedia.kr/';
@@ -687,7 +687,7 @@ export function magGuideItems() {
 
 export function homePage() {
   const all = magGuideItems();
-  const front = all.slice(0, 7);
+  const front = all.slice(0, FRONT_N);
   const used = new Set(front.map((x) => x.url));
   const money = MONEY_GUIDES.map(moneyGuideItem);
   const secs = MAG_CATS.filter((c) => c.guide.length).map((c) => {
@@ -699,6 +699,7 @@ export function homePage() {
   const body = `<h1 class="bh-sr">비즈헬프 매거진 — 사장님의 문제를 어떻게 풀까: 세무·법률·마케팅·정책·경제</h1>
 <nav class="mz-secnav" aria-label="매거진 섹션"><div class="bh-wrap"><a href="/mag/" class="on">전체</a>${secNav}</div></nav>
 <div class="bh-wrap mz-home">
+  <div class="nr-dateline" data-nr-date>${dateLine(0)}</div>
   <div data-mag-front>${frontBlock(front)}</div>
   ${trendBlock()}
   <div data-mag-secs></div>

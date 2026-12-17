@@ -1,7 +1,7 @@
 // 매거진 화면(워커 SSR): /mag/, /mag/<섹션>/, /mag/industry/<업종>/, /mag/product/<제품>/, /mag/<slug>/
 // /mag/ask/(고민 올리기)도 여기서 그린다. 헤더·푸터·스타일은 빌드 때 만든 껍데기(dist/mag/_shell/index.html)를 그대로 쓰고 본문만 채운다.
 // 기사 데이터: D1 env.BIZDB mag_articles(status='published'). 글이 적을 때는 기존 실무 가이드(guides.json)로 같은 틀을 채운다.
-import { esc, MAG_CATS, MAG_TOP, INDUSTRIES, PRODUCTS, CAT_ALIAS, KINDS, catOf, topOf, inTop, subsOf, kindBadge, askBand, askAfter, toolsFor, toolBox, catArt, frontBlock, sectionBlock, featCard, leadCard, itemListLd, industryTiles, productTiles } from './cards.mjs';
+import { esc, MAG_CATS, MAG_TOP, INDUSTRIES, PRODUCTS, CAT_ALIAS, KINDS, catOf, topOf, inTop, subsOf, kindBadge, askBand, askAfter, toolsFor, toolBox, catArt, frontBlock, FRONT_N, dateLine, sectionBlock, featCard, leadCard, itemListLd, industryTiles, productTiles } from './cards.mjs';
 import { isAdmin } from '../admin/auth.mjs';
 import { isoKst, robotsFull, keywordsOf, citationsOf, orgRef, editorRef, EDITOR } from '../seo.mjs';
 
@@ -55,10 +55,13 @@ export async function magHome(response, env, request) {
   const mine = await published(env, '', [], 80);
   if (!mine.length) return response;
   const g = await guides(env, request);
-  const items = [...mine, ...g.filter((x) => !mine.some((m) => m.url === x.url))].slice(0, 7);
+  const items = [...mine, ...g.filter((x) => !mine.some((m) => m.url === x.url))].slice(0, FRONT_N);
   const used = new Set(items.map((x) => x.url));
   const secs = MAG_TOP.map((c) => { const list = mine.filter((x) => inTop(c.slug, x.cat) && !used.has(x.url)).slice(0, 5); return sectionBlock({ ...c, label: c.full }, list, `/mag/${c.slug}/`); }).join('');
+  const ymd = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+  const todayN = mine.filter((x) => String(x.date || '').startsWith(ymd)).length;
   return new HTMLRewriter()
+    .on('[data-nr-date]', { element(e) { e.setInnerContent(dateLine(todayN), { html: true }); } })
     .on('[data-mag-front]', { element(e) { e.setInnerContent(frontBlock(items), { html: true }); } })
     .on('[data-mag-secs]', { element(e) { if (secs) { e.setAttribute('class', 'mz-secs mz-secs-top'); e.setInnerContent(secs, { html: true }); } } })
     .transform(response);
@@ -96,10 +99,10 @@ async function listAll(tpl, env, request) {
   const mine = await published(env, '', [], 40);
   const g = await guides(env, request);
   const all = [...mine, ...g];
-  const front = all.slice(0, 7);
+  const front = all.slice(0, FRONT_N);
   const used = new Set(front.map((x) => x.url));
   const secs = MAG_TOP.map((c) => { const items = all.filter((x) => inTop(c.slug, x.cat) && !used.has(x.url)).slice(0, 5); items.forEach((x) => used.add(x.url)); return sectionBlock({ ...c, label: c.full }, items, `/mag/${c.slug}/`); }).join('');
-  const body = `<div class="bh-wrap mz-home">${crumb([['홈', '/'], ['매거진', '/mag/']])}<h1 class="bh-sr">비즈헬프 매거진</h1><div>${frontBlock(front)}</div><div class="mz-secs" style="margin-top:36px">${secs}</div>${askBand()}</div>`;
+  const body = `<div class="bh-wrap mz-home">${crumb([['홈', '/'], ['매거진', '/mag/']])}<h1 class="bh-sr">비즈헬프 매거진</h1><div class="nr-dateline">${dateLine(mine.filter((x) => String(x.date || '').startsWith(new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10))).length)}</div><div>${frontBlock(front)}</div><div class="mz-secs mz-secs-top">${secs}</div>${askBand()}</div>`;
   return page(render(tpl, { title: '비즈헬프 매거진 — 사장님의 문제를 어떻게 풀까', desc: '세무·법률·마케팅·정책·경제 흐름까지, 사장님이 부딪힌 문제와 해결 방법을 공식 자료로 확인해 빠르게 나눕니다.', path: '/mag/', head: ldScript(itemListLd(front, '비즈헬프 매거진')) + ldScript(crumbLd([['홈', '/'], ['매거진', '/mag/']])), body }));
 }
 
