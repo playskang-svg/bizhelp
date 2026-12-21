@@ -319,13 +319,13 @@ function header(activePath) {
     </div>`
     )
     .join('\n    ');
-  return `<a class="mx-banner" href="${LANDING_URL}/?utm_source=bizhelp&utm_medium=top_banner&utm_campaign=nodev" target="_blank" rel="noopener" aria-label="우리 가게 홈페이지 보기">
+  return `<a class="mx-banner" href="https://web.adbles.com/?utm_source=bizhelp&utm_medium=top_banner&utm_campaign=nodev" target="_blank" rel="noopener" aria-label="우리 가게 홈페이지 보기">
   <span class="mx-glow" aria-hidden="true"></span>
   <span class="mx-in bh-wrap">
     <span class="mx-badge" aria-hidden="true">0원</span>
     <span class="mx-copy" aria-hidden="true">
       <span class="mx-k">비즈헬프 웹솔루션</span>
-      <span class="mx-roll"><span>블로그만으로 부족하다면, 내 가게 홈페이지를 여세요</span><span>업종별 디자인 <b>84종</b> 중에 고르기</span><span>개발비 <b>0원</b> · 서버유지비 <b>월 29,900원</b> · 1년 계약</span><span>블로그만으로 부족하다면, 내 가게 홈페이지를 여세요</span></span>
+      <span class="mx-roll"><span>블로그만으로 부족하다면, 내 가게 홈페이지를 여세요</span><span>업종별 디자인 <b>84종</b> 중에 고르기</span><span>개발비 <b>0원</b> · 서버유지비 <b>월 19,000원</b> · 1년 계약</span><span>블로그만으로 부족하다면, 내 가게 홈페이지를 여세요</span></span>
     </span>
     <span class="mx-shot" aria-hidden="true"><span class="mx-dots"><i></i><i></i><i></i></span><span class="mx-pages"><span class="p1"></span><span class="p2"></span><span class="p3"></span><span class="p1"></span></span></span>
     <span class="mx-cta">우리 가게 홈페이지 보기 <span aria-hidden="true">→</span></span>
