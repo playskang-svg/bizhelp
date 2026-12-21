@@ -325,7 +325,7 @@ function header(activePath) {
     <span class="mx-badge" aria-hidden="true">0원</span>
     <span class="mx-copy" aria-hidden="true">
       <span class="mx-k">비즈헬프 웹솔루션</span>
-      <span class="mx-roll"><span>블로그만으로 부족하다면, 내 가게 홈페이지를 여세요</span><span>업종별 디자인 <b>84종</b> 중에 고르기</span><span>개발비 <b>0원</b> · 서버유지비 <b>월 19,000원</b> · 1년 계약</span><span>블로그만으로 부족하다면, 내 가게 홈페이지를 여세요</span></span>
+      <span class="mx-roll"><span>블로그만으로 부족하다면, 내 가게 홈페이지를 여세요</span><span>업종별 디자인 <b>84종</b> 중에 고르기</span><span>개발비 <b>0원</b> · 기본형 <b>월 29,900원</b> · 연 <b>304,980원</b>(15% 할인)</span><span>블로그만으로 부족하다면, 내 가게 홈페이지를 여세요</span></span>
     </span>
     <span class="mx-shot" aria-hidden="true"><span class="mx-dots"><i></i><i></i><i></i></span><span class="mx-pages"><span class="p1"></span><span class="p2"></span><span class="p3"></span><span class="p1"></span></span></span>
     <span class="mx-cta">우리 가게 홈페이지 보기 <span aria-hidden="true">→</span></span>
@@ -505,7 +505,7 @@ const promoBanner = (order = 1) => `<section class="bh-promo" style="--mo:${orde
       <div>
         <span class="k">비즈헬프 · 우리 가게 홈페이지</span>
         <h2>개발비 0원으로 만드는<br class="bh-only-m" /> 우리 회사 홈페이지</h2>
-        <p>업종별 디자인 84종 중에서 고르고 사진과 소개만 보내 주세요. 개발비는 0원, 서버유지비는 월 29,900원(1년 계약)입니다.</p>
+        <p>업종별 디자인 84종 중에서 고르고 사진과 소개만 보내 주세요. 개발비는 0원, 기본형은 월 29,900원이며 연 결제는 15% 할인한 304,980원입니다.</p>
         <ul><li>모바일 최적화</li><li>검색 등록</li><li>문의·전화 연결</li><li>AI 상담 연동</li></ul>
       </div>
       <div class="cta">
@@ -1299,7 +1299,7 @@ export function menuPage() {
     ['읽을거리', 'pen', [['세금 블로그', '세금 실무 글', '/guide/'], ['마케팅 책', '사장님 마케팅·설득심리 책 16권', '/books/'], ['사장님 계산기 모음', '세금·급여 계산기 한곳에서', TOOLS_URL]]],
     ['서식·파일 도구', 'folder', [['서식 자료실', `계약서·근로계약서 등 무료 서식 ${FORMS.length}종`, '/forms/'], ['파일 변환 도구', '이미지→PDF·PDF 합치기·HEIC', '/convert/'], ['영수증 정리기', '계정과목별 합계·증빙 PDF', '/convert/receipts/'], ['영수증 정리 도우미', '영수증 사진 A4 자동 배치·PDF', '/receipt/']]],
     ['분야별 실무 가이드', 'news', categories.map((c) => [c.label, c.shortDesc, `/${c.slug}/`])],
-    ['서비스', 'page', [['우리 가게 홈페이지', '개발비 0원 · 서버유지비 월 29,900원(1년 계약)', LANDING_URL], [`${automationService.name}·AI 상담`, '사무 업무 대행', automationService.url]]],
+    ['서비스', 'page', [['우리 가게 홈페이지', '개발비 0원 · 기본형 월 29,900원 · 연 304,980원(15% 할인)', LANDING_URL], [`${automationService.name}·AI 상담`, '사무 업무 대행', automationService.url]]],
     ['안내', 'grid', [['사이트 모음', '함께 운영하는 사이트', '/sites/'], ['소개', '비즈헬프는', '/about/'], ['문의', '문의 방법', '/contact/'], ['개인정보처리방침', '', '/privacy/'], ['이용약관', '', '/terms/']]],
   ];
   const card = ([title, ic, items]) => `<section class="bh-card"><div class="bh-card-h"><span class="bh-ci">${icon(ic, 17)}</span><h2>${title}</h2></div>
