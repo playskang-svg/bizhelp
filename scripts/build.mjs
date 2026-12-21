@@ -80,7 +80,7 @@ async function build() {
       <h2>광고와 제휴에 대한 원칙</h2>
       <p>사이트 운영비는 광고로 충당할 수 있습니다. 광고는 본문과 구분해 표시하며, 특정 상품·금융상품을 추천하거나 보증하지 않습니다. 대출·보험 등 민감한 주제는 공식 기관 자료만 근거로 쓰고, 상담·가입을 권유하지 않습니다.</p>
       <h2>오류 제보와 문의</h2>
-      <p>글에서 틀린 내용이나 바뀐 제도를 발견하면 <a href="/contact/">문의</a> 페이지의 이메일로 알려 주세요. 확인 후 고친 글에는 수정일이 갱신됩니다.</p>
+      <p>글에서 틀린 내용이나 바뀐 제도를 발견하면 <a href="/contact/">문의</a> 페이지로 알려 주세요. 확인 후 고친 글에는 수정일이 갱신됩니다.</p>
       <p>함께 운영하는 다른 사이트는 <a href="/sites/">사이트 모음</a>에서 볼 수 있습니다.</p>
       `,
     })
@@ -94,7 +94,42 @@ async function build() {
       path: '/contact/',
       heading: '문의',
       html: `
-      <p>내용 오류 제보, 다루었으면 하는 주제 제안은 아래 메일로 보내주세요.</p>
+      <p>내용 오류 제보, 다루었으면 하는 주제 제안은 아래 문의폼이나 메일로 보내주세요.</p>
+      <h2>문의폼으로 보내기</h2>
+      <form id="bh-contact" style="display:grid;gap:12px;max-width:560px;margin:16px 0">
+        <label>문의 종류
+          <select name="category" required style="display:block;width:100%;padding:10px;margin-top:6px">
+            <option value="correction">정보 오류 제보</option>
+            <option value="topic">다루었으면 하는 주제 제안</option>
+            <option value="partnership">제휴·광고 문의</option>
+            <option value="etc">그 밖의 문의</option>
+          </select>
+        </label>
+        <label>이름 (선택)<input name="name" maxlength="50" autocomplete="name" style="display:block;width:100%;padding:10px;margin-top:6px;box-sizing:border-box"></label>
+        <label>답변받을 이메일<input name="email" type="email" required maxlength="120" autocomplete="email" style="display:block;width:100%;padding:10px;margin-top:6px;box-sizing:border-box"></label>
+        <label>관련 글 주소 (선택)<input name="page_url" maxlength="300" placeholder="https://bizhelp.kr/..." style="display:block;width:100%;padding:10px;margin-top:6px;box-sizing:border-box"></label>
+        <label>문의 내용<textarea name="message" required minlength="10" maxlength="2000" rows="7" style="display:block;width:100%;padding:10px;margin-top:6px;box-sizing:border-box"></textarea></label>
+        <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+        <label style="font-size:14px"><input type="checkbox" name="agree" required> 문의 응대를 위해 이름·이메일·문의 내용을 수집·이용하는 데 동의합니다. 처리가 끝나면 합리적인 기간 내 삭제합니다.</label>
+        <button type="submit" style="padding:12px;font-weight:700;cursor:pointer">문의 보내기</button>
+        <p id="bh-contact-msg" role="status" aria-live="polite" style="margin:0"></p>
+      </form>
+      <script>
+      document.getElementById('bh-contact').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const f = e.target, msg = document.getElementById('bh-contact-msg');
+        const data = Object.fromEntries(new FormData(f).entries());
+        data.site = 'bizhelp'; data.agree = f.agree.checked;
+        msg.textContent = '보내는 중입니다...';
+        try {
+          const r = await fetch('/api/contact', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+          const j = await r.json().catch(() => ({}));
+          if (r.ok && j.ok) { f.reset(); msg.textContent = '문의가 접수됐습니다. 확인 후 이메일로 회신드립니다.'; }
+          else msg.textContent = j.error || '보내지 못했습니다. 아래 메일로 보내 주세요.';
+        } catch { msg.textContent = '보내지 못했습니다. 아래 메일로 보내 주세요.'; }
+      });
+      </script>
+
       <p><strong>이메일:</strong> cosmos0302@kakao.com</p>
       <p>제휴·광고 문의도 같은 주소로 받고 있으며, 검토 후 개별적으로 회신드립니다.</p>
       <h2>제보할 때 적어 주시면 좋은 것</h2>
@@ -116,7 +151,7 @@ async function build() {
       html: `
       <p>비즈헬프(이하 '사이트')는 별도의 회원가입이나 로그인 없이 이용할 수 있는 정보 제공 사이트입니다. 사이트는 다음과 같이 개인정보를 처리합니다.</p>
       <h2>1. 수집하는 정보</h2>
-      <p>사이트는 회원가입을 받지 않으며, 이용자가 문의 메일을 보내는 경우에만 이메일 주소와 문의 내용이 수집됩니다. 이 정보는 문의 응대 목적으로만 사용하고, 처리가 끝나면 합리적인 기간 내 삭제합니다.</p>
+      <p>사이트는 회원가입을 받지 않으며, 이용자가 문의폼이나 문의 메일로 연락하는 경우에만 이름(적은 경우), 이메일 주소와 문의 내용이 수집됩니다. 이 정보는 문의 응대 목적으로만 사용하고, 처리가 끝나면 합리적인 기간 내 삭제합니다.</p>
       <h2>2. 자동 수집 정보</h2>
       <p>서비스 운영을 위해 접속 로그, 방문 페이지, 이용 기기·브라우저 정보 등이 자동으로 수집될 수 있으며, 이는 통계 분석과 서비스 개선 목적으로만 사용됩니다. 방문 통계에는 Google 애널리틱스를 사용하며, Google의 데이터 처리 방식은 <a href="https://policies.google.com/privacy" rel="noopener" target="_blank">Google 개인정보처리방침</a>에서 확인할 수 있습니다.</p>
       <p>사업자등록번호 조회 화면에 입력한 번호는 국세청·국민연금공단 공공데이터 조회에만 쓰고 서버에 저장하지 않습니다. 최근 조회 목록은 이용자의 브라우저에만 남습니다.</p>

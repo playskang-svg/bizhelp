@@ -11,6 +11,7 @@ import { magRoute, magHome, magSitemapEntries } from './src/mag/render.mjs';
 import { handleAskApi } from './src/mag/ask.mjs';
 import { grantsRoute, grantsBlock, grantsSitemapEntries } from './src/grants/render.mjs';
 import { grantsCron } from './src/grants/core.mjs';
+import { handleContactApi, contactAdminPage } from './src/api/contact.mjs';
 
 // 정부지원금 글 → 끼워 넣을 공고 분야
 const GRANT_FIELD = (slug) => (/rnd|tech/.test(slug) ? '기술' : /youth|startup|changup/.test(slug) ? '창업' : /fund|loan|credit/.test(slug) ? '금융' : /closure|insurance|restart/.test(slug) ? '경영' : /employ|hire|job/.test(slug) ? '인력' : '');
@@ -26,6 +27,8 @@ export default {
     if (pathname.startsWith('/api/research/')) return handleResearchApi(request, env, ctx);
     if (pathname.startsWith('/mag-img/')) return serveMagImage(request, env);
     if (pathname === '/api/mag/ask' || pathname === '/api/mag/ask/') return handleAskApi(request, env);
+    if (pathname === '/api/contact' || pathname === '/api/contact/') return handleContactApi(request, env);
+    if (pathname === '/admin/contact' || pathname === '/admin/contact/') return contactAdminPage(request, env);
     const tr = await trafficRoute(request, env);
     if (tr) return tr;
     if (pathname.startsWith('/support/grants')) {
