@@ -20,7 +20,7 @@ export const MAG_SUBS = [
   { slug: 'startup', label: '창업·인허가', full: '창업·인허가', parent: 'law', guide: ['register'], desc: '사업자등록, 영업신고·인허가, 업종 선택 등 시작할 때 필요한 절차.', hue: [265, 48] },
   { slug: 'support', label: '지원금·정책자금', full: '지원금·정책자금', parent: 'policy', guide: ['support'], desc: '정책자금·보증·지원사업 공고를 대상·금액·기한·신청 순서로 정리합니다.', hue: [150, 46] },
   { slug: 'industry', label: '업종 리포트', full: '업종 리포트', parent: 'marketing', guide: [], desc: '업종별 손님 리뷰가 말해 주는 것, 원가·인허가·운영 체크포인트를 깊게 봅니다.', hue: [32, 80] },
-  { slug: 'product', label: '제품·도구 분석', full: '제품·도구 분석', parent: 'marketing', guide: [], desc: 'POS·키오스크·카드단말기·배달앱·세무 프로그램을 사장님 입장에서 비교합니다.', hue: [300, 45] },
+  { slug: 'product', label: '제품·도구 분석', full: '제품·도구 분석', parent: 'marketing', guide: ['mail'], desc: 'POS·키오스크·카드단말기·배달앱·세무 프로그램을 사장님 입장에서 비교합니다.', hue: [300, 45] },
 ];
 export const MAG_CATS = [...MAG_TOP, ...MAG_SUBS];
 // 옛 섹션 주소·분류 호환(2026-12 개편 전 돈·건강·사장님)
@@ -30,7 +30,7 @@ export const topOf = (slug) => { const c = catOf(slug); return c.parent ? catOf(
 export const inTop = (top, slug) => catOf(slug).slug === top || catOf(slug).parent === top;
 export const subsOf = (top) => MAG_SUBS.filter((c) => c.parent === top);
 // 기존 실무 가이드 카테고리 → 매거진 섹션
-export const GUIDE_TO_MAG = { tax: 'tax', support: 'support', insurance: 'labor', register: 'startup', bank: 'finance' };
+export const GUIDE_TO_MAG = { tax: 'tax', support: 'support', insurance: 'labor', register: 'startup', bank: 'finance', mail: 'product' };
 // 글 형식: 문제 해결 노트가 기본
 export const KINDS = { solve: '해결', analysis: '분석', issue: '이슈', review: '리뷰' };
 export const kindBadge = (k) => (KINDS[k] ? `<span class="mz-kind mz-kind-${k}">${KINDS[k]}</span>` : '');
