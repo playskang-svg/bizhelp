@@ -17,7 +17,7 @@ import { isoKst, robotsFull, keywordsOf, citationsOf, textLen, orgRef, editorRef
 import { MAG_TOP, MAG_CATS, GUIDE_TO_MAG, catOf, frontBlock, FRONT_N, dateLine, sectionBlock, industryTiles, productTiles, itemListLd, trendBlock, askBand } from './mag/cards.mjs';
 
 const LANDING_URL = 'https://m.bizhelp.kr';
-const TOOLS_URL = 'https://tools.tipspedia.kr/';
+const TOOLS_URL = '/calc/'; // tools.tipspedia.kr(404) 대신 비즈헬프 자체 계산기 모음
 
 // 포털 라인 아이콘 (자체 제작, stroke 기반)
 const ICON_PATHS = {
@@ -493,11 +493,11 @@ function articleRow(a, catSlug, catLabel) {
 }
 
 const BIZ_TOOLS = [
-  ['⚖️', '간이 vs 일반과세 비교', '내 매출이면 부가세 얼마 차이 나나', 'https://tools.tipspedia.kr/biz/vat-simple-vs-general/'],
-  ['🧾', '종합소득세 예상', '매출·경비 넣으면 5월에 낼 세금', 'https://tools.tipspedia.kr/biz/income-tax-estimate/'],
-  ['👤', '직원 1명 월 인건비', '월급 외에 사장이 더 내는 4대보험·퇴직금', 'https://tools.tipspedia.kr/biz/employee-cost/'],
-  ['📆', '세금 신고 D-day', '부가세·종소세·원천세 다음 기한', 'https://tools.tipspedia.kr/biz/tax-calendar/'],
-  ['➗', '부가세·3.3% 계산', '공급가·부가세 분리, 프리랜서 세후 역산', 'https://tools.tipspedia.kr/biz/vat-split/'],
+  ['🧾', '종합소득세 계산', '과세표준별 산출세액', '/tools/income-tax/'],
+  ['📆', '세금 신고 일정', '다가오는 기한 D-day', '/tax-calendar/'],
+  ['⏰', '주휴수당 계산', '알바·단시간 직원', '/tools/weekly-holiday-pay/'],
+  ['🌴', '연차 계산', '입사일 기준 연차 일수', '/tools/annual-leave/'],
+  ['💼', '퇴직금 계산', '평균임금으로 법정 퇴직금', '/tools/severance-pay/'],
 ];
 
 // ---------- 포털 공용 블록 ----------
@@ -718,7 +718,7 @@ export function homePage() {
       </section>
       <section class="mz-band" aria-labelledby="tool-h">
         <header class="mz-band-h"><span class="mz-eyebrow">TOOLS</span><h2 id="tool-h">가입 없이 쓰는 사업 도구</h2></header>
-        <div class="mz-tools">${MONEY_TOOLS.map(([t, d, h]) => `<a href="${h}"><b>${t}</b><span>${d}</span></a>`).join('')}${BIZ_TOOLS.slice(0, 5).map(([, t, d, h]) => `<a href="${h}"><b>${t}</b><span>${d}</span></a>`).join('')}<a href="${TOOLS_URL}"><b>계산기 30개 전체</b><span>퇴직·건강·생활 도구까지</span></a></div>
+        <div class="mz-tools">${MONEY_TOOLS.map(([t, d, h]) => `<a href="${h}"><b>${t}</b><span>${d}</span></a>`).join('')}${BIZ_TOOLS.slice(0, 5).map(([, t, d, h]) => `<a href="${h}"><b>${t}</b><span>${d}</span></a>`).join('')}<a href="${TOOLS_URL}"><b>계산기 모음 전체</b><span>세금·인건비 계산기 한곳에</span></a></div>
       </section>
       <section class="mz-band" id="faq-q" aria-labelledby="faq-h">
         <header class="mz-band-h"><span class="mz-eyebrow">Q&amp;A</span><h2 id="faq-h">사장님이 가장 많이 묻는 질문</h2></header>
@@ -1296,7 +1296,7 @@ export function menuPage() {
     ['세금 계산기', 'calc', [['세금 신고 일정', '다가오는 기한 D-day', '/tax-calendar/'], ['부가세 계산', '매출·매입 부가세', '/tools/vat/'], ['종합소득세 계산', '과세표준별 산출세액', '/tools/income-tax/'], ['세금계산서 계산', '공급가액·세액', '/tools/bill/'], ['계산기 모음', '세금·인건비 계산기 한곳에', '/calc/']]],
     ['직원·인건비 계산기', 'wallet', [['급여·3.3% 계산', '실수령액 계산', '/tools/payroll/'], ['주휴수당 계산', '알바·단시간 직원', '/tools/weekly-holiday-pay/'], ['연차 계산', '입사일 기준 연차 일수', '/tools/annual-leave/'], ['퇴직금 계산', '평균임금으로 법정 퇴직금', '/tools/severance-pay/']]],
     ['장부·상권 도구', 'store', [['간편회계시스템', '가입 없이 쓰는 장부', '/accounting/'], ['우리 동네 가게 찾기', '내 주변 업종·가게 조회', '/local/'], ['골목상권 분석', '동네 상권 한눈에', '/insights/'], ['농축산물 시세', '채소·과일·고기·생선 오늘 가격', '/sise/']]],
-    ['읽을거리', 'pen', [['세금 블로그', '세금 실무 글', '/guide/'], ['마케팅 책', '사장님 마케팅·설득심리 책 16권', '/books/'], ['실무 계산기 30개', '퇴직·건강·생활 도구(팁스피디아)', TOOLS_URL]]],
+    ['읽을거리', 'pen', [['세금 블로그', '세금 실무 글', '/guide/'], ['마케팅 책', '사장님 마케팅·설득심리 책 16권', '/books/']]],
     ['서식·파일 도구', 'folder', [['서식 자료실', `계약서·근로계약서 등 무료 서식 ${FORMS.length}종`, '/forms/'], ['파일 변환 도구', '이미지→PDF·PDF 합치기·HEIC', '/convert/'], ['영수증 정리기', '계정과목별 합계·증빙 PDF', '/convert/receipts/'], ['영수증 정리 도우미', '영수증 사진 A4 자동 배치·PDF', '/receipt/']]],
     ['분야별 실무 가이드', 'news', categories.map((c) => [c.label, c.shortDesc, `/${c.slug}/`])],
     ['서비스', 'page', [['우리 가게 홈페이지', '개발비 0원 · 서버유지비 월 29,900원(1년 계약)', LANDING_URL], [`${automationService.name}·AI 상담`, '사무 업무 대행', automationService.url]]],
