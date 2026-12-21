@@ -97,23 +97,6 @@ async function build() {
       <p>내용 오류 제보, 다루었으면 하는 주제 제안은 아래 메일로 보내주세요.</p>
       <p><strong>이메일:</strong> cosmos0302@kakao.com</p>
       <p>제휴·광고 문의도 같은 주소로 받고 있으며, 검토 후 개별적으로 회신드립니다.</p>
-
-      <h2>문의 양식</h2>
-      <p>아래 양식을 채우고 버튼을 누르면 메일 앱이 열리며 내용이 자동으로 채워집니다. 메일 앱에서 보내기를 눌러야 접수됩니다.</p>
-      <form id="bh-contact-form">
-        <p><label>문의 종류<br><select name="kind"><option>내용 오류 제보</option><option>주제 제안</option><option>제휴·광고 문의</option><option>그 밖의 문의</option></select></label></p>
-        <p><label>제목<br><input name="subject" required maxlength="100" style="width:100%"></label></p>
-        <p><label>내용<br><textarea name="body" required rows="8" maxlength="3000" style="width:100%" placeholder="글 주소(URL)와 틀린 문장, 확인한 공식 출처를 적어 주시면 빠르게 확인할 수 있습니다."></textarea></label></p>
-        <p><button type="submit">메일 앱으로 보내기</button></p>
-      </form>
-      <script>
-      document.getElementById('bh-contact-form').addEventListener('submit', function (e) {
-        e.preventDefault();
-        var f = new FormData(e.target);
-        var subject = '[비즈헬프 문의] ' + f.get('kind') + ' - ' + f.get('subject');
-        location.href = 'mailto:cosmos0302@kakao.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(f.get('body'));
-      });
-      </script>
       <h2>제보할 때 적어 주시면 좋은 것</h2>
       <ul><li>글 주소(URL)와 틀린 문장</li><li>바뀐 제도나 정확한 내용, 확인한 공식 출처</li></ul>
       <p>세무·법률 상담은 제공하지 않습니다. 개별 사안은 관할 세무서, 국세상담센터(126), 고용노동부 고객상담센터(1350) 등 공식 창구를 이용해 주세요.</p>
