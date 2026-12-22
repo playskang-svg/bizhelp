@@ -95,10 +95,10 @@ export const categories = [
     hubIntro: '회사 도메인 이메일은 거래처 신뢰와 인수인계의 기본입니다. 도메인 메일 비용 비교부터 무료 방법의 한계, 구글 워크스페이스·네이버웍스 설정, 견적서·계약서 메일 문구까지 순서대로 정리합니다. 요금과 기능은 변경될 수 있으니 결제 전에 공식 안내를 확인하세요.',
     hubQuestions: [
       ['사업자 이메일은 얼마면 만들 수 있나요?', 'business-email-domain-cost-comparison'],
-      ['회사 이메일을 무료로 만들 수 있나요?', 'free-business-email-options-limits'],
-      ['구글 워크스페이스 MX 설정은 어떻게 하나요?', 'google-workspace-signup-mx-setup'],
-      ['네이버웍스 무료 플랜으로 메일을 쓸 수 있나요?', 'naver-works-mail-plan-free-plan'],
-      ['카페24 웹메일과 구글 워크스페이스 중 무엇이 맞나요?', 'cafe24-webmail-vs-google-workspace'],
+      ['회사 메일이 스팸함으로 가면 무엇을 설정하나요?', 'business-email-spf-dkim-dmarc-setup'],
+      ['대표 메일(info@)과 직원 계정은 어떻게 나누나요?', 'company-email-alias-group-info-address'],
+      ['견적서 메일은 어떻게 보내나요?', 'quotation-email-writing-example'],
+      ['세금계산서 발행 요청 메일은 어떻게 쓰나요?', 'transaction-statement-tax-invoice-request-email'],
     ],
   },
 ];
