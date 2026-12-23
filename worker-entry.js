@@ -21,6 +21,8 @@ const MONEY = new Set(MONEY_API_PATHS.map((p) => `/api/${p}`));
 export default {
   async fetch(request, env, ctx) {
     const { pathname } = new URL(request.url);
+    // 구 /web/ 주소는 홈으로 보낸다(404 해소)
+    if (pathname === '/web' || pathname === '/web/') return Response.redirect(new URL('/', request.url).toString(), 301);
     // ---- 비공개 관리(/research, /traffic) · 매거진(/mag) ----
     if (pathname === '/admin/login' && request.method === 'POST') return handleLogin(request, env);
     if (pathname === '/research' || pathname === '/research/') return researchPage(request, env);
