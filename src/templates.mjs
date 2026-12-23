@@ -506,6 +506,7 @@ const promoBanner = (order = 1) => `<section class="bh-promo" style="--mo:${orde
         <span class="k">비즈헬프 · 우리 가게 홈페이지</span>
         <h2>개발비 0원으로 만드는<br class="bh-only-m" /> 우리 회사 홈페이지</h2>
         <p>업종별 디자인 84종 중에서 고르고 사진과 소개만 보내 주세요. 개발비는 0원, 기본형은 월 29,900원이며 연 결제는 15% 할인한 304,980원입니다.</p>
+        <p><a href="/contact/">AI 업무자동화 진단 199,000원 — 본 구축 시 전액 차감, 신청 전 상담으로 범위 확인</a></p>
         <ul><li>모바일 최적화</li><li>검색 등록</li><li>문의·전화 연결</li><li>AI 상담 연동</li></ul>
       </div>
       <div class="cta">
@@ -720,6 +721,7 @@ export function homePage() {
         <header class="mz-band-h"><span class="mz-eyebrow">TOOLS</span><h2 id="tool-h">가입 없이 쓰는 사업 도구</h2></header>
         <div class="mz-tools">${MONEY_TOOLS.map(([t, d, h]) => `<a href="${h}"><b>${t}</b><span>${d}</span></a>`).join('')}${BIZ_TOOLS.slice(0, 5).map(([, t, d, h]) => `<a href="${h}"><b>${t}</b><span>${d}</span></a>`).join('')}<a href="${TOOLS_URL}"><b>사장님 계산기 모음</b><span>세금·급여 계산기 한곳에서</span></a></div>
       </section>
+      ${promoBanner()}
       <section class="mz-band" id="faq-q" aria-labelledby="faq-h">
         <header class="mz-band-h"><span class="mz-eyebrow">Q&amp;A</span><h2 id="faq-h">사장님이 가장 많이 묻는 질문</h2></header>
         <ul class="mz-faq">${categories.flatMap((c) => (c.hubQuestions || []).slice(0, 2).map(([q, slug]) => `<li><a href="/${c.slug}/${slug}/"><span class="mz-kick" style="--h:${catOf(GUIDE_TO_MAG[c.slug]).hue[0]}">${c.label}</span><strong>${escapeHtml(q)}</strong></a></li>`)).join('')}</ul>
