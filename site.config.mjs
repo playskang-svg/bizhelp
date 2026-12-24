@@ -95,10 +95,10 @@ export const categories = [
     hubIntro: '회사 도메인 이메일은 거래처 신뢰와 인수인계의 기본입니다. 도메인 메일 비용 비교부터 무료 방법의 한계, 구글 워크스페이스·네이버웍스 설정, 견적서·계약서 메일 문구까지 순서대로 정리합니다. 요금과 기능은 변경될 수 있으니 결제 전에 공식 안내를 확인하세요.',
     hubQuestions: [
       ['사업자 이메일은 얼마면 만들 수 있나요?', 'business-email-domain-cost-comparison'],
-      ['입금이 늦어지면 어떤 문구로 요청하나요?', 'unpaid-payment-request-email-wording'],
-      ['계약서 서명 요청 메일은 어떻게 보내나요?', 'contract-sending-signature-request-email'],
-      ['납기가 늦어지면 어떻게 안내하나요?', 'delivery-delay-schedule-change-notice-email'],
-      ['단가 인상은 어떻게 통보하나요?', 'price-increase-terms-change-notice-email'],
+      ['회신이 없을 때 확인 메일은 어떻게 보내나요?', 'no-reply-follow-up-email-wording'],
+      ['클레임·불량 사과 메일은 어떤 순서로 쓰나요?', 'customer-complaint-apology-email-example'],
+      ['발주서 메일에는 무엇을 넣어야 하나요?', 'purchase-order-email-sending-example'],
+      ['광고 메일 (광고) 표기와 수신거부는 어떻게 하나요?', 'advertising-email-law-consent-unsubscribe'],
     ],
   },
 ];
