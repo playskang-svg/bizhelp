@@ -95,10 +95,10 @@ export const categories = [
     hubIntro: '회사 도메인 이메일은 거래처 신뢰와 인수인계의 기본입니다. 도메인 메일 비용 비교부터 무료 방법의 한계, 구글 워크스페이스·네이버웍스 설정, 견적서·계약서 메일 문구까지 순서대로 정리합니다. 요금과 기능은 변경될 수 있으니 결제 전에 공식 안내를 확인하세요.',
     hubQuestions: [
       ['사업자 이메일은 얼마면 만들 수 있나요?', 'business-email-domain-cost-comparison'],
-      ['고객 명단 동의 문구에는 무엇을 넣어야 하나요?', 'customer-list-privacy-consent-wording'],
-      ['보낸 메일이 스팸함으로 가는 이유는 무엇인가요?', 'email-spam-filter-deliverability-reasons'],
-      ['첨부파일 용량이 초과되면 어떻게 보내나요?', 'email-attachment-size-limit-large-file'],
-      ['회사 메일을 아웃룩·지메일에 어떻게 연동하나요?', 'outlook-gmail-company-email-imap-setup'],
+      ['예약 발송과 자동 회신은 어떻게 설정하나요?', 'email-schedule-send-auto-reply-setup'],
+      ['세금계산서 사칭 메일은 어떻게 구분하나요?', 'phishing-tax-invoice-scam-email-check'],
+      ['전자세금계산서 메일이 안 오면 무엇을 확인하나요?', 'e-tax-invoice-email-not-received-check'],
+      ['홈택스·정부24 알림 메일은 어떻게 놓치지 않나요?', 'hometax-gov24-notification-email-setup'],
     ],
   },
 ];
