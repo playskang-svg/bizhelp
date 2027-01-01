@@ -305,33 +305,12 @@ ${extraHead}
 
 function header(activePath) {
   const home = activePath === '/';
-  const isOn = (key) => (key === '/lookup/' ? activePath === '/lookup/' : key.startsWith('/') && activePath.startsWith(key));
-  const quick = QUICK_MENU.map(([key, label, href, ic, hot]) => {
-    const ext = href.startsWith('http') ? ' target="_blank" rel="noopener"' : '';
-    const cls = [isOn(key) ? 'on' : '', hot ? 'hot' : ''].filter(Boolean).join(' ');
-    return `<a href="${href}"${cls ? ` class="${cls}"` : ''}${ext}><span class="ic">${icon(ic, 21)}</span>${label}</a>`;
+  const secNav = MAG_TOP.map((c) => {
+    const href = `/mag/${c.slug}/`;
+    const cls = activePath.startsWith(href) ? ' class="on"' : '';
+    return `<a href="${href}"${cls}>${c.full}</a>`;
   }).join('');
-  const slides = serviceBarSlides
-    .map(
-      (s, i) => `<div class="service-bar-inner service-slide${i === 0 ? ' is-active' : ''}">
-      <p><span class="service-bar-kicker">비즈헬프온</span><strong>${s.question}</strong> <span class="service-bar-detail">${s.detail}</span></p>
-      <a href="${s.url}">${s.cta} <span aria-hidden="true">→</span></a>
-    </div>`
-    )
-    .join('\n    ');
-  return `<a class="mx-banner" href="https://web.adbles.com/?utm_source=bizhelp&utm_medium=top_banner&utm_campaign=nodev" target="_blank" rel="noopener" aria-label="우리 가게 홈페이지 보기">
-  <span class="mx-glow" aria-hidden="true"></span>
-  <span class="mx-in bh-wrap">
-    <span class="mx-badge" aria-hidden="true">0원</span>
-    <span class="mx-copy" aria-hidden="true">
-      <span class="mx-k">비즈헬프 웹솔루션</span>
-      <span class="mx-roll"><span>블로그만으로 부족하다면, 내 가게 홈페이지를 여세요</span><span>업종별 디자인 <b>84종</b> 중에 고르기</span><span>개발비 <b>0원</b> · 기본형 <b>월 29,900원</b> · 연 <b>304,980원</b>(15% 할인)</span><span>블로그만으로 부족하다면, 내 가게 홈페이지를 여세요</span></span>
-    </span>
-    <span class="mx-shot" aria-hidden="true"><span class="mx-dots"><i></i><i></i><i></i></span><span class="mx-pages"><span class="p1"></span><span class="p2"></span><span class="p3"></span><span class="p1"></span></span></span>
-    <span class="mx-cta">우리 가게 홈페이지 보기 <span aria-hidden="true">→</span></span>
-  </span>
-</a>
-<header class="bh-hd">
+  return `<header class="bh-hd">
   <div class="bh-wrap bh-hd-bar">
     <a href="/" class="bh-brand" aria-label="비즈헬프 홈">비즈<span>헬프</span></a>
     ${`<form class="bh-search" action="/lookup/" method="get" role="search" data-bh-find data-by="auto">
@@ -339,17 +318,11 @@ function header(activePath) {
       <button type="submit" aria-label="조회">${icon('search', 20)}</button>
     </form>`}
     <div class="bh-hd-right">
-      <a class="bh-make bh-hide-m" href="${LANDING_URL}" target="_blank" rel="noopener">${icon('page', 16)} 우리 가게 홈페이지 보기</a>
       <a class="bh-icon-btn" href="/menu/" aria-label="전체 메뉴">${icon('menu', 22)}</a>
     </div>
   </div>
 </header>
-${home ? '' : `<nav class="bh-qm" aria-label="바로가기"><div class="bh-wrap bh-qm-row">${quick}</div></nav>`}
-${home ? '' : `<div class="service-bar">
-  <div class="wrap service-rotator">${slides}</div>
-</div>
-`}
-${!home && serviceBarSlides.length > 1 ? SERVICE_BAR_SCRIPT : ''}
+${home ? '' : `<nav class="mz-secnav" aria-label="매거진 섹션"><div class="bh-wrap"><a href="/mag/"${activePath === '/mag/' ? ' class="on"' : ''}>전체</a>${secNav}</div></nav>`}
 `;
 }
 
