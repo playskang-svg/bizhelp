@@ -26,5 +26,10 @@ export function pickRelated(article, allArticles, n = 3) {
       return { a, score };
     })
     .sort((x, y) => y.score - x.score);
-  return scored.slice(0, n).map((s) => s.a);
+  const picked = scored.slice(0, n).map((s) => s.a);
+  // relatedSlugs: 글에서 직접 지정한 내부링크는 자동 추천 뒤에 덧붙인다(자동 추천은 그대로 유지).
+  const pinned = (article.relatedSlugs || [])
+    .map((slug) => allArticles.find((a) => a.slug === slug))
+    .filter((a) => a && !picked.some((p) => p.slug === a.slug));
+  return [...picked, ...pinned];
 }
